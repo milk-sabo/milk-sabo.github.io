@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Screen Share</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 960px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Card & Typography */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+
+        /* Home Role Selection */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .role-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .role-btn:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .role-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .role-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: var(--text);
+        }
+
+        .role-desc {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        /* Buttons & Inputs */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.85rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: white;
+            background: var(--primary);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text);
+            border: 1px solid #cbd5e1;
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+        }
+
+        .code-input {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.25rem;
+            text-transform: uppercase;
+            text-align: center;
+            width: 240px;
+            padding: 0.75rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            outline: none;
+        }
+
+        .code-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* User Panel */
+        .steps {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-top: 1.5rem;
+            text-align: left;
+            font-size: 0.9rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .sharing-active {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .pulse-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 8px rgba(22, 163, 74, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+            }
+        }
+
+        /* Support Panel */
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .room-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: #eff6ff;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .room-code {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.15rem;
+            color: var(--primary);
+        }
+
+        .status-pill {
+            font-size: 0.85rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 999px;
+            font-weight: 600;
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status-pill.connected {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .video-wrapper {
+            position: relative;
+            background: #0f172a;
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        video {
+            width: 100%;
+            max-height: 72vh;
+            display: block;
+        }
+
+        .video-placeholder {
+            position: absolute;
+            color: #94a3b8;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- 1. หน้าเลือกบทบาท (Home) -->
+        <div id="view-home" class="card">
+            <h1>ระบบแชร์หน้าจอ Support</h1>
+            <p class="subtitle">ดูหน้าจอแบบ Real-time ผ่านเบราว์เซอร์ (ดูอย่างเดียว ไม่ควบคุมเครื่อง)</p>
+
+            <div class="role-grid">
+                <button class="role-btn" onclick="selectRole('user')">
+          <span class="role-icon">🖥️</span>
+          <div class="role-title">ต้องการความช่วยเหลือ</div>
+          <div class="role-desc">กรอกรหัสหรือกดลิงก์ เพื่อแชร์หน้าจอให้ Support ดู</div>
+        </button>
+
+                <button class="role-btn" onclick="selectRole('support')">
+          <span class="role-icon">🛠️</span>
+          <div class="role-title">ฉันคือ Support</div>
+          <div class="role-desc">สร้างรหัสห้องและลิงก์ เพื่อขอรับชมหน้าจอลูกค้า</div>
+        </button>
+            </div>
+        </div>
+
+        <!-- 2. หน้าฝั่ง User (ผู้แชร์หน้าจอ) -->
+        <div id="view-user" class="card hidden">
+            <div style="text-align: left;">
+                <span id="user-back-btn" class="back-link" onclick="location.href=location.pathname">← กลับหน้าหลัก</span>
+            </div>
+
+            <h1>แชร์หน้าจอให้ Support</h1>
+            <p id="user-subtitle" class="subtitle">กรอกรหัส 6 หลักที่ได้รับจากทีม Support</p>
+
+            <div id="user-setup-box">
+                <div>
+                    <input type="text" id="input-code" class="code-input" maxlength="6" placeholder="รหัส 6 หลัก">
+                </div>
+                <button id="btn-start-share" class="btn" onclick="startShare()" disabled>
+          ⏳ กำลังเตรียมระบบ...
+        </button>
+                <div id="user-error" class="error-msg"></div>
+
+                <div class="steps">
+                    <strong>วิธีแชร์หน้าจอง่ายๆ:</strong><br>
+          1. กดปุ่ม <b>"เลือกหน้าจอเพื่อแชร์"</b> ด้านบน<br>
+          2. เบราว์เซอร์จะเด้งหน้าต่างขึ้นมา ให้เลือกแท็บ <b>"ทั้งหน้าจอ (Entire Screen)"</b><br>
+          3. คลิกที่รูปหน้าจอของคุณ แล้วกดปุ่ม <b>แชร์ (Share)</b>
+                </div>
+            </div>
+
+            <div id="user-sharing-box" class="sharing-active hidden">
+                <p style="font-size: 1.1rem; font-weight: 600; color: #15803d; margin-bottom: 1rem;">
+                    <span class="pulse-dot"></span> กำลังแชร์หน้าจอให้ Support ดูอยู่...
+                </p>
+                <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+                    สามารถพับหน้าต่างนี้แล้วเปิดโปรแกรมที่ต้องการให้ช่วยดูได้เลย (ห้ามปิดแท็บนี้)
+                </p>
+                <button class="btn btn-danger" onclick="stopShare()">⏹ หยุดแชร์หน้าจอ</button>
+            </div>
+        </div>
+
+        <!-- 3. หน้าฝั่ง Support (ผู้ดูหน้าจอ) -->
+        <div id="view-support" class="card hidden" style="padding: 1.5rem;">
+            <div class="topbar">
+                <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                    <span class="back-link" style="margin:0" onclick="location.href=location.pathname">← ออก</span>
+                    <div class="room-badge">
+                        <span style="font-size: 0.85rem; color: var(--muted);">รหัสห้อง:</span>
+                        <span id="support-code" class="room-code">------</span>
+                    </div>
+                    <button id="btn-copy-link" class="btn btn-outline" onclick="copyShareLink()" disabled>
+            📋 คัดลอกลิงก์ส่งให้ลูกค้า
+          </button>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span id="support-status" class="status-pill">🟡 รอลูกค้าเชื่อมต่อ...</span>
+                    <button class="btn btn-outline" onclick="toggleFullscreen()">⛶ เต็มจอ</button>
+                </div>
+            </div>
+
+            <div class="video-wrapper">
+                <div id="video-placeholder" class="video-placeholder">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📡</div>
+                    <p>ส่งลิงก์หรือบอกรหัสห้องให้ลูกค้า<br>ภาพหน้าจอจะแสดงขึ้นที่นี่โดยอัตโนมัติ</p>
+                </div>
+                <video id="remote-video" autoplay playsinline ondblclick="toggleFullscreen()"></video>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const ICE_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    };
+    const PREFIX = 'ss-app-'; // ป้องกันรหัสซ้ำกับคนอื่นบน Public Server
+
+    let peer = null;
+    let currentCall = null;
+    let localStream = null;
+    let roomCode = '';
+
+    // ตรวจสอบว่าเข้าผ่านลิงก์ที่มี ?code= หรือไม่
+    const params = new URLSearchParams(window.location.search);
+    const urlCode = params.get('code');
+
+    if (urlCode) {
+      document.getElementById('user-back-btn').classList.add('hidden');
+      document.getElementById('input-code').value = urlCode.toUpperCase();
+      document.getElementById('user-subtitle').innerText = 'กดปุ่มด้านล่างเพื่อเริ่มแชร์หน้าจอให้ทีม Support';
+      selectRole('user');
+    }
+
+    function selectRole(role) {
+      document.getElementById('view-home').classList.add('hidden');
+      if (role === 'user') {
+        document.getElementById('view-user').classList.remove('hidden');
+        initUserPeer();
+      } else {
+        document.getElementById('view-support').classList.remove('hidden');
+        initSupportPeer();
+      }
+    }
+
+    // สร้างรหัส 6 หลัก (ตัดตัวอักษรที่อ่านสับสนเช่น O, 0, I, 1 ออก)
+    function generateCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let result = '';
+      for (let i = 0; i < 6; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return result;
+    }
+
+    // ==================== ฝั่ง SUPPORT ====================
+    function initSupportPeer() {
+      roomCode = generateCode();
+      peer = new Peer(PREFIX + roomCode, { config: ICE_CONFIG });
+
+      peer.on('open', () => {
+        document.getElementById('support-code').innerText = roomCode;
+        document.getElementById('btn-copy-link').disabled = false;
+      });
+
+      peer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          peer.destroy();
+          initSupportPeer(); // ถ้ารหัสชน สุ่มใหม่ทันที
+        } else {
+          alert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message);
+        }
+      });
+
+      peer.on('call', (call) => {
+        if (currentCall) currentCall.close();
+        currentCall = call;
+
+        call.answer(); // รับภาพอย่างเดียว
+
+        call.on('stream', (remoteStream) => {
+          const video = document.getElementById('remote-video');
+          video.srcObject = remoteStream;
+          document.getElementById('video-placeholder').classList.add('hidden');
+
+          const statusEl = document.getElementById('support-status');
+          statusEl.classList.add('connected');
+          statusEl.innerText = '🟢 กำลังรับชมหน้าจอ';
+
+          video.onloadedmetadata = () => {
+            statusEl.innerText = `🟢 กำลังรับชม (${video.videoWidth}x${video.videoHeight})`;
+          };
+        });
+
+        const handleDisconnect = () => {
+          document.getElementById('video-placeholder').classList.remove('hidden');
+          document.getElementById('remote-video').srcObject = null;
+          const statusEl = document.getElementById('support-status');
+          statusEl.classList.remove('connected');
+          statusEl.innerText = '🟡 ลูกค้าหยุดแชร์แล้ว (รอเชื่อมต่อใหม่)';
+        };
+
+        call.on('close', handleDisconnect);
+        if (call.peerConnection) {
+          call.peerConnection.addEventListener('iceconnectionstatechange', () => {
+            const state = call.peerConnection.iceConnectionState;
+            if (state === 'disconnected' || state === 'closed' || state === 'failed') {
+              handleDisconnect();
+            }
+          });
+        }
+      });
+    }
+
+    function copyShareLink() {
+      const link = `${window.location.origin}${window.location.pathname}?code=${roomCode}`;
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = document.getElementById('btn-copy-link');
+        const original = btn.innerText;
+        btn.innerText = '✅ คัดลอกลิงก์แล้ว!';
+        setTimeout(() => btn.innerText = original, 2000);
+      });
+    }
+
+    function toggleFullscreen() {
+      const video = document.getElementById('remote-video');
+      if (!document.fullscreenElement) {
+        video.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // ==================== ฝั่ง USER ====================
+    function initUserPeer() {
+      peer = new Peer({ config: ICE_CONFIG });
+
+      peer.on('open', () => {
+        const btn = document.getElementById('btn-start-share');
+        btn.disabled = false;
+        btn.innerText = '🖥️ เลือกหน้าจอเพื่อแชร์';
+      });
+
+      peer.on('error', (err) => {
+        const errEl = document.getElementById('user-error');
+        if (err.type === 'peer-unavailable') {
+          errEl.innerText = '❌ ไม่พบรหัสห้องนี้ กรุณาตรวจสอบรหัสกับ Support อีกครั้ง';
+          stopShare();
+        } else {
+          errEl.innerText = '⚠️ เกิดข้อผิดพลาด: ' + err.message;
+        }
+      });
+    }
+
+    async function startShare() {
+      const errEl = document.getElementById('user-error');
+      errEl.innerText = '';
+
+      const code = document.getElementById('input-code').value.trim().toUpperCase();
+      if (code.length < 4) {
+        errEl.innerText = 'กรุณากรอกรหัสห้องให้ถูกต้อง';
+        return;
+      }
+
+      try {
+        localStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { cursor: 'always' },
+          audio: false
+        });
+
+        currentCall = peer.call(PREFIX + code, localStream);
+
+        document.getElementById('user-setup-box').classList.add('hidden');
+        document.getElementById('user-sharing-box').classList.remove('hidden');
+
+        // กรณี User กดปุ่ม "Stop sharing" ของ Browser เอง
+        localStream.getVideoTracks()[0].onended = () => {
+          stopShare();
+        };
+
+      } catch (err) {
+        if (err.name !== 'NotAllowedError') {
+          errEl.innerText = 'ไม่สามารถแชร์หน้าจอได้: ' + err.message;
+        }
+      }
+    }
+
+    function stopShare() {
+      if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+      }
+      if (currentCall) {
+        currentCall.close();
+        currentCall = null;
+      }
+      document.getElementById('user-sharing-box').classList.add('hidden');
+      document.getElementById('user-setup-box').classList.remove('hidden');
+    }
+    </script>
+</body>
+
+</html>
