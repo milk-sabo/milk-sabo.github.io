@@ -339,7 +339,11 @@
   const ICE_CONFIG = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' }
+      { urls: 'stun:stun1.l.google.com:19302' },
+      // TURN relay (สำหรับเครือข่ายที่ P2P ตรงไม่ได้) - แนะนำให้เปลี่ยนเป็น TURN ของหน่วยงานเองเมื่อใช้งานจริง
+      { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
     ]
   };
   const PREFIX = 'ss-user-';
@@ -536,14 +540,19 @@
 
       call.on('stream', (remoteStream) => {
         const video = document.getElementById('remote-video');
+        video.muted = true;
         video.srcObject = remoteStream;
         document.getElementById('video-placeholder').classList.add('hidden');
-        setSupportStatus('connected', 'กำลังรับชมหน้าจอ');
+        setSupportStatus('connected', 'ได้รับสัญญาณภาพแล้ว');
 
         video.onloadedmetadata = () => {
           setSupportStatus('connected', `กำลังรับชม (${video.videoWidth}x${video.videoHeight})`);
+          video.play().catch(() => {});
         };
+        video.play().catch(() => {});
       });
+
+      call.on('error', (e) => setSupportStatus('error', 'การส่งภาพผิดพลาด: ' + e.message));
 
       const onStreamEnd = () => {
         document.getElementById('remote-video').srcObject = null;
@@ -556,7 +565,16 @@
       if (call.peerConnection) {
         call.peerConnection.addEventListener('iceconnectionstatechange', () => {
           const s = call.peerConnection.iceConnectionState;
-          if (s === 'disconnected' || s === 'closed' || s === 'failed') onStreamEnd();
+          if (s === 'failed') {
+            onStreamEnd();
+            setSupportStatus('error', 'ส่งภาพไม่สำเร็จ (ICE failed) เครือข่ายอาจบล็อก WebRTC');
+          } else if (s === 'closed') {
+            onStreamEnd();
+          } else if (s === 'disconnected') {
+            setSupportStatus('waiting', 'สัญญาณไม่เสถียร กำลังพยายามเชื่อมต่อใหม่');
+          } else if (s === 'checking') {
+            setSupportStatus('waiting', 'กำลังสร้างช่องทางส่งภาพ');
+          }
         });
       }
     });
