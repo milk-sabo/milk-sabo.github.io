@@ -448,6 +448,127 @@
             min-height: 20px;
         }
 
+        /* Search Bar */
+        .search-section {
+            margin-bottom: 16px;
+        }
+
+        .search-bar-wrap {
+            position: relative;
+            max-width: 620px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            font-size: 1rem;
+            pointer-events: none;
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 11px 88px 11px 42px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-count {
+            position: absolute;
+            right: 40px;
+            font-size: 0.75rem;
+            color: var(--accent);
+            pointer-events: none;
+            display: none;
+        }
+
+        .search-count.visible {
+            display: inline-block;
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-clear-btn.visible {
+            display: flex;
+        }
+
+        .search-clear-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+        }
+
+        .search-results-bar {
+            max-width: 960px;
+            margin: 10px auto 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .search-result-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--el-color, var(--accent));
+            color: var(--text-main);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, background 0.15s;
+        }
+
+        .search-result-chip:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent);
+            background: #233058;
+        }
+
+        .search-result-chip strong {
+            color: var(--accent);
+        }
+
+        .search-no-result {
+            font-size: 0.85rem;
+            color: #fbbf24;
+        }
+
         /* Legend & Filter */
         .legend {
             display: flex;
@@ -521,11 +642,20 @@
         }
 
         .element-cell.dimmed {
-            opacity: 0.22;
+            opacity: 0.18;
+        }
+
+        .element-cell.search-match {
+            box-shadow: 0 0 14px var(--el-color), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+            border-color: var(--el-color);
         }
 
         .element-cell.in-mixer {
             box-shadow: inset 0 0 0 2px #38bdf8;
+        }
+
+        .element-cell.in-mixer.search-match {
+            box-shadow: 0 0 14px var(--el-color), inset 0 0 0 2px #38bdf8;
         }
 
         .el-num {
@@ -651,6 +781,23 @@
                 </div>
                 <div class="toast" id="toastMsg"></div>
             </div>
+        </section>
+
+        <!-- Search Bar -->
+        <section class="search-section">
+            <div class="search-bar-wrap">
+                <span class="search-icon">🔎</span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="ค้นหาธาตุ: ชื่อไทย, English, สัญลักษณ์ (เช่น Fe) หรือเลขอะตอม (เช่น 26)..."
+                    autocomplete="off"
+                />
+                <span class="search-count" id="searchCount"></span>
+                <button type="button" class="search-clear-btn" id="searchClearBtn" title="ล้างคำค้นหา">×</button>
+            </div>
+            <div class="search-results-bar" id="searchResultsBar"></div>
         </section>
 
         <!-- Category Legend -->
@@ -862,6 +1009,7 @@
     const MAX_SLOTS = 5;
     let selectedElements = []; // array of element symbols
     let activeCategoryFilter = null;
+    let searchQuery = '';
 
     // DOM Elements
     const slotsContainer = document.getElementById('slotsContainer');
@@ -872,12 +1020,42 @@
     const periodicTable = document.getElementById('periodicTable');
     const legendEl = document.getElementById('legend');
     const toastMsg = document.getElementById('toastMsg');
+    const searchInput = document.getElementById('searchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+    const searchCount = document.getElementById('searchCount');
+    const searchResultsBar = document.getElementById('searchResultsBar');
 
     // Helper: Convert numbers to subscripts
     function toSubscript(num) {
       if (num <= 1) return '';
       const subs = '₀₁₂₃₄₅₆₇₈₉';
       return String(num).split('').map(d => subs[Number(d)]).join('');
+    }
+
+    // Check if an element matches current searchQuery
+    function elementMatchesSearch(el, query) {
+      if (!query) return true;
+      const q = query.trim().toLowerCase();
+      if (!q) return true;
+      const [num, sym, nameEn, nameTh] = el;
+      return (
+        String(num) === q ||
+        String(num).includes(q) ||
+        sym.toLowerCase().includes(q) ||
+        nameEn.toLowerCase().includes(q) ||
+        nameTh.toLowerCase().includes(q)
+      );
+    }
+
+    // Sort score for search results so exact matches appear first
+    function getMatchScore(el, query) {
+      const q = query.trim().toLowerCase();
+      const [num, sym, nameEn, nameTh] = el;
+      if (String(num) === q || sym.toLowerCase() === q) return 0;
+      if (nameEn.toLowerCase() === q || nameTh.toLowerCase() === q) return 1;
+      if (sym.toLowerCase().startsWith(q)) return 2;
+      if (nameEn.toLowerCase().startsWith(q) || nameTh.toLowerCase().startsWith(q)) return 3;
+      return 4;
     }
 
     // Build Legend
@@ -898,6 +1076,7 @@
             item.classList.add('active');
           }
           updateTableHighlights();
+          renderSearchResults();
         });
         legendEl.appendChild(item);
       });
@@ -1063,9 +1242,12 @@
     }
 
     function updateTableHighlights() {
+      const hasSearch = searchQuery.trim().length > 0;
+
       document.querySelectorAll('.element-cell').forEach(cell => {
         const sym = cell.dataset.sym;
         const cat = cell.dataset.cat;
+        const el = ELEMENT_MAP[sym];
 
         if (selectedElements.includes(sym)) {
           cell.classList.add('in-mixer');
@@ -1073,12 +1255,86 @@
           cell.classList.remove('in-mixer');
         }
 
-        if (activeCategoryFilter && cat !== activeCategoryFilter) {
-          cell.classList.add('dimmed');
-        } else {
+        const catMatch = !activeCategoryFilter || cat === activeCategoryFilter;
+        const searchMatch = !hasSearch || elementMatchesSearch(el, searchQuery);
+
+        if (catMatch && searchMatch) {
           cell.classList.remove('dimmed');
+          if (hasSearch) {
+            cell.classList.add('search-match');
+          } else {
+            cell.classList.remove('search-match');
+          }
+        } else {
+          cell.classList.add('dimmed');
+          cell.classList.remove('search-match');
         }
       });
+    }
+
+    // Render Search Results Chips & Counter
+    function renderSearchResults() {
+      const q = searchQuery.trim();
+      searchResultsBar.innerHTML = '';
+
+      if (!q) {
+        searchClearBtn.classList.remove('visible');
+        searchCount.classList.remove('visible');
+        searchCount.textContent = '';
+        return;
+      }
+
+      searchClearBtn.classList.add('visible');
+
+      const matches = ELEMENTS
+        .filter(el => {
+          const catMatch = !activeCategoryFilter || el[5] === activeCategoryFilter;
+          return catMatch && elementMatchesSearch(el, q);
+        })
+        .sort((a, b) => getMatchScore(a, q) - getMatchScore(b, q) || a[0] - b[0]);
+
+      searchCount.textContent = `พบ ${matches.length} ธาตุ`;
+      searchCount.classList.add('visible');
+
+      if (matches.length === 0) {
+        searchResultsBar.innerHTML = `<span class="search-no-result">ไม่พบธาตุที่ตรงกับ "${q.replace(/</g, '&lt;')}"</span>`;
+        return;
+      }
+
+      // Inspect the top match automatically
+      inspectElement(matches[0]);
+
+      const maxChips = 12;
+      matches.slice(0, maxChips).forEach(el => {
+        const [num, sym, nameEn, nameTh, , cat] = el;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'search-result-chip';
+        chip.style.setProperty('--el-color', CATEGORIES[cat].color);
+        chip.innerHTML = `<span>${num}</span><strong>${sym}</strong><span>${nameTh} (${nameEn})</span>`;
+        chip.title = `คลิกเพื่อเพิ่ม ${nameTh} ลงช่องผสม`;
+        chip.addEventListener('mouseenter', () => inspectElement(el));
+        chip.addEventListener('click', () => {
+          inspectElement(el);
+          addElementToMixer(sym);
+        });
+        searchResultsBar.appendChild(chip);
+      });
+
+      if (matches.length > maxChips) {
+        const more = document.createElement('span');
+        more.style.fontSize = '0.75rem';
+        more.style.color = 'var(--text-muted)';
+        more.textContent = `และอีก ${matches.length - maxChips} ธาตุในตารางด้านล่าง`;
+        searchResultsBar.appendChild(more);
+      }
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      searchInput.value = '';
+      renderSearchResults();
+      updateTableHighlights();
     }
 
     // Mix Computation
@@ -1194,6 +1450,26 @@
     // Event Listeners
     mixBtn.addEventListener('click', mixElements);
     clearBtn.addEventListener('click', clearMixer);
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderSearchResults();
+      updateTableHighlights();
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        clearSearch();
+      } else if (e.key === 'Enter') {
+        const firstChip = searchResultsBar.querySelector('.search-result-chip');
+        if (firstChip) firstChip.click();
+      }
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      clearSearch();
+      searchInput.focus();
+    });
 
     document.querySelectorAll('.preset-chip').forEach(btn => {
       btn.addEventListener('click', () => {
