@@ -1849,16 +1849,35 @@ function openClassSelectionModal(slot) {
   banner.style.display = 'block';
   if (isFirstClass) {
     banner.textContent = `🎓 ผ่านชั้น 7! ถึงเวลาเลือกอาชีพหลัก (อาชีพที่ 1)`;
-    title.textContent = '🧙 เลือกอาชีพหลัก 1 จาก 10 อาชีพ';
+    title.textContent = '🧙 เลือกอาชีพหลัก 1 จาก 5 อาชีพ';
     sub.textContent = 'อาชีพที่เลือกจะปลดล็อกสกิลเฉพาะในช่อง 2 และ 3 พร้อม Passive ตลอดการต่อสู้';
   } else {
     banner.textContent = `👑 ผ่านชั้น 14! เลือกอาชีพที่ 2 — รวมร่างเป็นอาชีพผสมหรืออาชีพบริสุทธิ์!`;
-    title.textContent = '🧙‍♂️ เลือกอาชีพที่ 2 — ปลดล็อก Ultimate!';
-    sub.textContent = `อาชีพปัจจุบัน: ${CLASS_DEFS[existingClass] ? CLASS_DEFS[existingClass].name : ''} — เลือกอาชีพใหม่เพื่อรวมเป็นอาชีพผสม หรือเลือกอาชีพเดิมซ้ำเพื่อรับอาชีพบริสุทธิ์`;
+    title.textContent = '🧙‍♂️ เลือกอาชีพที่ 2 (สุ่ม 5 อาชีพ) — ปลดล็อก Ultimate!';
+    sub.textContent = `อาชีพปัจจุบัน: ${CLASS_DEFS[existingClass] ? CLASS_DEFS[existingClass].name : ''} — การันตีอาชีพเดิม 1 ช่อง + สุ่มอาชีพอื่นอีก 4 ช่อง`;
+  }
+
+  // ฟังก์ชันช่วยสลับตำแหน่งอาเรย์ (Fisher-Yates Shuffle)
+  const shuffle = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  let randomFive;
+  if (isFirstClass || !existingClass) {
+    // ชั้น 7: สุ่ม 5 อาชีพจากทั้งหมด 10 อาชีพ
+    randomFive = shuffle([...MAIN_CLASS_IDS]).slice(0, 5);
+  } else {
+    // ชั้น 14: การันตีอาชีพเดิม 1 อาชีพ + สุ่มอาชีพอื่นอีก 4 อาชีพ แล้วคละลำดับ
+    const others = shuffle(MAIN_CLASS_IDS.filter(id => id !== existingClass)).slice(0, 4);
+    randomFive = shuffle([existingClass, ...others]);
   }
 
   container.innerHTML = '';
-  MAIN_CLASS_IDS.forEach(cid => {
+  randomFive.forEach(cid => {
     const def = CLASS_DEFS[cid];
     const isSameAsExisting = !isFirstClass && cid === existingClass;
     const fusionId = isFirstClass ? null : resolveFusionId(existingClass, cid);
