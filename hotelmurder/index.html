@@ -88,7 +88,9 @@
 
         header {
             text-align: center;
-            padding: 16px 10px 4px
+            padding: 16px 10px 4px;
+            width: 100%;
+            max-width: 1080px
         }
 
         h1 {
@@ -108,6 +110,36 @@
             color: var(--sub);
             letter-spacing: 1px;
             margin-top: 2px
+        }
+
+        .bgm-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            background: rgba(16, 18, 25, .85);
+            border: 1px solid rgba(212, 175, 55, .35);
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: .78rem;
+            color: var(--gold2)
+        }
+
+        .bgm-btn {
+            background: none;
+            border: none;
+            color: var(--gold2);
+            font: 600 .8rem 'Sarabun', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .bgm-slider {
+            width: 72px;
+            accent-color: var(--gold);
+            cursor: pointer
         }
 
         .container {
@@ -257,7 +289,6 @@
             line-height: 1.6
         }
 
-        /* Home choice cards */
         .choice-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -299,7 +330,6 @@
             line-height: 1.45
         }
 
-        /* Split layout for Lobby & Game (Left main, Right Chat) */
         .split-layout {
             display: grid;
             grid-template-columns: 1.45fr 1fr;
@@ -316,7 +346,6 @@
             flex-direction: column
         }
 
-        /* Room header & Players in Lobby */
         .room-banner {
             display: flex;
             justify-content: space-between;
@@ -393,13 +422,6 @@
             border: 1px solid #3c445c
         }
 
-        .tag.dead {
-            background: rgba(230, 57, 70, .18);
-            color: var(--red);
-            border: 1px solid var(--red)
-        }
-
-        /* Chat Box */
         .chat-panel {
             display: flex;
             flex-direction: column;
@@ -482,7 +504,6 @@
             border-color: var(--gold)
         }
 
-        /* Status & Hotel Grid */
         .status-bar {
             display: flex;
             justify-content: space-between;
@@ -719,7 +740,6 @@
             background: var(--c)
         }
 
-        /* Controls & Night waiting */
         .day-bar {
             display: flex;
             justify-content: space-between;
@@ -819,7 +839,6 @@
             color: var(--ok)
         }
 
-        /* Modals */
         .modal {
             position: fixed;
             inset: 0;
@@ -986,10 +1005,14 @@
     <header>
         <h1>HOTEL MURDER</h1>
         <div class="subtitle">ปริศนาโรงแรมมรณะ • ระบบออนไลน์ WebRTC (PeerJS)</div>
+        <div class="bgm-bar">
+            <button class="bgm-btn" id="bgm-toggle-btn" onclick="BGM.toggle()">🔊 BGM: เปิด</button>
+            <input type="range" class="bgm-slider" id="bgm-vol" min="0" max="100" value="45" oninput="BGM.setVolume(this.value/100)" title="ระดับเสียงเพลง">
+        </div>
     </header>
 
     <div class="container narrow" id="main-container">
-        <!-- 1. หน้าแรก: เลือกรูปแบบ -->
+        <!-- 1. หน้าแรก -->
         <div id="view-home">
             <h2 class="sec-title">🛎️ ยินดีต้อนรับสู่โรงแรมมรณะ</h2>
             <div class="choice-grid">
@@ -1004,8 +1027,8 @@
                     <p>ใส่ชื่อของคุณและรหัส ID ห้อง เพื่อเข้าสู่ล็อบบี้โรงแรม</p>
                 </div>
             </div>
-            <div class="note">📡 เชื่อมต่อตรงระหว่างผู้เล่นผ่าน WebRTC (PeerJS) ไม่ต้องมีเซิร์ฟเวอร์กลาง
-                ข้อมูลบทบาทและเลขห้องเป็นความลับเฉพาะแต่ละเครื่อง</div>
+            <div class="note">📡 เชื่อมต่อตรงระหว่างผู้เล่นผ่าน WebRTC (PeerJS)
+                พร้อมดนตรีบรรยากาศแบบไดนามิกตามช่วงกลางวัน/กลางคืน</div>
         </div>
 
         <!-- 2. หน้าสร้างโรงแรม (Host) -->
@@ -1088,7 +1111,6 @@
                     </div>
                 </div>
 
-                <!-- แชทฝั่งขวาของ Lobby -->
                 <div class="panel-box chat-panel">
                     <div class="chat-header">
                         <span>💬 แชทในล็อบบี้</span>
@@ -1127,7 +1149,6 @@
                         </div>
                     </div>
 
-                    <!-- ควบคุมช่วงกลางวัน -->
                     <div id="day-controls" style="text-align:center;margin:6px 0">
                         <div class="day-bar">
                             <span id="vote-hint">แตะห้องเพื่อเลือกโหวตประชาทัณฑ์</span>
@@ -1143,7 +1164,6 @@
                         </div>
                     </div>
 
-                    <!-- กล่องรอช่วงกลางคืน (ไม่โชว์ชื่อ/บทบาทคนอื่นเด็ดขาด) -->
                     <div id="night-wait-box" class="night-wait-box hidden">
                         <span class="moon">🌙</span>
                         <b>ความมืดเข้าปกคลุมโรงแรม...</b><br>
@@ -1153,7 +1173,6 @@
                     <div class="log-box" id="game-logs"></div>
                 </div>
 
-                <!-- แชทฝั่งขวาในเกม -->
                 <div class="panel-box chat-panel">
                     <div class="chat-header">
                         <span>💬 ห้องสนทนาโรงแรม</span>
@@ -1169,7 +1188,7 @@
         </div>
     </div>
 
-    <!-- Modal แสดงคีย์การ์ดตนเองตอนเริ่มเกม / กดดูห้องตนเอง -->
+    <!-- Modal คีย์การ์ด -->
     <div id="card-modal" class="modal hidden">
         <div class="modal-content">
             <div class="badge-role" id="card-role-badge">บทบาท</div>
@@ -1180,7 +1199,7 @@
         </div>
     </div>
 
-    <!-- Modal ใช้ความสามารถตอนกลางคืน (แสดงเฉพาะเจ้าของเทิร์นเท่านั้น) -->
+    <!-- Modal เทิร์นกลางคืน -->
     <div id="action-modal" class="modal hidden">
         <div class="modal-content">
             <div class="badge-role" id="night-badge">บทบาท</div>
@@ -1215,39 +1234,142 @@ const PEER_PREFIX='hmv1-';
 const EMOJI={MURDERER:'🔪',ASSISTANT:'🤝',DETECTIVE:'🔍',KEYMASTER:'🔑',HOUSEKEEPER:'🧹',GLASSCLEANER:'🪟',WITNESS:'👁️',TOURIST:'🧳',DRUNK:'🍾'};
 const NIGHT_ORDER=['DRUNK','KEYMASTER','HOUSEKEEPER','GLASSCLEANER','DETECTIVE','ASSISTANT','MURDERER','WITNESS'];
 
-// Network & Client State
 let peer=null, isHost=false, myPeerId='', myName='', currentRoomId='';
-let hostConn=null; // client -> host
-let clientConns={}; // peerId -> DataConnection (host only)
+let hostConn=null, clientConns={};
 
-// Authoritative Host State (Host only holds full secret data)
 let hostData={
-  roomName:'', maxPlayers:7,
-  players:[], // {id, peerId, name, ready, role, room, alive, vote}
-  roomStatus:{},
+  roomName:'', maxPlayers:7, players:[], roomStatus:{},
   currentDay:1, currentPhase:'LOBBY',
   lastLockedRoom:null, tonightLockedRoom:null, tonightKillRoom:null,
-  nightQueue:[], nightQueueIdx:0,
-  logs:[], chat:[], discussionTimer:180, timerHandle:null
+  nightQueue:[], nightQueueIdx:0, logs:[], chat:[], discussionTimer:180, timerHandle:null
 };
 
-// Public + Private View State (All players render from this)
 let viewState={
-  roomName:'', maxPlayers:7, roomId:'',
-  players:[], // sanitized: {id, peerId, name, ready, alive, isHost, vote}
-  roomStatus:{}, // sanitized: {state, locked, murdered, evicted}
-  currentDay:1, currentPhase:'LOBBY',
-  logs:[], chat:[], discussionTimer:180, nightActive:false
+  roomName:'', maxPlayers:7, roomId:'', players:[], roomStatus:{},
+  currentDay:1, currentPhase:'LOBBY', logs:[], chat:[], discussionTimer:180, nightActive:false
 };
-let mySecret=null; // {role, room, partner}
-let selectedRoom=null, currentNightPayload=null;
+let mySecret=null, selectedRoom=null, currentNightPayload=null;
 
-// Audio & FX
+/* ==================== AUDIO & PROCEDURAL BGM ENGINE ==================== */
 let audioCtx=null;
-function playSfx(freq,type='sine',dur=.22){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.1,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
-function flashLightning(){playSfx(60,'sawtooth',.5);const f=$('flash');f.style.opacity='.65';setTimeout(()=>f.style.opacity='0',70);setTimeout(()=>f.style.opacity='.35',130);setTimeout(()=>f.style.opacity='0',200)}
+function ensureAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
 
-// Random initial Room ID
+function playSfx(freq,type='sine',dur=.22){
+  try{
+    const ctx=ensureAudio(),o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(.1,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.005,ctx.currentTime+dur);
+    o.connect(g);g.connect(ctx.destination);
+    o.start();o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+
+const BGM={
+  muted:false, volume:0.45, mode:'DAY', started:false,
+  master:null, rainGain:null, stepTimer:null, step:0,
+
+  init(){
+    if(this.started)return;
+    try{
+      const ctx=ensureAudio();
+      this.master=ctx.createGain();
+      this.master.gain.value=this.muted?0:this.volume*0.35;
+      this.master.connect(ctx.destination);
+
+      // เสียงฝนตกคลอเบาๆ ตลอดเกม
+      const bufSize=ctx.sampleRate*2, buf=ctx.createBuffer(1,bufSize,ctx.sampleRate);
+      const data=buf.getChannelData(0);
+      for(let i=0;i<bufSize;i++) data[i]=(Math.random()*2-1)*0.4;
+      const noise=ctx.createBufferSource();
+      noise.buffer=buf; noise.loop=true;
+      const filter=ctx.createBiquadFilter();
+      filter.type='bandpass'; filter.frequency.value=950; filter.Q.value=0.7;
+      this.rainGain=ctx.createGain(); this.rainGain.gain.value=0.07;
+      noise.connect(filter); filter.connect(this.rainGain); this.rainGain.connect(this.master);
+      noise.start();
+
+      this.started=true;
+      this.startLoop();
+    }catch(e){}
+  },
+
+  playTone(freq,dur,type='sine',gainVal=0.14,attack=0.04){
+    if(!this.started||this.muted)return;
+    const ctx=audioCtx, now=ctx.currentTime;
+    const osc=ctx.createOscillator(), flt=ctx.createBiquadFilter(), g=ctx.createGain();
+    osc.type=type; osc.frequency.setValueAtTime(freq,now);
+    flt.type='lowpass'; flt.frequency.value=this.mode==='NIGHT'?750:1400;
+    g.gain.setValueAtTime(0.0001,now);
+    g.gain.linearRampToValueAtTime(gainVal,now+attack);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+    osc.connect(flt); flt.connect(g); g.connect(this.master);
+    osc.start(now); osc.stop(now+dur+0.05);
+  },
+
+  startLoop(){
+    clearInterval(this.stepTimer);
+    // โน้ตลึกลับ A minor / Phrygian Noir
+    const dayScale=[220,261.63,329.63,311.13,220,246.94,293.66,261.63]; // A3, C4, E4, Eb4...
+    const nightBass=[110,110,103.83,98]; // A2, G#2, G2
+    const nightHigh=[440,466.16,523.25,415.3]; // A4, Bb4, C5, G#4
+
+    const tickMs=this.mode==='NIGHT'?650:850;
+    this.stepTimer=setInterval(()=>{
+      if(!this.started||this.muted)return;
+      const s=this.step++;
+      if(this.mode==='NIGHT'){
+        // จังหวะชีพจรกลางคืน + โน้ตหลอน
+        if(s%2===0) this.playTone(nightBass[Math.floor(s/4)%nightBass.length],1.1,'triangle',0.22,0.05);
+        if(s%4===0) this.playTone(55,0.45,'sine',0.28,0.01); // Heartbeat low thump
+        if(s%3===1) this.playTone(nightHigh[s%nightHigh.length],1.6,'sine',0.08,0.12);
+      }else{
+        // คอร์ดโรงแรม Noir กลางวัน / Lobby
+        if(s%4===0){
+          const root=s%8===0?110:98; // A2 -> G2
+          this.playTone(root,3.2,'triangle',0.16,0.3);
+          this.playTone(root*1.5,3.0,'sine',0.08,0.4);
+        }
+        if(s%2===0) this.playTone(dayScale[(s/2)%dayScale.length],1.5,'sine',0.11,0.02);
+      }
+    },tickMs);
+  },
+
+  setMode(m){
+    if(this.mode===m)return;
+    this.mode=m;
+    if(this.started) this.startLoop();
+  },
+
+  toggle(){
+    this.init();
+    this.muted=!this.muted;
+    $('bgm-toggle-btn').innerText=this.muted?'🔇 BGM: ปิด':'🔊 BGM: เปิด';
+    if(this.master) this.master.gain.setTargetAtTime(this.muted?0:this.volume*0.35,audioCtx.currentTime,0.08);
+  },
+
+  setVolume(v){
+    this.init();
+    this.volume=+v;
+    if(this.muted&&v>0){this.muted=false;$('bgm-toggle-btn').innerText='🔊 BGM: เปิด'}
+    if(this.master) this.master.gain.setTargetAtTime(this.muted?0:this.volume*0.35,audioCtx.currentTime,0.05);
+  }
+};
+
+// เริ่ม BGM อัตโนมัติเมื่อผู้เล่นแตะหน้าจอครั้งแรก (ตามนโยบายเบราว์เซอร์)
+['click','touchstart'].forEach(ev=>window.addEventListener(ev,()=>BGM.init(),{once:true}));
+
+function flashLightning(){
+  playSfx(60,'sawtooth',.5);
+  const f=$('flash');
+  f.style.opacity='.65';setTimeout(()=>f.style.opacity='0',70);
+  setTimeout(()=>f.style.opacity='.35',130);setTimeout(()=>f.style.opacity='0',200);
+}
+
 function genRoomId(){return 'HM'+Math.random().toString(36).substring(2,6).toUpperCase()}
 $('host-room-id').value=genRoomId();
 
@@ -1379,7 +1501,6 @@ function handleHostMessage(conn,msg){
       if(!sender||!msg.text)return;
       const txt=String(msg.text).trim().slice(0,150);
       if(!txt)return;
-      // ช่วงกลางคืน หรือผู้เสียชีวิตในเกม ห้ามส่งแชท (ยกเว้น Lobby/จบเกม)
       if(hostData.currentPhase==='NIGHT')return;
       if(hostData.currentPhase==='DAY'&&!sender.alive)return;
       hostData.chat.push({sender:sender.name,peerId:sender.peerId,text:txt});
@@ -1477,7 +1598,6 @@ function hostStartGame(){
   if(count===7)hostData.logs.unshift('🚧 ชั้น 8 และ 9 และอีก 3 ห้องถูกปิดปรับปรุงเนื่องจากพายุ');
   hostData.chat.push({sys:true,text:'⚡ เกมเริ่มขึ้นแล้ว! ตรวจสอบคีย์การ์ดและห้องพักของคุณ'});
 
-  // ส่งข้อมูลลับให้แต่ละคนแยกกัน
   const murderer=hostData.players.find(x=>x.role==='MURDERER');
   const assistant=hostData.players.find(x=>x.role==='ASSISTANT');
   hostData.players.forEach(p=>{
@@ -1498,7 +1618,6 @@ function hostStartDayTimer(){
     if(hostData.currentPhase!=='DAY'){clearInterval(hostData.timerHandle);return}
     if(hostData.discussionTimer>0){
       hostData.discussionTimer--;
-      // sync timer every second cleanly
       const msg={type:'TIMER',t:hostData.discussionTimer};
       handleClientMessage(msg);
       Object.values(clientConns).forEach(c=>{if(c.open)c.send(msg)});
@@ -1581,7 +1700,6 @@ function dispatchNextNightTurn(){
   const murderer=hostData.players.find(x=>x.role==='MURDERER');
   const assistant=hostData.players.find(x=>x.role==='ASSISTANT');
 
-  // ส่งข้อมูลเฉพาะให้เจ้าของเทิร์นเท่านั้น (คนอื่นไม่รู้ชื่อและบทบาท!)
   sendPrivate(p.peerId,{
     type:'YOUR_NIGHT_TURN',
     payload:{
@@ -1735,6 +1853,7 @@ function handleClientMessage(msg){
     case 'STATE':{
       const prevPhase=viewState.currentPhase;
       viewState=msg.state;
+      BGM.setMode(viewState.currentPhase==='NIGHT'?'NIGHT':'DAY');
       if(viewState.currentPhase==='LOBBY'){
         renderLobby();
       }else{
@@ -1776,6 +1895,8 @@ function handleClientMessage(msg){
     }
     case 'GAME_OVER':{
       $('action-modal').classList.add('hidden');
+      BGM.setMode('DAY');
+      playSfx(msg.winner==='INNOCENT'?523:140,'triangle',.7);
       showWinModal(msg.winner,msg.msg,msg.reveal);
       break;
     }
@@ -1860,7 +1981,6 @@ function renderGame(){
   const me=viewState.players.find(p=>p.peerId===myPeerId);
   const amAlive=me&&me.alive;
 
-  // Day controls vs Night wait box (ซ่อนชื่อคนอื่นในช่วงกลางคืน)
   $('day-controls').classList.toggle('hidden',night||viewState.currentPhase==='OVER');
   $('night-wait-box').classList.toggle('hidden',!night);
   $('host-day-force').classList.toggle('hidden',!isHost||night);
@@ -1877,7 +1997,6 @@ function renderGame(){
     vb.innerText=selectedRoom?`🗳️ โหวตห้อง ${selectedRoom}`:'🗳️ โหวตห้องที่เลือก';
   }
 
-  // Chat lock during Night or if dead during Day
   const chatDisabled=night||(viewState.currentPhase==='DAY'&&!amAlive);
   $('game-chat-input').disabled=chatDisabled;
   $('game-chat-btn').disabled=chatDisabled;
@@ -1937,7 +2056,7 @@ function openMyCard(){
   $('card-modal').classList.remove('hidden');
 }
 
-/* ==================== NIGHT TURN MODAL (PRIVATE TO ACTIVE ROLE) ==================== */
+/* ==================== NIGHT TURN MODAL ==================== */
 function opts(arr,id){return `<select id="${id}" class="btn">${arr.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</select>`}
 
 function openNightTurnModal(p){
