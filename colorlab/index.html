@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Color Lab - เกมผสมสีแบบถังก๊อกน้ำ (RGB & CMYK + ขาว/ดำ)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-app: #0f172a;
+            --bg-card: #1e293b;
+            --bg-panel: #0b1120;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 18px 14px 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 980px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: conic-gradient(from 0deg, #ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+        }
+
+        .brand-icon::after {
+            content: "";
+            width: 20px;
+            height: 20px;
+            background: var(--bg-card);
+            border-radius: 50%;
+        }
+
+        .brand h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-pill strong {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .icon-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .segmented-control {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 5px;
+            border-radius: 14px;
+            display: inline-flex;
+            gap: 5px;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .seg-btn.active {
+            background: var(--accent);
+            color: #082f49;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+
+        .seg-btn.active.cmyk-active {
+            background: linear-gradient(135deg, #06b6d4, #ec4899, #eab308);
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+
+        .mode-banner {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            color: #bae6fd;
+            line-height: 1.45;
+        }
+
+        .mode-banner.cmyk {
+            background: rgba(236, 72, 153, 0.08);
+            border-color: rgba(236, 72, 153, 0.25);
+            color: #fbcfe8;
+        }
+
+        /* Stage Grid */
+        .stage-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 840px) {
+            .stage-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Swatches */
+        .swatch-arena {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .swatch-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .swatch-box-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .swatch-label {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .swatch-frame {
+            background: #111827;
+            padding: 10px;
+            border-radius: 18px;
+            border: 1px solid var(--border-color);
+            transition: background 0.3s;
+        }
+
+        .swatch-frame.paper-bg {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .swatch {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.35s ease;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 8px;
+            overflow: hidden;
+        }
+
+        .swatch.mystery {
+            background: repeating-linear-gradient(-45deg,
+                    #1e293b,
+                    #1e293b 12px,
+                    #0f172a 12px,
+                    #0f172a 24px) !important;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 6px;
+            text-align: center;
+        }
+
+        .swatch.mystery.mixing-suspense {
+            border: 2px solid rgba(56, 189, 248, 0.7);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.45);
+            animation: suspensePulse 0.45s ease-in-out infinite alternate;
+        }
+
+        .swatch.mystery.mixing-suspense .mystery-icon {
+            animation: spinIcon 0.6s linear infinite;
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.2);
+            color: #fff;
+        }
+
+        .swatch.revealed-pop {
+            animation: revealPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes suspensePulse {
+            from {
+                transform: scale(0.98);
+                filter: brightness(1);
+            }
+
+            to {
+                transform: scale(1.02);
+                filter: brightness(1.25);
+            }
+        }
+
+        @keyframes spinIcon {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1.12);
+            }
+
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        @keyframes revealPop {
+            0% {
+                transform: scale(0.82);
+                filter: brightness(1.8);
+                box-shadow: 0 0 40px #fff;
+            }
+
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+        }
+
+        .mystery-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            padding: 8px;
+        }
+
+        .mystery-icon {
+            font-size: 2rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px dashed rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            font-weight: 700;
+        }
+
+        .mystery-text {
+            font-size: 0.72rem;
+            line-height: 1.3;
+            color: #cbd5e1;
+        }
+
+        .swatch-code {
+            font-size: 0.68rem;
+            background: rgba(15, 23, 42, 0.78);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+            text-align: center;
+            max-width: 100%;
+            word-break: break-word;
+        }
+
+        .split-preview-wrap {
+            display: none;
+            margin-top: 2px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .split-preview-wrap.visible {
+            display: block;
+        }
+
+        .split-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .split-bar {
+            height: 36px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .split-half {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Hint & Result */
+        .hint-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px dashed rgba(245, 158, 11, 0.45);
+            color: #fde68a;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.83rem;
+            display: none;
+        }
+
+        .hint-box.visible {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .result-banner {
+            display: none;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .result-banner.visible {
+            display: block;
+        }
+
+        .result-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .accuracy-score {
+            font-size: 1.7rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .stars {
+            font-size: 1.35rem;
+            letter-spacing: 2px;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            margin: 8px 0 8px;
+        }
+
+        .compare-table th,
+        .compare-table td {
+            padding: 6px 5px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .compare-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .compare-note {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        /* === FAUCET & TANK MIXING STATION === */
+        .color-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .color-tap-btn {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 9px 6px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-main);
+            font-family: inherit;
+            transition: all 0.18s ease;
+        }
+
+        .color-tap-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .color-tap-btn.selected {
+            border-color: var(--tap-color, #38bdf8);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 16px -4px var(--tap-color, #38bdf8);
+        }
+
+        .color-tap-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .tap-btn-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        .tap-btn-name {
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .tap-btn-amt {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 1px 8px;
+            border-radius: 999px;
+        }
+
+        .color-tap-btn.selected .tap-btn-amt {
+            color: #fff;
+        }
+
+        /* Tank & Faucet Arena */
+        .mixer-station {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .faucet-assembly {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            width: 100%;
+        }
+
+        .faucet-pipe {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .faucet-valve {
+            width: 44px;
+            height: 12px;
+            background: #94a3b8;
+            border-radius: 6px;
+            position: relative;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .faucet-valve::after {
+            content: "";
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .faucet-pipe.pouring .faucet-valve {
+            transform: rotate(38deg);
+            background: #38bdf8;
+        }
+
+        .faucet-stem {
+            width: 14px;
+            height: 12px;
+            background: #475569;
+        }
+
+        .faucet-body {
+            width: 46px;
+            height: 28px;
+            background: linear-gradient(180deg, #64748b, #334155);
+            border-radius: 10px 10px 6px 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .faucet-indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .faucet-nozzle {
+            width: 20px;
+            height: 12px;
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0 0 6px 6px;
+        }
+
+        /* Pouring Stream */
+        .stream-zone {
+            position: relative;
+            width: 240px;
+            height: 230px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pour-stream {
+            position: absolute;
+            top: 0;
+            width: 12px;
+            height: 0;
+            border-radius: 0 0 8px 8px;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.15s, height 0.12s ease-out;
+            background-size: 100% 30px;
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+
+        .pour-stream.active {
+            opacity: 0.95;
+            animation: streamFlow 0.35s linear infinite;
+        }
+
+        @keyframes streamFlow {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 0 30px;
+            }
+        }
+
+        /* Mixing Tank */
+        .mixing-tank {
+            position: absolute;
+            bottom: 0;
+            width: 210px;
+            height: 200px;
+            border: 3px solid rgba(255, 255, 255, 0.28);
+            border-top: none;
+            border-radius: 8px 8px 26px 26px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 30%, rgba(255, 255, 255, 0.04) 100%);
+            box-shadow: inset 0 -10px 25px rgba(0, 0, 0, 0.45), 0 12px 24px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column-reverse;
+            z-index: 1;
+            transition: box-shadow 0.3s, border-color 0.3s;
+        }
+
+        .mixing-tank.shaking {
+            animation: tankShake 0.16s ease-in-out infinite;
+            border-color: rgba(56, 189, 248, 0.85);
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.45), inset 0 -10px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        @keyframes tankShake {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(-2px, 1px) rotate(-1.2deg);
+            }
+
+            50% {
+                transform: translate(2px, -1px) rotate(1.2deg);
+            }
+
+            75% {
+                transform: translate(-1.5px, -1px) rotate(-0.8deg);
+            }
+
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+        }
+
+        .mix-vortex-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(15, 23, 42, 0.45) 100%);
+            backdrop-filter: blur(3px);
+            pointer-events: none;
+        }
+
+        .mix-vortex-overlay.active {
+            display: flex;
+        }
+
+        .vortex-spinner {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            border: 5px solid transparent;
+            border-top-color: #38bdf8;
+            border-right-color: #ec4899;
+            border-bottom-color: #eab308;
+            border-left-color: #22c55e;
+            animation: vortexSpin 0.4s linear infinite;
+            box-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vortex-inner {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 4px dashed rgba(255, 255, 255, 0.8);
+            animation: vortexSpinReverse 0.55s linear infinite;
+        }
+
+        @keyframes vortexSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes vortexSpinReverse {
+            to {
+                transform: rotate(-360deg);
+            }
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            animation: bubbleRise 0.8s ease-in infinite;
+        }
+
+        @keyframes bubbleRise {
+            0% {
+                transform: translateY(0) scale(0.5);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translateY(-170px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        .tank-rim {
+            position: absolute;
+            top: 26px;
+            width: 222px;
+            height: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .tank-ruler {
+            position: absolute;
+            right: 8px;
+            top: 16px;
+            bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .tick {
+            width: 10px;
+            height: 1.5px;
+            background: rgba(255, 255, 255, 0.25);
+            align-self: flex-end;
+        }
+
+        .tick.major {
+            width: 16px;
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .tank-empty-msg {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-align: center;
+            padding: 16px;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .tank-layer {
+            width: 100%;
+            transition: height 0.15s ease-out;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 600;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            overflow: hidden;
+        }
+
+        .tank-blended-fill {
+            width: 100%;
+            transition: height 0.4s ease, background-color 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            animation: swirlIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes swirlIn {
+            0% {
+                filter: blur(8px) brightness(1.5);
+                transform: scaleY(0.88);
+            }
+
+            100% {
+                filter: blur(0) brightness(1);
+                transform: scaleY(1);
+            }
+        }
+
+        /* Faucet Controls */
+        .tap-controls-panel {
+            width: 100%;
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pour-hold-btn {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+            transition: transform 0.1s, filter 0.15s, background 0.2s;
+            touch-action: none;
+        }
+
+        .pour-hold-btn:active:not(:disabled),
+        .pour-hold-btn.pouring:not(:disabled) {
+            transform: scale(0.98);
+            filter: brightness(1.15);
+        }
+
+        .pour-hold-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        .fine-adjust-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .fine-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .nudge-group {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nudge-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.78rem;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .nudge-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .nudge-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Action Buttons */
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: transform 0.12s, filter 0.2s;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            flex: 2;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .btn-hint {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-hint:hover:not(:disabled) {
+            background: rgba(245, 158, 11, 0.25);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon"></div>
+                <div>
+                    <h1>Color Lab: ถังผสมสีปริศนา</h1>
+                    <p>เลือกสี (รวมขาว-ดำปรับสว่าง) เปิดก๊อกเทลงถัง แล้วลุ้นผลลัพธ์!</p>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-pill">🏆 คะแนน: <strong id="scoreDisplay">0</strong></div>
+                <div class="stat-pill">🔥 ต่อเนื่อง: <strong id="streakDisplay">0</strong></div>
+                <div class="stat-pill">🎯 ด่าน: <strong id="roundDisplay">1</strong></div>
+                <button class="icon-btn" id="soundToggle" title="เปิด/ปิดเสียง">🔊</button>
+            </div>
+        </header>
+
+        <!-- Mode & Difficulty -->
+        <div class="toolbar">
+            <div class="segmented-control">
+                <button class="seg-btn active" id="modeRgbBtn" onclick="setMode('rgb')">💡 โหมด RGB (แสง)</button>
+                <button class="seg-btn" id="modeCmykBtn" onclick="setMode('cmyk')">🎨 โหมด CMYK (สี/หมึก)</button>
+            </div>
+
+            <div class="segmented-control">
+                <button class="seg-btn active" id="diffEasyBtn" onclick="setDifficulty('easy')">ง่าย</button>
+                <button class="seg-btn" id="diffMedBtn" onclick="setDifficulty('medium')">ปานกลาง</button>
+                <button class="seg-btn" id="diffHardBtn" onclick="setDifficulty('hard')">ยาก</button>
+            </div>
+        </div>
+
+        <!-- Mode Info -->
+        <div class="mode-banner" id="modeBanner">
+            💡 <strong>โหมด RGB + ขาว/ดำ:</strong> เติมแสงแดง เขียว น้ำเงิน
+            และใช้<strong>สีขาว (W) เพิ่มความสว่าง / สีดำ (K) ลดความสว่าง</strong>ได้ |
+            ระบบจะ<strong>ซ่อนสีผลลัพธ์</strong>จนกว่าจะกดส่งตรวจ!
+        </div>
+
+        <!-- Main Stage -->
+        <main class="stage-grid">
+            <!-- Left: Target & Hidden Player Result -->
+            <section class="card swatch-arena">
+                <div class="card-title">
+                    <span>โจทย์ & ผลการตรวจสอบ</span>
+                    <span class="badge" id="targetHintName">โทนสีปริศนา</span>
+                </div>
+
+                <div class="swatch-pair">
+                    <div class="swatch-box-wrap">
+                        <div class="swatch-label">🎯 สีโจทย์ที่ต้องการ</div>
+                        <div class="swatch-frame" id="targetFrame">
+                            <div class="swatch" id="targetSwatch">
+                                <span class="swatch-code" id="targetCodeBadge">???</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="swatch-box-wrap">
+                        <div class="swatch-label">🧪 สีที่คุณผสมได้</div>
+                        <div class="swatch-frame" id="playerFrame">
+                            <div class="swatch mystery" id="playerSwatch">
+                                <div class="mystery-content" id="mysteryOverlay">
+                                    <div class="mystery-icon" id="mysteryIcon">?</div>
+                                    <div class="mystery-text" id="mysteryText">ยังไม่เปิดเผยสี<br>กดส่งผลเพื่อตรวจสอบ
+                                    </div>
+                                </div>
+                                <span class="swatch-code" id="playerCodeBadge" style="display:none;"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="split-preview-wrap" id="splitPreviewWrap">
+                    <div class="split-label">เทียบสีชิดกัน (ซ้าย: โจทย์ | ขวา: ของคุณ)</div>
+                    <div class="split-bar">
+                        <div class="split-half" id="splitTarget">โจทย์</div>
+                        <div class="split-half" id="splitPlayer">ของคุณ</div>
+                    </div>
+                </div>
+
+                <div class="hint-box" id="hintBox"></div>
+
+                <!-- Result Banner -->
+                <div class="result-banner" id="resultBanner">
+                    <div class="result-top">
+                        <div>
+                            <div style="font-size: 0.82rem; color: var(--text-muted);" id="resultVerdict">ผลการผสมสี
+                            </div>
+                            <div class="accuracy-score" id="accuracyText">95.4%</div>
+                        </div>
+                        <div class="stars" id="starsText">⭐⭐⭐</div>
+                    </div>
+
+                    <table class="compare-table" id="compareTable"></table>
+                    <div class="compare-note">*เกมประเมินความถูกต้องจากสีผลลัพธ์จริง
+                        สามารถใช้สีขาว/ดำช่วยปรับความสว่างได้อิสระ</div>
+
+                    <button class="btn btn-primary" style="width: 100%;" onclick="nextRound()">
+            โจทย์สีถัดไป ➜
+          </button>
+                </div>
+            </section>
+
+            <!-- Right: Faucet & Empty Mixing Tank -->
+            <section class="card">
+                <div class="card-title">
+                    <span>1. คลิกเลือกสี &nbsp;➜&nbsp; 2. เปิดก๊อกเทลงถัง</span>
+                    <span class="badge" id="unitBadge">0 - 255 / สี</span>
+                </div>
+
+                <!-- Color Selector Buttons -->
+                <div class="color-selector-grid" id="colorSelectorGrid"></div>
+
+                <!-- Mixing Tank & Faucet -->
+                <div class="mixer-station">
+                    <div class="faucet-assembly">
+                        <div class="faucet-pipe" id="faucetPipe" title="กดค้างเพื่อเปิดก๊อก">
+                            <div class="faucet-valve"></div>
+                            <div class="faucet-stem"></div>
+                            <div class="faucet-body">
+                                <div class="faucet-indicator" id="faucetIndicator"></div>
+                            </div>
+                            <div class="faucet-nozzle"></div>
+                        </div>
+                    </div>
+
+                    <div class="stream-zone">
+                        <div class="pour-stream" id="pourStream"></div>
+                        <div class="tank-rim"></div>
+                        <div class="mixing-tank" id="mixingTank">
+                            <div class="tank-ruler">
+                                <div class="tick major"></div>
+                                <div class="tick"></div>
+                                <div class="tick major"></div>
+                                <div class="tick"></div>
+                                <div class="tick major"></div>
+                            </div>
+                            <div class="tank-empty-msg" id="tankEmptyMsg">
+                                ถังผสมยังว่างเปล่า<br>เลือกสีด้านบน แล้วกดเปิดก๊อก!
+                            </div>
+                            <div class="mix-vortex-overlay" id="mixVortexOverlay">
+                                <div class="vortex-spinner">
+                                    <div class="vortex-inner"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls for Selected Faucet -->
+                    <div class="tap-controls-panel">
+                        <button class="pour-hold-btn" id="pourHoldBtn">
+              🚰 กดค้างเพื่อเปิดก๊อกเท <span id="activeColorLabel">สีแดง</span>
+            </button>
+
+                        <div class="fine-adjust-row">
+                            <span class="fine-label">ปรับละเอียด (<span id="fineColorName">สีแดง</span>):</span>
+                            <div class="nudge-group" id="nudgeGroup"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <button class="btn btn-secondary" id="resetBtn" onclick="resetMix()">
+            🗑️ ล้างถัง
+          </button>
+                    <button class="btn btn-hint" id="hintBtn" onclick="useHint()">
+            💡 คำใบ้
+          </button>
+                    <button class="btn btn-primary" id="submitBtn" onclick="checkAnswer()">
+            🌀 คนผสม & ส่งผลตรวจสอบ
+          </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const state = {
+      mode: 'rgb',
+      difficulty: 'easy',
+      score: 0,
+      streak: 0,
+      round: 1,
+      soundEnabled: true,
+      hintUsed: false,
+      roundFinished: false,
+      isMixing: false,
+      mixTimer: null,
+      mixTextTimer: null,
+      mixSoundTimer: null,
+      selectedChannel: 'r',
+      isPouring: false,
+      pourTimer: null,
+      soundTick: 0,
+      target: {},
+      player: {}
+    };
+
+    const CHANNELS = {
+      rgb: [
+        { key: 'r', short: 'แดง (R)', label: 'สีแดง', color: '#ef4444', max: 255, darkText: false },
+        { key: 'g', short: 'เขียว (G)', label: 'สีเขียว', color: '#22c55e', max: 255, darkText: false },
+        { key: 'b', short: 'น้ำเงิน (B)', label: 'สีน้ำเงิน', color: '#3b82f6', max: 255, darkText: false },
+        { key: 'w', short: 'ขาว (W)', label: 'สีขาว (สว่าง)', color: '#f8fafc', max: 255, darkText: true },
+        { key: 'k', short: 'ดำ (K)', label: 'สีดำ (มืด)', color: '#1e293b', max: 255, darkText: false }
+      ],
+      cmyk: [
+        { key: 'c', short: 'ฟ้า (C)', label: 'สีฟ้า', color: '#06b6d4', max: 100, darkText: false },
+        { key: 'm', short: 'บานเย็น (M)', label: 'สีบานเย็น', color: '#ec4899', max: 100, darkText: false },
+        { key: 'y', short: 'เหลือง (Y)', label: 'สีเหลือง', color: '#eab308', max: 100, darkText: true },
+        { key: 'w', short: 'ขาว (W)', label: 'สีขาว (สว่าง)', color: '#f8fafc', max: 100, darkText: true },
+        { key: 'k', short: 'ดำ (K)', label: 'สีดำ (มืด)', color: '#1e293b', max: 100, darkText: false }
+      ]
+    };
+
+    // --- Sound Effects ---
+    let audioCtx = null;
+    function playTone(freq, duration = 0.1, type = 'sine', vol = 0.07) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playPourBubble(val, max) {
+      const pitch = 280 + (val / max) * 320 + (Math.random() * 40 - 20);
+      playTone(pitch, 0.06, 'sine', 0.04);
+    }
+
+    function playWinSound(stars) {
+      if (stars === 3) {
+        playTone(523.25, 0.14); setTimeout(() => playTone(659.25, 0.14), 100); setTimeout(() => playTone(783.99, 0.3), 200);
+      } else if (stars >= 1) {
+        playTone(440, 0.14); setTimeout(() => playTone(554.37, 0.22), 110);
+      } else {
+        playTone(220, 0.28, 'triangle');
+      }
+    }
+
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundToggle').textContent = state.soundEnabled ? '🔊' : '🔇';
+    });
+
+    // --- Color Math (including White & Black brightness controls) ---
+    function mixRgbWithWK({ r, g, b, w = 0, k = 0 }) {
+      const rPlus = Math.min(255, r + w);
+      const gPlus = Math.min(255, g + w);
+      const bPlus = Math.min(255, b + w);
+      const darkFactor = 1 - (k / 255);
+      return {
+        r: Math.round(rPlus * darkFactor),
+        g: Math.round(gPlus * darkFactor),
+        b: Math.round(bPlus * darkFactor)
+      };
+    }
+
+    function cmykWithWToRgb({ c, m, y, k = 0, w = 0 }) {
+      const r0 = 255 * (1 - c / 100) * (1 - k / 100);
+      const g0 = 255 * (1 - m / 100) * (1 - k / 100);
+      const b0 = 255 * (1 - y / 100) * (1 - k / 100);
+      const wRatio = w / 100;
+      return {
+        r: Math.round(r0 + (255 - r0) * wRatio),
+        g: Math.round(g0 + (255 - g0) * wRatio),
+        b: Math.round(b0 + (255 - b0) * wRatio)
+      };
+    }
+
+    function getLuminance({ r, g, b }) {
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function rgbToLab(r, g, b) {
+      let [R, G, B] = [r / 255, g / 255, b / 255].map(v =>
+        v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92
+      );
+      R *= 100; G *= 100; B *= 100;
+      const X = R * 0.4124 + G * 0.3576 + B * 0.1805;
+      const Y = R * 0.2126 + G * 0.7152 + B * 0.0722;
+      const Z = R * 0.0193 + G * 0.1192 + B * 0.9505;
+      let [x, y, z] = [X / 95.047, Y / 100.0, Z / 108.883].map(v =>
+        v > 0.008856 ? Math.cbrt(v) : (7.787 * v) + (16 / 116)
+      );
+      return { L: (116 * y) - 16, a: 500 * (x - y), b: 200 * (y - z) };
+    }
+
+    function calculateAccuracy(rgb1, rgb2) {
+      const lab1 = rgbToLab(rgb1.r, rgb1.g, rgb1.b);
+      const lab2 = rgbToLab(rgb2.r, rgb2.g, rgb2.b);
+      const deltaE = Math.sqrt(
+        Math.pow(lab1.L - lab2.L, 2) +
+        Math.pow(lab1.a - lab2.a, 2) +
+        Math.pow(lab1.b - lab2.b, 2)
+      );
+      const accuracy = Math.max(0, Math.min(100, 100 * Math.exp(-deltaE / 36)));
+      return { accuracy, deltaE };
+    }
+
+    function describeColorThai({ r, g, b }) {
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const l = (max + min) / 2 / 255, d = max - min;
+      if (d < 20) {
+        if (l < 0.2) return 'โทนดำ / เข้มมาก';
+        if (l > 0.85) return 'โทนขาว / สว่างมาก';
+        return 'โทนเทา';
+      }
+      let hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      hue = Math.round(hue * 60);
+      if (hue < 0) hue += 360;
+      let name = '';
+      if (hue < 18 || hue >= 340) name = 'โทนแดง';
+      else if (hue < 45) name = 'โทนส้ม';
+      else if (hue < 70) name = 'โทนเหลือง';
+      else if (hue < 160) name = 'โทนเขียว';
+      else if (hue < 200) name = 'โทนฟ้าอมเขียว';
+      else if (hue < 255) name = 'โทนน้ำเงิน/ฟ้า';
+      else if (hue < 295) name = 'โทนม่วง';
+      else name = 'โทนชมพู/บานเย็น';
+      if (l < 0.3) name += 'เข้ม';
+      else if (l > 0.72) name += 'อ่อน';
+      return name;
+    }
+
+    // --- Game Flow ---
+    function getStepForDifficulty() {
+      if (state.mode === 'rgb') {
+        return state.difficulty === 'easy' ? 25 : state.difficulty === 'medium' ? 10 : 1;
+      }
+      return state.difficulty === 'easy' ? 15 : state.difficulty === 'medium' ? 5 : 1;
+    }
+
+    function generateTarget() {
+      const step = getStepForDifficulty();
+      if (state.mode === 'rgb') {
+        const randVal = () => Math.min(255, Math.floor(Math.random() * (Math.floor(255 / step) + 1)) * step);
+        let r = randVal(), g = randVal(), b = randVal();
+        if (r + g + b < 45) r = 125;
+        state.target = { r, g, b, w: 0, k: 0 };
+      } else {
+        const randPct = (maxLimit = 100) => Math.min(maxLimit, Math.floor(Math.random() * (Math.floor(maxLimit / step) + 1)) * step);
+        let c = randPct(95), m = randPct(95), y = randPct(95);
+        let k = state.difficulty === 'easy' ? (Math.random() < 0.5 ? 0 : step) : randPct(55);
+        let w = Math.random() < 0.35 ? randPct(45) : 0;
+        if (c + m + y + k === 0) c = 50;
+        state.target = { c, m, y, w, k };
+      }
+    }
+
+    function getTargetRgb() {
+      return state.mode === 'rgb' ? mixRgbWithWK(state.target) : cmykWithWToRgb(state.target);
+    }
+
+    function getPlayerRgb() {
+      return state.mode === 'rgb' ? mixRgbWithWK(state.player) : cmykWithWToRgb(state.player);
+    }
+
+    function cancelMixingEffects() {
+      state.isMixing = false;
+      clearTimeout(state.mixTimer);
+      clearTimeout(state.mixTextTimer);
+      clearInterval(state.mixSoundTimer);
+
+      const tank = document.getElementById('mixingTank');
+      tank.classList.remove('shaking');
+      tank.querySelectorAll('.bubble').forEach(b => b.remove());
+      document.getElementById('mixVortexOverlay').classList.remove('active');
+
+      const playerSwatch = document.getElementById('playerSwatch');
+      playerSwatch.classList.remove('mixing-suspense');
+      document.getElementById('submitBtn').innerHTML = '🌀 คนผสม & ส่งผลตรวจสอบ';
+    }
+
+    function setMode(mode) {
+      if (state.mode === mode) return;
+      stopPouring();
+      cancelMixingEffects();
+      state.mode = mode;
+      state.selectedChannel = mode === 'rgb' ? 'r' : 'c';
+
+      document.getElementById('modeRgbBtn').classList.toggle('active', mode === 'rgb');
+      const cmykBtn = document.getElementById('modeCmykBtn');
+      cmykBtn.classList.toggle('active', mode === 'cmyk');
+      cmykBtn.classList.toggle('cmyk-active', mode === 'cmyk');
+
+      const banner = document.getElementById('modeBanner');
+      banner.classList.toggle('cmyk', mode === 'cmyk');
+      banner.innerHTML = mode === 'rgb'
+        ? '💡 <strong>โหมด RGB + ขาว/ดำ:</strong> เติมแสงแดง เขียว น้ำเงิน และใช้<strong>สีขาว (W) เพิ่มความสว่าง / สีดำ (K) ลดความสว่าง</strong>ได้ | ระบบจะ<strong>ซ่อนสีผลลัพธ์</strong>จนกว่าจะกดส่งตรวจ!'
+        : '🎨 <strong>โหมด CMYK + ขาว/ดำ:</strong> ผสมหมึกฟ้า บานเย็น เหลือง และใช้<strong>สีขาว (W) ปรับให้สีอ่อนสว่าง / สีดำ (K) ปรับให้เข้ม</strong>ได้ | ระบบจะ<strong>ซ่อนสีผลลัพธ์</strong>จนกว่าจะกดส่งตรวจ!';
+
+      document.getElementById('unitBadge').textContent = mode === 'rgb' ? '0 - 255 / สี' : '0% - 100% / สี';
+      document.getElementById('targetFrame').classList.toggle('paper-bg', mode === 'cmyk');
+      document.getElementById('playerFrame').classList.toggle('paper-bg', mode === 'cmyk');
+
+      startNewRound(false);
+    }
+
+    function setDifficulty(diff) {
+      stopPouring();
+      cancelMixingEffects();
+      state.difficulty = diff;
+      document.getElementById('diffEasyBtn').classList.toggle('active', diff === 'easy');
+      document.getElementById('diffMedBtn').classList.toggle('active', diff === 'medium');
+      document.getElementById('diffHardBtn').classList.toggle('active', diff === 'hard');
+      startNewRound(false);
+    }
+
+    function startNewRound(incrementRound = true) {
+      stopPouring();
+      cancelMixingEffects();
+      if (incrementRound) state.round++;
+      state.roundFinished = false;
+      state.hintUsed = false;
+
+      generateTarget();
+      state.player = state.mode === 'rgb'
+        ? { r: 0, g: 0, b: 0, w: 0, k: 0 }
+        : { c: 0, m: 0, y: 0, w: 0, k: 0 };
+
+      document.getElementById('roundDisplay').textContent = state.round;
+      document.getElementById('resultBanner').classList.remove('visible');
+      document.getElementById('hintBox').classList.remove('visible');
+      document.getElementById('splitPreviewWrap').classList.remove('visible');
+
+      document.getElementById('hintBtn').disabled = false;
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('resetBtn').disabled = false;
+      document.getElementById('pourHoldBtn').disabled = false;
+
+      const playerSwatch = document.getElementById('playerSwatch');
+      playerSwatch.classList.remove('revealed-pop');
+      playerSwatch.classList.add('mystery');
+      playerSwatch.style.backgroundColor = '';
+      document.getElementById('mysteryOverlay').style.display = 'flex';
+      document.getElementById('mysteryIcon').textContent = '?';
+      document.getElementById('mysteryText').innerHTML = 'ยังไม่เปิดเผยสี<br>กดส่งผลเพื่อตรวจสอบ';
+      document.getElementById('playerCodeBadge').style.display = 'none';
+
+      const tRgb = getTargetRgb();
+      document.getElementById('targetSwatch').style.backgroundColor = `rgb(${tRgb.r}, ${tRgb.g}, ${tRgb.b})`;
+      document.getElementById('targetCodeBadge').textContent = '???';
+      document.getElementById('targetHintName').textContent = describeColorThai(tRgb);
+
+      renderChannelSelectors();
+      updateFaucetVisual();
+      renderTank();
+    }
+
+    function nextRound() {
+      playTone(480, 0.08);
+      startNewRound(true);
+    }
+
+    function resetMix() {
+      if (state.roundFinished || state.isMixing) return;
+      stopPouring();
+      state.player = state.mode === 'rgb'
+        ? { r: 0, g: 0, b: 0, w: 0, k: 0 }
+        : { c: 0, m: 0, y: 0, w: 0, k: 0 };
+      playTone(280, 0.1);
+      renderChannelSelectors();
+      renderTank();
+    }
+
+    function selectChannel(key) {
+      if (state.roundFinished || state.isMixing) return;
+      stopPouring();
+      state.selectedChannel = key;
+      playTone(420, 0.05, 'sine', 0.04);
+      renderChannelSelectors();
+      updateFaucetVisual();
+    }
+
+    function getActiveChannelObj() {
+      return CHANNELS[state.mode].find(c => c.key === state.selectedChannel) || CHANNELS[state.mode][0];
+    }
+
+    function renderChannelSelectors() {
+      const grid = document.getElementById('colorSelectorGrid');
+      const unit = state.mode === 'cmyk' ? '%' : '';
+      const locked = state.roundFinished || state.isMixing;
+      grid.innerHTML = '';
+
+      CHANNELS[state.mode].forEach(ch => {
+        const isSelected = state.selectedChannel === ch.key;
+        const btn = document.createElement('button');
+        btn.className = `color-tap-btn ${isSelected ? 'selected' : ''}`;
+        const highlightBorder = ch.key === 'k' ? '#94a3b8' : ch.color;
+        btn.style.setProperty('--tap-color', highlightBorder);
+        btn.disabled = locked;
+        btn.onclick = () => selectChannel(ch.key);
+        btn.innerHTML = `
+          <span class="tap-btn-dot" style="background:${ch.color};"></span>
+          <span class="tap-btn-name">${ch.short}</span>
+          <span class="tap-btn-amt">${state.player[ch.key]}${unit}</span>
+        `;
+        grid.appendChild(btn);
+      });
+
+      const chObj = getActiveChannelObj();
+      document.getElementById('activeColorLabel').textContent = chObj.label;
+      document.getElementById('fineColorName').textContent = chObj.label;
+
+      const nudges = state.mode === 'rgb' ? [-25, -5, -1, 1, 5, 25] : [-10, -5, -1, 1, 5, 10];
+      const nudgeGroup = document.getElementById('nudgeGroup');
+      nudgeGroup.innerHTML = nudges.map(d => `
+        <button class="nudge-btn" onclick="nudgeActive(${d})" ${locked ? 'disabled' : ''}>
+          ${d > 0 ? '+' + d : d}${unit}
+        </button>
+      `).join('');
+    }
+
+    function updateFaucetVisual() {
+      const ch = getActiveChannelObj();
+      const indicator = document.getElementById('faucetIndicator');
+      indicator.style.background = ch.color;
+      indicator.style.boxShadow = `0 0 10px ${ch.key === 'k' ? '#64748b' : ch.color}`;
+
+      const pourBtn = document.getElementById('pourHoldBtn');
+      if (ch.darkText) {
+        pourBtn.style.background = `linear-gradient(135deg, ${ch.color}, #94a3b8)`;
+        pourBtn.style.color = '#0f172a';
+      } else {
+        pourBtn.style.background = `linear-gradient(135deg, ${ch.color}, #0f172a)`;
+        pourBtn.style.color = '#ffffff';
+      }
+
+      const stream = document.getElementById('pourStream');
+      const streamColor = ch.key === 'k' ? '#334155' : ch.color;
+      stream.style.color = streamColor;
+      stream.style.backgroundImage = `repeating-linear-gradient(180deg, ${streamColor} 0px, ${streamColor} 16px, rgba(255,255,255,0.45) 22px, ${streamColor} 30px)`;
+    }
+
+    function nudgeActive(delta) {
+      if (state.roundFinished || state.isMixing) return;
+      const ch = getActiveChannelObj();
+      const next = Math.max(0, Math.min(ch.max, state.player[ch.key] + delta));
+      if (next !== state.player[ch.key]) {
+        state.player[ch.key] = next;
+        playPourBubble(next, ch.max);
+        renderChannelSelectors();
+        renderTank();
+      }
+    }
+
+    // --- Pouring Mechanics ---
+    function getTotalFillRatio() {
+      const channels = CHANNELS[state.mode];
+      const totalMax = channels.reduce((sum, c) => sum + c.max, 0);
+      const currentSum = channels.reduce((sum, c) => sum + state.player[c.key], 0);
+      return currentSum / totalMax;
+    }
+
+    function updateStreamHeight() {
+      const stream = document.getElementById('pourStream');
+      if (!state.isPouring) {
+        stream.style.height = '0px';
+        return;
+      }
+      const fillRatio = getTotalFillRatio();
+      const liquidHeightPx = fillRatio * 196;
+      const targetStreamHeight = Math.max(34, 226 - liquidHeightPx);
+      stream.style.height = `${targetStreamHeight}px`;
+    }
+
+    function startPouring(e) {
+      if (e) e.preventDefault();
+      if (state.roundFinished || state.isMixing || state.isPouring) return;
+
+      const ch = getActiveChannelObj();
+      if (state.player[ch.key] >= ch.max) {
+        playTone(180, 0.1, 'triangle', 0.05);
+        return;
+      }
+
+      state.isPouring = true;
+      state.soundTick = 0;
+      document.getElementById('faucetPipe').classList.add('pouring');
+      document.getElementById('pourHoldBtn').classList.add('pouring');
+      document.getElementById('pourStream').classList.add('active');
+
+      const stepAmount = state.mode === 'rgb' ? 3 : 1;
+
+      const doStep = () => {
+        if (!state.isPouring) return;
+        const currCh = getActiveChannelObj();
+        if (state.player[currCh.key] >= currCh.max) {
+          stopPouring();
+          return;
+        }
+        state.player[currCh.key] = Math.min(currCh.max, state.player[currCh.key] + stepAmount);
+        state.soundTick++;
+        if (state.soundTick % 2 === 1) {
+          playPourBubble(state.player[currCh.key], currCh.max);
+        }
+        renderChannelSelectors();
+        renderTank();
+        updateStreamHeight();
+      };
+
+      doStep();
+      state.pourTimer = setInterval(doStep, 48);
+    }
+
+    function stopPouring() {
+      if (!state.isPouring) return;
+      state.isPouring = false;
+      clearInterval(state.pourTimer);
+      state.pourTimer = null;
+
+      document.getElementById('faucetPipe').classList.remove('pouring');
+      document.getElementById('pourHoldBtn').classList.remove('pouring');
+      document.getElementById('pourStream').classList.remove('active');
+      document.getElementById('pourStream').style.height = '0px';
+    }
+
+    ['pourHoldBtn', 'faucetPipe'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', startPouring);
+      el.addEventListener('pointerup', stopPouring);
+      el.addEventListener('pointerleave', stopPouring);
+      el.addEventListener('pointercancel', stopPouring);
+    });
+    window.addEventListener('pointerup', stopPouring);
+
+    // --- Render Mixing Tank ---
+    function renderTank() {
+      const tank = document.getElementById('mixingTank');
+      const emptyMsg = document.getElementById('tankEmptyMsg');
+      tank.querySelectorAll('.tank-layer, .tank-blended-fill').forEach(el => el.remove());
+
+      const channels = CHANNELS[state.mode];
+      const totalMax = channels.reduce((sum, c) => sum + c.max, 0);
+      const currentSum = channels.reduce((sum, c) => sum + state.player[c.key], 0);
+      const unit = state.mode === 'cmyk' ? '%' : '';
+
+      if (currentSum === 0 && !state.roundFinished) {
+        emptyMsg.style.display = 'flex';
+        return;
+      }
+      emptyMsg.style.display = 'none';
+
+      if (state.roundFinished) {
+        const pRgb = getPlayerRgb();
+        const fillPct = Math.max(18, (currentSum / totalMax) * 100);
+        const blendedDiv = document.createElement('div');
+        blendedDiv.className = 'tank-blended-fill';
+        blendedDiv.style.height = `${fillPct}%`;
+        blendedDiv.style.backgroundColor = `rgb(${pRgb.r}, ${pRgb.g}, ${pRgb.b})`;
+        const isBright = getLuminance(pRgb) > 0.65;
+        blendedDiv.style.color = isBright ? '#0f172a' : '#ffffff';
+        blendedDiv.style.textShadow = isBright ? '0 1px 2px rgba(255,255,255,0.6)' : '0 1px 3px rgba(0,0,0,0.85)';
+        blendedDiv.textContent = 'ผสมเสร็จสิ้น!';
+        tank.appendChild(blendedDiv);
+      } else {
+        channels.forEach(ch => {
+          const val = state.player[ch.key];
+          if (val <= 0) return;
+          const pct = Math.max(3.5, (val / totalMax) * 100);
+          const layer = document.createElement('div');
+          layer.className = 'tank-layer';
+          layer.style.height = `${pct}%`;
+          layer.style.backgroundColor = ch.color;
+          layer.style.color = ch.darkText ? '#0f172a' : 'rgba(255,255,255,0.92)';
+          layer.style.textShadow = ch.darkText ? 'none' : '0 1px 2px rgba(0,0,0,0.85)';
+          if (pct >= 8.5) {
+            layer.textContent = `${ch.key.toUpperCase()}: ${val}${unit}`;
+          }
+          tank.appendChild(layer);
+        });
+      }
+    }
+
+    // --- Smart Hint (accounts for White & Black brightness!) ---
+    function useHint() {
+      if (state.roundFinished || state.isMixing || state.hintUsed) return;
+      state.hintUsed = true;
+      document.getElementById('hintBtn').disabled = true;
+
+      const tRgb = getTargetRgb();
+      const pRgb = getPlayerRgb();
+      const { accuracy } = calculateAccuracy(tRgb, pRgb);
+
+      const tLum = getLuminance(tRgb);
+      const pLum = getLuminance(pRgb);
+      const lumDiff = tLum - pLum;
+
+      let advice = '';
+      if (Math.abs(lumDiff) > 0.22) {
+        if (lumDiff > 0) {
+          advice = `ความแม่นยำปัจจุบัน ~${accuracy.toFixed(0)}% | สีในถังยัง<strong>มืดเกินไป</strong> ลองเติม <strong>สีขาว (W)</strong> เพิ่มความสว่าง หรือลด <strong>สีดำ (K)</strong>`;
+        } else {
+          advice = `ความแม่นยำปัจจุบัน ~${accuracy.toFixed(0)}% | สีในถังยัง<strong>สว่าง/จางเกินไป</strong> ลองเติม <strong>สีดำ (K)</strong> หรือลด <strong>สีขาว (W)</strong>`;
+        }
+      } else if (state.mode === 'rgb') {
+        const diffs = [
+          { name: 'สีแดง (R)', diff: tRgb.r - pRgb.r },
+          { name: 'สีเขียว (G)', diff: tRgb.g - pRgb.g },
+          { name: 'สีน้ำเงิน (B)', diff: tRgb.b - pRgb.b }
+        ].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+        const top = diffs[0];
+        const dir = top.diff > 0 ? 'เติมเพิ่ม' : 'ลดปริมาณ';
+        advice = `ความแม่นยำปัจจุบัน ~${accuracy.toFixed(0)}% | แนะนำ: ลอง<strong>${dir} ${top.name}</strong>`;
+      } else {
+        const diffs = [
+          { name: 'สีฟ้า (C)', key: 'c', diff: state.target.c - state.player.c },
+          { name: 'สีบานเย็น (M)', key: 'm', diff: state.target.m - state.player.m },
+          { name: 'สีเหลือง (Y)', key: 'y', diff: state.target.y - state.player.y }
+        ].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+        const top = diffs[0];
+        const dir = top.diff > 0 ? 'เติมเพิ่ม' : 'ลดปริมาณ';
+        advice = `ความแม่นยำปัจจุบัน ~${accuracy.toFixed(0)}% | แนะนำ: ลอง<strong>${dir} ${top.name}</strong>`;
+      }
+
+      const hintBox = document.getElementById('hintBox');
+      hintBox.innerHTML = '💡 ' + advice;
+      hintBox.classList.add('visible');
+      playTone(600, 0.1);
+    }
+
+    function spawnMixingBubbles(tank) {
+      for (let i = 0; i < 12; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = 5 + Math.random() * 9;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${12 + Math.random() * 80}%`;
+        b.style.animationDelay = `${Math.random() * 0.7}s`;
+        b.style.animationDuration = `${0.5 + Math.random() * 0.5}s`;
+        tank.appendChild(b);
+      }
+    }
+
+    function checkAnswer() {
+      if (state.roundFinished || state.isMixing) return;
+      stopPouring();
+      state.isMixing = true;
+
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('submitBtn').innerHTML = '⏳ กำลังคนผสมสี...';
+      document.getElementById('hintBtn').disabled = true;
+      document.getElementById('resetBtn').disabled = true;
+      document.getElementById('pourHoldBtn').disabled = true;
+      renderChannelSelectors();
+
+      const tank = document.getElementById('mixingTank');
+      tank.classList.add('shaking');
+      document.getElementById('mixVortexOverlay').classList.add('active');
+      spawnMixingBubbles(tank);
+
+      const playerSwatch = document.getElementById('playerSwatch');
+      playerSwatch.classList.add('mixing-suspense');
+      document.getElementById('mysteryIcon').textContent = '🌀';
+      document.getElementById('mysteryText').innerHTML = 'กำลังคนสีเข้าด้วยกัน...<br>รอลุ้นผล!';
+
+      state.mixTextTimer = setTimeout(() => {
+        if (!state.isMixing) return;
+        document.getElementById('mysteryIcon').textContent = '🔍';
+        document.getElementById('mysteryText').innerHTML = 'กำลังเทียบความแม่นยำ...<br>อีกนิดเดียว!';
+      }, 1050);
+
+      let step = 0;
+      const tensionFreqs = [260, 310, 360, 410, 460, 510, 560, 620, 680, 740];
+      playTone(tensionFreqs[0], 0.1, 'triangle', 0.06);
+      state.mixSoundTimer = setInterval(() => {
+        step++;
+        if (step < tensionFreqs.length) {
+          playTone(tensionFreqs[step], 0.1, 'triangle', 0.055);
+        }
+      }, 190);
+
+      state.mixTimer = setTimeout(() => {
+        revealResult();
+      }, 2100);
+    }
+
+    function revealResult() {
+      cancelMixingEffects();
+      state.roundFinished = true;
+
+      const tRgb = getTargetRgb();
+      const pRgb = getPlayerRgb();
+      const { accuracy } = calculateAccuracy(tRgb, pRgb);
+
+      const playerSwatch = document.getElementById('playerSwatch');
+      playerSwatch.classList.remove('mystery');
+      playerSwatch.classList.add('revealed-pop');
+      playerSwatch.style.backgroundColor = `rgb(${pRgb.r}, ${pRgb.g}, ${pRgb.b})`;
+      document.getElementById('mysteryOverlay').style.display = 'none';
+
+      const pCodeBadge = document.getElementById('playerCodeBadge');
+      pCodeBadge.style.display = 'inline-block';
+      pCodeBadge.textContent = `RGB(${pRgb.r}, ${pRgb.g}, ${pRgb.b})`;
+
+      document.getElementById('targetCodeBadge').textContent = `RGB(${tRgb.r}, ${tRgb.g}, ${tRgb.b})`;
+
+      const splitT = document.getElementById('splitTarget');
+      const splitP = document.getElementById('splitPlayer');
+      splitT.style.backgroundColor = `rgb(${tRgb.r}, ${tRgb.g}, ${tRgb.b})`;
+      splitP.style.backgroundColor = `rgb(${pRgb.r}, ${pRgb.g}, ${pRgb.b})`;
+      splitT.style.color = getLuminance(tRgb) > 0.68 ? '#0f172a' : '#ffffff';
+      splitP.style.color = getLuminance(pRgb) > 0.68 ? '#0f172a' : '#ffffff';
+      splitT.style.textShadow = getLuminance(tRgb) > 0.68 ? 'none' : '0 1px 2px rgba(0,0,0,0.65)';
+      splitP.style.textShadow = getLuminance(pRgb) > 0.68 ? 'none' : '0 1px 2px rgba(0,0,0,0.65)';
+      document.getElementById('splitPreviewWrap').classList.add('visible');
+
+      renderChannelSelectors();
+      renderTank();
+
+      let stars = 0, verdict = '', colorVar = 'var(--danger)';
+      if (accuracy >= 94) {
+        stars = 3; verdict = 'ยอดเยี่ยม! ผสมได้เป๊ะสุดๆ'; colorVar = 'var(--success)';
+      } else if (accuracy >= 84) {
+        stars = 2; verdict = 'ดีมาก! ใกล้เคียงมากแล้ว'; colorVar = 'var(--accent)';
+      } else if (accuracy >= 70) {
+        stars = 1; verdict = 'ผ่านเกณฑ์! พอใช้ได้'; colorVar = 'var(--warning)';
+      } else {
+        stars = 0; verdict = 'ยังไม่ตรง ลองกะสัดส่วนใหม่นะ!'; colorVar = 'var(--danger)';
+      }
+
+      if (stars > 0) {
+        const diffBonus = state.difficulty === 'hard' ? 1.5 : state.difficulty === 'medium' ? 1.2 : 1;
+        const hintPenalty = state.hintUsed ? 0.8 : 1;
+        const gained = Math.round(accuracy * stars * 0.5 * diffBonus * hintPenalty);
+        state.score += gained;
+        state.streak += 1;
+        verdict += ` (+${gained} คะแนน)`;
+      } else {
+        state.streak = 0;
+      }
+
+      document.getElementById('scoreDisplay').textContent = state.score;
+      document.getElementById('streakDisplay').textContent = state.streak;
+
+      const accEl = document.getElementById('accuracyText');
+      accEl.textContent = `${accuracy.toFixed(1)}%`;
+      accEl.style.color = colorVar;
+      document.getElementById('resultVerdict').textContent = verdict;
+      document.getElementById('starsText').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      const unit = state.mode === 'cmyk' ? '%' : '';
+      const channels = CHANNELS[state.mode];
+      document.getElementById('compareTable').innerHTML = `
+        <thead>
+          <tr>
+            <th>สี/ตัวปรับ</th>
+            ${channels.map(c => `<th>${c.key.toUpperCase()}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>โจทย์ (ตัวอย่าง)</strong></td>
+            ${channels.map(c => `<td>${state.target[c.key]}${unit}</td>`).join('')}
+          </tr>
+          <tr>
+            <td><strong>ของคุณ</strong></td>
+            ${channels.map(c => `<td>${state.player[c.key]}${unit}</td>`).join('')}
+          </tr>
+        </tbody>
+      `;
+      document.getElementById('resultBanner').classList.add('visible');
+      playWinSound(stars);
+    }
+
+    // Init
+    startNewRound(false);
+    </script>
+</body>
+
+</html>
