@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokapon WebRTC RPG</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LOBBY SCREEN -->
+  <div id="lobby-screen" class="screen active">
+    <div class="lobby-card">
+      <h1>⚔️ DOKAPON WebRTC</h1>
+      <p class="subtitle">เกมกระดาน RPG ชิงบัลลังก์ (2 - 4 ผู้เล่น | P2P WebRTC)</p>
+
+      <div class="form-row">
+        <label>ชื่อผู้เล่น:</label>
+        <input id="player-name" type="text" maxlength="14" placeholder="ใส่ชื่อนักผจญภัย..." />
+      </div>
+
+      <div class="section-title">เลือกอาชีพ (Class)</div>
+      <div id="class-select-grid" class="class-grid"></div>
+
+      <div id="connect-controls" class="connect-box">
+        <div class="create-box">
+          <label>จำนวนเทิร์น:</label>
+          <select id="max-turns-select">
+            <option value="15">15 เทิร์น (เร็ว)</option>
+            <option value="25" selected>25 เทิร์น (มาตรฐาน)</option>
+            <option value="35">35 เทิร์น (ยาว)</option>
+          </select>
+          <button id="btn-create-room" class="btn primary">สร้างห้องใหม่ (Host)</button>
+        </div>
+
+        <div class="divider">หรือ</div>
+
+        <div class="join-box">
+          <input id="room-code-input" type="text" maxlength="6" placeholder="รหัสห้อง เช่น A7K2P" />
+          <button id="btn-join-room" class="btn secondary">เข้าร่วมห้อง</button>
+        </div>
+      </div>
+
+      <div id="room-info-panel" class="room-panel hidden">
+        <div class="room-header">
+          <span>รหัสห้อง: <strong id="display-room-code">-----</strong></span>
+          <span id="role-badge" class="badge"></span>
+        </div>
+        <div id="lobby-players-list" class="lobby-players"></div>
+        <div class="room-actions">
+          <button id="btn-add-bot" class="btn secondary hidden">+ เพิ่ม AI Bot</button>
+          <button id="btn-start-game" class="btn primary hidden">เริ่มเกม!</button>
+        </div>
+      </div>
+
+      <div id="lobby-status" class="status-text">กำลังเชื่อมต่อ Signaling Server...</div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <header class="top-bar">
+      <div class="brand">⚔️ DOKAPON WebRTC</div>
+      <div id="turn-badge" class="turn-badge">Turn 1 / 25</div>
+      <div id="phase-badge" class="phase-badge">รอเริ่มเทิร์น</div>
+    </header>
+
+    <div class="game-layout">
+      <!-- LEFT: PLAYERS HUD -->
+      <aside class="left-panel">
+        <h3>ผู้เล่นในเกม</h3>
+        <div id="players-hud" class="players-hud"></div>
+      </aside>
+
+      <!-- CENTER: MEDIUM MAP BOARD + ACTION BAR -->
+      <main class="center-panel">
+        <div class="board-wrapper">
+          <canvas id="board-canvas" width="900" height="600"></canvas>
+        </div>
+        <div id="action-panel" class="action-panel"></div>
+      </main>
+
+      <!-- RIGHT: LOG & P2P CHAT -->
+      <aside class="right-panel">
+        <div class="panel-box log-box">
+          <h3>บันทึกเหตุการณ์</h3>
+          <div id="game-log" class="scroll-list"></div>
+        </div>
+        <div class="panel-box chat-box">
+          <h3>แชท P2P (WebRTC)</h3>
+          <div id="chat-messages" class="scroll-list"></div>
+          <div class="chat-input-row">
+            <input id="chat-input" type="text" placeholder="พิมพ์ข้อความ..." maxlength="100" />
+            <button id="btn-send-chat" class="btn small">ส่ง</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- COMBAT MODAL -->
+  <div id="combat-modal" class="modal hidden">
+    <div class="modal-card combat-card">
+      <h2 id="combat-title">⚔️ การต่อสู้!</h2>
+      <div class="combat-arena">
+        <div class="fighter-box" id="combat-left"></div>
+        <div class="vs-badge">VS</div>
+        <div class="fighter-box" id="combat-right"></div>
+      </div>
+      <div id="combat-log" class="combat-log"></div>
+      <div id="combat-actions" class="combat-actions"></div>
+    </div>
+  </div>
+
+  <!-- SHOP MODAL -->
+  <div id="shop-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>🛒 ร้านค้านักผจญภัย</h2>
+      <p id="shop-gold-display"></p>
+      <div id="shop-items-list" class="shop-list"></div>
+      <button id="btn-close-shop" class="btn secondary">ออกจากร้าน</button>
+    </div>
+  </div>
+
+  <!-- PVP REWARD MODAL -->
+  <div id="pvp-reward-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>🏆 ชัยชนะ PvP! เลือกของรางวัล</h2>
+      <p id="pvp-reward-desc"></p>
+      <div id="pvp-reward-options" class="reward-options"></div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>👑 จบเกม! สรุปอันดับความมั่งคั่ง</h2>
+      <div id="gameover-rankings" class="rankings-list"></div>
+      <button onclick="location.reload()" class="btn primary">กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+ <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="data.js"></script>
+  <script src="webrtc.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
