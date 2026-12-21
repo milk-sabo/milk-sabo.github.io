@@ -27,7 +27,7 @@ function initLobbyUI() {
     <div class="class-card ${c.id === selectedClassId ? 'selected' : ''}" data-id="${c.id}">
       <div class="icon">${c.icon}</div>
       <div class="cname">${c.name.split(' ')[0]}</div>
-      <div class="cstats">HP:${c.hp} MP:${c.mp}<br>ATK:${c.atk} MG:${c.mg} SPD:${c.spd}<br><b>${c.skillName}</b></div>
+      <div class="cstats">HP:${c.hp} MP:${c.mp}<br>ATK:${c.atk} MG:${c.mg} SPD:${c.spd}<br><b>${c.skillName}</b><br><i>${c.skillDesc}</i></div>
     </div>
   `).join('');
 
@@ -804,163 +804,213 @@ function getNetWorth(p) {
   return p.gold + p.gearValue + townsVal;
 }
 
-function renderAll() {
-  if (!state.started) {
-    renderLobbyPlayers();
-    return;
-  }
+// ================= RENDERING + FX =================
+let prevSnap = null, hitFlags = {}, loopOn = false;
+const disp = {};
+const floaters = [];
 
+const TYPE_STYLE = {
+  castle:{c1:'#fde047',c2:'#a16207',icon:'🏰'}, town:{c1:'#38bdf8',c2:'#075985',icon:'🏘️'},
+  shop:{c1:'#4ade80',c2:'#166534',icon:'🛒'}, shrine:{c1:'#c084fc',c2:'#6b21a8',icon:'⛩️'},
+  loot:{c1:'#fb923c',c2:'#9a3412',icon:'🎁'}, boss:{c1:'#f87171',c2:'#7f1d1d',icon:'😈'},
+  plains:{c1:'#86efac',c2:'#3f6212',icon:'🌿'}, forest:{c1:'#22c55e',c2:'#14532d',icon:'🌲'},
+  mountain:{c1:'#cbd5e1',c2:'#334155',icon:'⛰️'}, swamp:{c1:'#a78bfa',c2:'#3b0764',icon:'☠️'}
+};
+
+function tokenPos(p) {
+  const { x, y } = getTileXY(MAP_TILES[p.tileId]);
+  const here = state.players.filter((o) => o.tileId === p.tileId);
+  if (here.length < 2) return { x, y: y - 4 };
+  const a = (here.indexOf(p) / here.length) * Math.PI * 2 - Math.PI / 2;
+  return { x: x + Math.cos(a) * 16, y: y - 4 + Math.sin(a) * 13 };
+}
+function floatText(x, y, text, color) { floaters.push({ x, y, text, color, t: performance.now() }); }
+function showBanner(text, color) {
+  const el = document.getElementById('turn-banner');
+  el.textContent = text;
+  el.style.setProperty('--c', color || '#facc15');
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+function showDice(n) {
+  const ov = document.getElementById('dice-overlay'), f = document.getElementById('dice-face');
+  ov.classList.remove('hidden');
+  let k = 0;
+  const iv = setInterval(() => {
+    f.textContent = '🎲 ' + (1 + Math.floor(Math.random() * Math.max(6, n)));
+    if (++k > 9) {
+      clearInterval(iv);
+      f.textContent = '🎲 ' + n; f.classList.add('land');
+      setTimeout(() => { ov.classList.add('hidden'); f.classList.remove('land'); }, 900);
+    }
+  }, 70);
+}
+
+function diffFx() {
+  hitFlags = {};
+  const act = getActivePlayer();
+  const c = state.combat;
+  const cA = c ? state.players.find((p) => p.id === c.aId) : null;
+  const cB = c ? (c.type === 'pvp' ? state.players.find((p) => p.id === c.bId) : c.enemy) : null;
+  if (prevSnap) {
+    if ((prevSnap.turn !== state.turn || prevSnap.activeIdx !== state.activeIdx) && act && state.phase !== 'GAME_OVER') {
+      showBanner(act.id === myPlayerId ? '⚔️ ตาของคุณ!' : `ตาของ ${act.name}`, act.color);
+    }
+    if (prevSnap.phase === 'PRE_ROLL' && state.phase === 'MOVING') showDice(state.stepsLeft);
+    state.players.forEach((p) => {
+      const o = prevSnap.pl[p.id]; if (!o) return;
+      const at = disp[p.id] || tokenPos(p);
+      if (p.hp < o.hp) floatText(at.x, at.y - 26, `-${o.hp - p.hp}`, '#f87171');
+      else if (p.hp > o.hp) floatText(at.x, at.y - 26, `+${p.hp - o.hp} HP`, '#4ade80');
+      if (p.gold > o.gold) floatText(at.x + 20, at.y - 42, `+${p.gold - o.gold}G`, '#facc15');
+      else if (p.gold < o.gold) floatText(at.x + 20, at.y - 42, `-${o.gold - p.gold}G`, '#fb923c');
+      if (p.lv > o.lv) floatText(at.x, at.y - 56, 'LEVEL UP!', '#e879f9');
+    });
+    if (cA && prevSnap.cA != null && cA.hp < prevSnap.cA) hitFlags.left = true;
+    if (cB && prevSnap.cB != null && cB.hp < prevSnap.cB) hitFlags.right = true;
+  }
+  prevSnap = {
+    turn: state.turn, activeIdx: state.activeIdx, phase: state.phase,
+    cA: cA ? cA.hp : null, cB: cB ? cB.hp : null,
+    pl: Object.fromEntries(state.players.map((p) => [p.id, { hp: p.hp, gold: p.gold, lv: p.lv }]))
+  };
+}
+
+function renderAll() {
+  if (!state.started) { renderLobbyPlayers(); return; }
+  diffFx();
   document.getElementById('turn-badge').innerText = `Turn ${Math.min(state.turn, state.maxTurns)} / ${state.maxTurns}`;
   const active = getActivePlayer();
-  document.getElementById('phase-badge').innerText = active ? `เทิร์นของ: ${active.name}` : '';
+  const pb = document.getElementById('phase-badge');
+  pb.innerText = active ? `▶ ${active.name}` : '';
+  if (active) pb.style.color = active.color;
+  renderHud(); renderActionPanel(); renderLogs(); renderModals();
+  if (!loopOn) { loopOn = true; requestAnimationFrame(drawLoop); }
+}
 
-  renderHud();
-  renderBoard();
-  renderActionPanel();
-  renderLogs();
-  renderModals();
+function bar(cls, v, max, icon) {
+  const pct = Math.max(0, Math.min(100, Math.round((v / max) * 100)));
+  return `<div class="bar"><div class="${cls}" style="width:${pct}%"></div><span>${icon} ${v}/${max}</span></div>`;
 }
 
 function renderHud() {
-  const hud = document.getElementById('players-hud');
-  hud.innerHTML = state.players.map((p, i) => {
+  document.getElementById('players-hud').innerHTML = state.players.map((p, i) => {
     const c = CLASSES[p.classId];
-    const hpPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
-    const mpPct = Math.max(0, Math.round((p.mp / p.maxMp) * 100));
     const towns = Object.values(state.townOwners).filter((t) => t.ownerId === p.id).length;
-
     return `
-      <div class="hud-card ${i === state.activeIdx ? 'active-turn' : ''}" style="border-left: 5px solid ${p.color}">
+      <div class="hud-card ${i === state.activeIdx ? 'active-turn' : ''} ${p.downTurns > 0 ? 'down' : ''}" style="--pc:${p.color}">
         <div class="hud-top">
-          <span>${c.icon} ${escapeHtml(p.name)} ${p.id === myPlayerId ? '(คุณ)' : ''}</span>
-          <span>Lv.${p.lv}</span>
+          <span class="avatar">${c.icon}</span>
+          <span class="nm">${escapeHtml(p.name)}${p.id === myPlayerId ? ' <em>(คุณ)</em>' : ''}</span>
+          <span class="lv">Lv.${p.lv}</span>
         </div>
-        <div>HP: ${p.hp}/${p.maxHp}</div>
-        <div class="bar-bg"><div class="bar-hp" style="width:${hpPct}%"></div></div>
-        <div>MP: ${p.mp}/${p.maxMp}</div>
-        <div class="bar-bg"><div class="bar-mp" style="width:${mpPct}%"></div></div>
-        <div class="hud-stats">
-          <span>💰 ${p.gold}G</span>
-          <span>🏰 ${towns} เมือง</span>
-          <span>💎 รวม ${getNetWorth(p)}G</span>
-        </div>
-        <div class="hud-stats">
-          <span>ATK:${p.atk} DEF:${p.def} MG:${p.mg} SPD:${p.spd}</span>
-        </div>
-      </div>
-    `;
+        ${bar('bar-hp', p.hp, p.maxHp, '❤️')}
+        ${bar('bar-mp', p.mp, p.maxMp, '💧')}
+        <div class="hud-stats"><span>💰 ${p.gold}G</span><span>🏰 ${towns}</span><span>🎒 ${p.items.length}</span></div>
+        <div class="hud-stats"><span class="net">💎 ทรัพย์สินรวม ${getNetWorth(p)}G</span></div>
+        <div class="hud-stats sm"><span>ATK ${p.atk}</span><span>DEF ${p.def}</span><span>MG ${p.mg}</span><span>SPD ${p.spd}</span></div>
+      </div>`;
   }).join('');
 }
 
-function renderBoard() {
-  const canvas = document.getElementById('board-canvas');
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function drawLoop(now) {
+  try { drawBoard(now); } catch (e) { console.error(e); }
+  requestAnimationFrame(drawLoop);
+}
 
-  // Draw Edges
-  ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 5;
-  MAP_TILES.forEach((tile) => {
-    const a = getTileXY(tile);
-    tile.neighbors.forEach((nid) => {
-      if (nid > tile.id) {
-        const b = getTileXY(MAP_TILES[nid]);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-    });
+function drawBoard(now) {
+  const cv = document.getElementById('board-canvas');
+  if (!cv || !state.started) return;
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, t = now / 1000;
+
+  const g = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, W * 0.65);
+  g.addColorStop(0, '#24533c'); g.addColorStop(1, '#0a1712');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  for (let i = 0; i < 70; i++) { ctx.beginPath(); ctx.arc((i * 173) % W, (i * 97 + 20) % H, 1.6, 0, 7); ctx.fill(); }
+
+  // roads
+  const roads = [];
+  MAP_TILES.forEach((tile) => tile.neighbors.forEach((n) => { if (n > tile.id) roads.push([getTileXY(tile), getTileXY(MAP_TILES[n])]); }));
+  [[13, '#2b1d10', []], [7, '#b08d57', []], [1.6, '#f1e0b5', [4, 7]]].forEach(([w, col, dash]) => {
+    ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = col; ctx.setLineDash(dash);
+    roads.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
   });
+  ctx.setLineDash([]);
 
   const active = getActivePlayer();
-  const validMoves = (state.phase === 'MOVING' && active && active.id === myPlayerId)
-    ? getValidNextTiles(active.tileId, state.prevTileId)
-    : [];
+  const valid = (state.phase === 'MOVING' && active && active.id === myPlayerId) ? getValidNextTiles(active.tileId, state.prevTileId) : [];
 
-  const typeStyle = {
-    castle:   { bg: '#eab308', icon: '🏰' },
-    town:     { bg: '#0284c7', icon: '🏘️' },
-    shop:     { bg: '#16a34a', icon: '🛒' },
-    shrine:   { bg: '#a855f7', icon: '⛩️' },
-    loot:     { bg: '#ea580c', icon: '🎁' },
-    boss:     { bg: '#dc2626', icon: '😈' },
-    plains:   { bg: '#334155', icon: '🌿' },
-    forest:   { bg: '#14532d', icon: '🌲' },
-    mountain: { bg: '#475569', icon: '⛰️' },
-    swamp:    { bg: '#3f3f46', icon: '☠️' }
-  };
-
-  // Draw Tiles
   MAP_TILES.forEach((tile) => {
-    const { x, y } = getTileXY(tile);
-    const st = typeStyle[tile.type] || typeStyle.plains;
-    const isValid = validMoves.includes(tile.id);
+    const { x, y } = getTileXY(tile), st = TYPE_STYLE[tile.type] || TYPE_STYLE.plains;
+    const isV = valid.includes(tile.id), isActive = active && active.tileId === tile.id;
 
-    if (isValid) {
-      ctx.beginPath();
-      ctx.arc(x, y, 27, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
-      ctx.fill();
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 3;
-      ctx.stroke();
+    if (isV) {
+      const r = 27 + Math.sin(t * 5) * 3;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+      ctx.fillStyle = 'rgba(250,204,21,0.3)'; ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
     }
+    ctx.save();
+    ctx.shadowColor = isActive ? '#fff' : 'rgba(0,0,0,0.6)'; ctx.shadowBlur = isActive ? 18 : 8; ctx.shadowOffsetY = 3;
+    const gr = ctx.createRadialGradient(x - 6, y - 7, 2, x, y, 22);
+    gr.addColorStop(0, st.c1); gr.addColorStop(1, st.c2);
+    ctx.beginPath(); ctx.arc(x, y, 21, 0, 7); ctx.fillStyle = gr; ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff8e1'; ctx.beginPath(); ctx.arc(x, y, 21, 0, 7); ctx.stroke();
 
-    ctx.beginPath();
-    ctx.arc(x, y, 20, 0, Math.PI * 2);
-    ctx.fillStyle = st.bg;
-    ctx.fill();
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Town Owner Ring
-    if (tile.type === 'town' && state.townOwners[tile.id]) {
-      const owner = state.players.find((p) => p.id === state.townOwners[tile.id].ownerId);
+    const info = state.townOwners[tile.id];
+    if (tile.type === 'town' && info) {
+      const owner = state.players.find((p) => p.id === info.ownerId);
       if (owner) {
-        ctx.beginPath();
-        ctx.arc(x, y, 23, 0, Math.PI * 2);
-        ctx.strokeStyle = owner.color;
-        ctx.lineWidth = 4;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 25, 0, 7); ctx.strokeStyle = owner.color; ctx.lineWidth = 4; ctx.stroke();
+        ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#facc15';
+        ctx.fillText('★'.repeat(info.level), x, y - 30);
       }
     }
+    ctx.font = '18px "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(st.icon, x, y + 1);
 
-    ctx.font = '16px Segoe UI';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(st.icon, x, y);
-
-    ctx.font = '10px Segoe UI';
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillText(tile.name, x, y + 30);
+    ctx.font = 'bold 10.5px Kanit, "Segoe UI", sans-serif';
+    const w = ctx.measureText(tile.name).width + 10;
+    ctx.fillStyle = 'rgba(8,12,20,0.78)';
+    ctx.beginPath(); (ctx.roundRect || ctx.rect).call(ctx, x - w / 2, y + 25, w, 15, 7); ctx.fill();
+    ctx.fillStyle = '#f1f5f9'; ctx.fillText(tile.name, x, y + 33);
   });
 
-  // Draw Player Tokens
-  MAP_TILES.forEach((tile) => {
-    const here = state.players.filter((p) => p.tileId === tile.id);
-    if (here.length === 0) return;
-    const { x, y } = getTileXY(tile);
-
-    here.forEach((p, idx) => {
-      const angle = (idx / Math.max(1, here.length)) * Math.PI * 2;
-      const ox = here.length > 1 ? Math.cos(angle) * 14 : 0;
-      const oy = here.length > 1 ? Math.sin(angle) * 14 - 12 : -18;
-
-      ctx.beginPath();
-      ctx.arc(x + ox, y + oy, 11, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.fill();
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.font = '12px Segoe UI';
-      ctx.fillStyle = '#0f172a';
-      ctx.fillText(CLASSES[p.classId].icon, x + ox, y + oy + 1);
-    });
+  // tokens
+  state.players.forEach((p, i) => {
+    const pos = tokenPos(p);
+    const d = disp[p.id] || (disp[p.id] = { x: pos.x, y: pos.y });
+    d.x += (pos.x - d.x) * 0.18; d.y += (pos.y - d.y) * 0.18;
+    const isAct = active && active.id === p.id;
+    const by = d.y - 12 + Math.sin(t * 4 + i) * (isAct ? 3 : 1);
+    ctx.globalAlpha = p.downTurns > 0 ? 0.45 : 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(d.x, d.y + 12, 11, 4, 0, 0, 7); ctx.fill();
+    ctx.save();
+    if (isAct) { ctx.shadowColor = p.color; ctx.shadowBlur = 16; }
+    ctx.beginPath(); ctx.arc(d.x, by, 12, 0, 7);
+    ctx.fillStyle = p.color; ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.font = '13px "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(CLASSES[p.classId].icon, d.x, by + 1);
+    if (isAct) {
+      ctx.fillStyle = '#facc15'; const ay = by - 20 + Math.sin(t * 6) * 3;
+      ctx.beginPath(); ctx.moveTo(d.x - 6, ay - 6); ctx.lineTo(d.x + 6, ay - 6); ctx.lineTo(d.x, ay + 3); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   });
+
+  // floating numbers
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i], age = (now - f.t) / 1300;
+    if (age > 1) { floaters.splice(i, 1); continue; }
+    ctx.globalAlpha = 1 - age * age;
+    ctx.font = 'bold 17px Kanit, sans-serif'; ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText(f.text, f.x, f.y - age * 34);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - age * 34);
+    ctx.globalAlpha = 1;
+  }
 }
 
 function setupCanvasClick() {
@@ -1006,7 +1056,7 @@ function renderActionPanel() {
       <div><strong>ตาของคุณแล้ว!</strong> เลือกใช้ไอเทมหรือทอยลูกเต๋า</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${itemBtns}
-        <button class="btn primary" onclick="sendAction({type:'ROLL_DICE'})">🎲 ทอยลูกเต๋า</button>
+        <button class="btn primary big pulse" onclick="sendAction({type:'ROLL_DICE'})">🎲 ทอยลูกเต๋า!</button>
       </div>
     `;
   }
@@ -1057,7 +1107,7 @@ function renderActionPanel() {
 
 function renderLogs() {
   const box = document.getElementById('game-log');
-  box.innerHTML = state.logs.map((l) => `<div class="log-entry">${escapeHtml(l)}</div>`).join('');
+  box.innerHTML = state.logs.map((l) => `<div class="log-entry ${/ชนะ|ปราบ|ยึด/.test(l) ? 'good' : /หลุด|พ่าย|ล้ม/.test(l) ? 'bad' : ''}">${escapeHtml(l)}</div>`).join('');
   box.scrollTop = box.scrollHeight;
 }
 
@@ -1088,16 +1138,18 @@ function renderModals() {
     const pA = state.players.find((p) => p.id === c.aId);
     const pB = c.type === 'pvp' ? state.players.find((p) => p.id === c.bId) : c.enemy;
 
-    document.getElementById('combat-left').innerHTML = `
-      <div style="font-size:2rem">${CLASSES[pA.classId].icon}</div>
-      <strong>${escapeHtml(pA.name)}</strong><br>
-      HP: ${pA.hp}/${pA.maxHp} | MP: ${pA.mp}/${pA.maxMp}
-    `;
-    document.getElementById('combat-right').innerHTML = `
-      <div style="font-size:2rem">${c.type === 'pvp' ? CLASSES[pB.classId].icon : pB.icon}</div>
-      <strong>${escapeHtml(pB.name)}</strong><br>
-      HP: ${pB.hp}/${pB.maxHp}
-    `;
+    const fbox = (u, isP) => `
+      <div class="f-icon">${isP ? CLASSES[u.classId].icon : u.icon}</div>
+      <strong>${escapeHtml(u.name)}</strong>
+      ${bar('bar-hp', Math.max(0, u.hp), u.maxHp, '❤️')}
+      ${u.maxMp ? bar('bar-mp', u.mp, u.maxMp, '💧') : ''}`;
+    document.getElementById('combat-left').innerHTML = fbox(pA, true);
+    document.getElementById('combat-right').innerHTML = fbox(pB, c.type === 'pvp');
+    ['left', 'right'].forEach((s) => {
+      const el = document.getElementById('combat-' + s);
+      el.classList.remove('hit');
+      if (hitFlags[s]) { void el.offsetWidth; el.classList.add('hit'); }
+    });
     document.getElementById('combat-log').innerHTML = c.log.map((l) => `<div>${escapeHtml(l)}</div>`).join('');
 
     const actionsEl = document.getElementById('combat-actions');
