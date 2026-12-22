@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-Device Responsive Tester</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+    <style>
+        :root {
+            --border: #d4d9e6;
+            --text: #171717;
+            --muted: #6b7080;
+            --accent: #4f5fe0;
+            --soft: #eef0ff;
+            --sh: 45, 55, 100
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(900px 600px at 8% 0%, #fff, transparent 60%), radial-gradient(800px 700px at 100% 20%, #cfd8ff, transparent 60%), radial-gradient(900px 700px at 20% 100%, #d3eef0, transparent 60%), linear-gradient(160deg, #eef1f8, #d5dbe8) fixed
+        }
+
+        .ph {
+            font-size: 1.15em;
+            vertical-align: -.15em
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+            padding: 14px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(241, 244, 251, .88));
+            backdrop-filter: blur(12px);
+            box-shadow: 0 1px 0 #d5dbe8, 0 10px 28px rgba(var(--sh), .1)
+        }
+
+        .row,
+        .toggles,
+        .tools,
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px
+        }
+
+        .row {
+            justify-content: space-between
+        }
+
+        .toggles,
+        .links {
+            gap: 7px
+        }
+
+        .brand {
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        .url-form {
+            display: flex;
+            flex-wrap: wrap;
+            flex: 1;
+            min-width: 280px;
+            max-width: 760px;
+            gap: 8px
+        }
+
+        .url-input {
+            flex: 1;
+            min-width: 200px;
+            background: #f7f8fc;
+            border: 1px solid var(--border);
+            padding: 9px 14px;
+            border-radius: 8px;
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(var(--sh), .08)
+        }
+
+        .url-input:focus {
+            background: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 95, 224, .15)
+        }
+
+        button,
+        select {
+            font-family: inherit;
+            cursor: pointer
+        }
+
+        .btn,
+        .chip,
+        .icon-btn,
+        .link,
+        select {
+            background: linear-gradient(180deg, #fff, #edf0f7);
+            border: 1px solid var(--border);
+            color: var(--text);
+            box-shadow: 0 2px 5px rgba(var(--sh), .08)
+        }
+
+        .btn {
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        .btn.primary {
+            background: linear-gradient(180deg, #6877ee, #4350cc);
+            border: 0;
+            color: #fff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 12px rgba(67, 80, 204, .35)
+        }
+
+        .btn:hover,
+        .chip:hover,
+        .icon-btn:hover {
+            filter: brightness(1.04)
+        }
+
+        .chip {
+            padding: 5px 11px;
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: .8rem
+        }
+
+        .chip.active {
+            background: linear-gradient(180deg, #f4f5ff, #dfe3ff);
+            border-color: var(--accent);
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        .link {
+            border-style: dashed;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: .78rem
+        }
+
+        .tools {
+            font-size: .84rem;
+            color: var(--muted)
+        }
+
+        select {
+            padding: 5px 10px;
+            border-radius: 6px
+        }
+
+        .stage {
+            flex: 1;
+            position: relative;
+            overflow: auto;
+            min-height: 680px
+        }
+
+        .stage.is-dragging {
+            user-select: none
+        }
+
+        .stage.is-dragging iframe {
+            pointer-events: none
+        }
+
+        .card {
+            position: absolute;
+            border: 1px solid #fff;
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: linear-gradient(155deg, #fff, #f4f6fc 55%, #e8ecf6);
+            box-shadow: 0 2px 4px rgba(var(--sh), .08), 0 16px 36px rgba(var(--sh), .14)
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 8px rgba(var(--sh), .1), 0 24px 48px rgba(var(--sh), .2)
+        }
+
+        .card.dragging {
+            border-color: var(--accent);
+            box-shadow: 0 32px 64px rgba(var(--sh), .28)
+        }
+
+        .head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: grab;
+            user-select: none;
+            touch-action: none
+        }
+
+        .dragging .head {
+            cursor: grabbing
+        }
+
+        .title {
+            font-weight: 600;
+            font-size: .9rem
+        }
+
+        .meta {
+            font-size: .75rem;
+            color: var(--muted);
+            font-family: ui-monospace, Menlo, monospace
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px
+        }
+
+        .icon-btn {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: .76rem
+        }
+
+        .bezel {
+            background: linear-gradient(145deg, #3a3f4d, #14161c);
+            border: 2px solid #262a36;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(20, 22, 40, .25)
+        }
+
+        .bezel.desktop {
+            border-radius: 10px;
+            border-color: var(--border)
+        }
+
+        .bar {
+            background: #f7f8fb;
+            padding: 6px 10px;
+            font-size: .7rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #e5e5e5
+        }
+
+        .dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 5px
+        }
+
+        .pill {
+            flex: 1;
+            min-width: 0;
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            padding: 2px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--muted);
+            text-align: center
+        }
+
+        .viewport {
+            overflow: hidden;
+            background: #fff
+        }
+
+        .viewport iframe {
+            border: 0;
+            display: block;
+            transform-origin: top left
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 80px 20px
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="row">
+            <div class="brand">📱 Multi-Device Tester</div>
+            <form class="url-form" id="urlForm">
+                <input type="text" id="urlInput" class="url-input" placeholder="กรอก URL เช่น https://example.com หรือ http://localhost:3000" value="https://example.com" />
+                <button type="submit" class="btn primary">โหลดเว็บ</button>
+                <button type="button" class="btn" id="reloadAll" title="รีโหลดทุกหน้าจอ">↻ รีเฟรช</button>
+                <button type="button" class="btn" id="arrange" title="จัดเรียงหน้าจอทั้งหมดให้เป็นระเบียบ">📐 จัดเรียงอัตโนมัติ</button>
+            </form>
+        </div>
+        <div class="row">
+            <div class="toggles" id="toggles"></div>
+            <div class="tools">
+                <div class="links">ตัวอย่าง:
+                    <button type="button" class="link">https://example.com</button>
+                    <button type="button" class="link">https://th.wikipedia.org</button>
+                    <button type="button" class="link">http://localhost:3000</button>
+                </div>
+                <label>ซูม:
+        <select id="scale">
+          <option value="auto">อัตโนมัติ</option>
+          <option value="0.35">35%</option>
+          <option value="0.5">50%</option>
+          <option value="0.65">65%</option>
+          <option value="0.8">80%</option>
+          <option value="1">100%</option>
+        </select>
+      </label>
+            </div>
+        </div>
+    </header>
+    <main class="stage" id="stage"></main>
+
+    <script>
+        const WIN = '<i class="ph ph-windows-logo"></i>';
+const APPLE = '<i class="ph ph-apple-logo"></i>';
+const ANDROID = '<i class="ph ph-android-logo"></i>';
+
+// [ชื่อ, ไอคอน, กว้าง, สูง, ประเภท, สเกลอัตโนมัติ, เปิดใช้]
+const devices = [
+  ['Windows • Chrome', WIN, 1366, 768, 'desktop', .42, true],
+  ['iPhone SE • Safari', APPLE, 375, 667, 'safari', .65, false],
+  ['iPhone 15 • Safari', APPLE, 390, 844, 'safari', .58, true],
+  ['iPhone 15 Pro Max • Safari', APPLE, 430, 932, 'safari', .54, false],
+  ['Galaxy S24 • Chrome', ANDROID, 360, 780, 'mobile', .62, true],
+  ['Pixel 8 • Chrome', ANDROID, 412, 915, 'mobile', .55, true],
+  ['Android (360px) • Chrome', ANDROID, 360, 800, 'mobile', .6, false],
+  ['iPad Air • Safari', APPLE, 820, 1180, 'safari', .42, false]
+].map(([name, icon, width, height, type, auto, enabled]) =>
+  ({ name, icon, width, height, type, auto, enabled, rotated: false, x: 0, y: 0, custom: false }));
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+let currentUrl = 'https://example.com';
+let topZ = 10;
+let drag = null;
+
+function normalizeUrl(raw) {
+  let url = raw.trim();
+  if (!url) return '';
+  if (/^javascript:/i.test(url)) {
+    alert('ไม่อนุญาตให้ใช้ URL ประเภท javascript:');
+    return '';
+  }
+  if (!/^https?:\/\//i.test(url)) {
+    url = (/^(localhost|127\.0\.0\.1)/i.test(url) ? 'http://' : 'https://') + url;
+  }
+  return url;
+}
+
+const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function domain() {
+  try { return new URL(currentUrl).host; } catch { return currentUrl; }
+}
+
+function scaleOf(d) {
+  const mode = $('scale').value;
+  if (mode !== 'auto') return parseFloat(mode);
+  return d.rotated && d.type !== 'desktop' ? Math.min(d.auto, .48) : d.auto;
+}
+
+function browserBar(d) {
+  if (d.type === 'desktop') {
+    const dots = ['#ef4444', '#f59e0b', '#10b981'].map((c) => `<span class="dot" style="background:${c}"></span>`).join('');
+    return `<div class="bar"><span>${dots}</span><div class="pill">${escapeHtml(currentUrl)}</div><span>Chrome</span></div>`;
+  }
+  const safari = d.type === 'safari';
+  return `<div class="bar"><span>${safari ? '9:41' : '12:00'}</span><div class="pill">${safari ? '🔒 ' : ''}${escapeHtml(domain())}</div><span>${safari ? 'Safari' : 'Chrome'}</span></div>`;
+}
+
+function place(card, d) {
+  card.style.left = d.x + 'px';
+  card.style.top = d.y + 'px';
+}
+
+function updateBounds() {
+  let max = 680;
+  stage.querySelectorAll('.card').forEach((c) => { max = Math.max(max, c.offsetTop + c.offsetHeight + 40); });
+  stage.style.minHeight = max + 'px';
+}
+
+function layout() {
+  const gap = 24;
+  const width = Math.max(stage.clientWidth, 400);
+  let x = gap, y = gap, rowH = 0;
+  stage.querySelectorAll('.card').forEach((card) => {
+    const d = card.device;
+    if (!d.custom) {
+      if (x + card.offsetWidth > width - gap && x > gap) {
+        x = gap;
+        y += rowH + gap;
+        rowH = 0;
+      }
+      d.x = x;
+      d.y = y;
+      x += card.offsetWidth + gap;
+      rowH = Math.max(rowH, card.offsetHeight);
+    }
+    place(card, d);
+  });
+  updateBounds();
+}
+
+function renderStage() {
+  stage.innerHTML = '';
+  const active = devices.filter((d) => d.enabled);
+  if (!active.length) {
+    stage.innerHTML = '<div class="empty">ยังไม่ได้เลือกอุปกรณ์สำหรับแสดงผล กรุณากดเลือกอุปกรณ์จากแถบด้านบน</div>';
+    return;
+  }
+
+  active.forEach((d) => {
+    const w = d.rotated ? d.height : d.width;
+    const h = d.rotated ? d.width : d.height;
+    const s = scaleOf(d);
+    const sw = Math.round(w * s);
+    const sh = Math.round(h * s);
+
+    const card = document.createElement('section');
+    card.className = 'card';
+    card.device = d;
+    card.style.zIndex = ++topZ;
+    card.innerHTML = `
+      <div class="head" title="ลากเพื่อย้ายตำแหน่ง">
+        <div>
+          <div class="title">⋮⋮ ${d.icon} ${d.name}</div>
+          <div class="meta">${w} × ${h} px • Zoom ${Math.round(s * 100)}%</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="icon-btn rotate" title="หมุนหน้าจอ แนวตั้ง/แนวนอน">⟳ หมุนจอ</button>
+          <button type="button" class="icon-btn refresh" title="รีเฟรชหน้าจอนี้">↻</button>
+        </div>
+      </div>
+      <div class="bezel ${d.type === 'desktop' ? 'desktop' : ''}" style="width:${sw + 4}px">
+        ${browserBar(d)}
+        <div class="viewport" style="width:${sw}px;height:${sh}px">
+          <iframe loading="lazy" style="width:${w}px;height:${h}px;transform:scale(${s})"></iframe>
+        </div>
+      </div>`;
+
+    const iframe = card.querySelector('iframe');
+    iframe.src = currentUrl;
+    stage.appendChild(card);
+
+    card.addEventListener('pointerdown', () => { card.style.zIndex = ++topZ; });
+    card.querySelector('.rotate').onclick = () => { d.rotated = !d.rotated; renderStage(); };
+    card.querySelector('.refresh').onclick = () => { iframe.src = currentUrl; };
+    card.querySelector('.head').addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || e.button !== 0) return;
+      e.preventDefault();
+      drag = { d, card, startX: e.clientX, startY: e.clientY, x: d.x, y: d.y };
+      stage.classList.add('is-dragging');
+      card.classList.add('dragging');
+    });
+  });
+
+  layout();
+}
+
+function renderToggles() {
+  $('toggles').innerHTML = '';
+  devices.forEach((d) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip' + (d.enabled ? ' active' : '');
+    chip.innerHTML = `${d.icon} ${d.name}`;
+    chip.onclick = () => {
+      d.enabled = !d.enabled;
+      if (d.enabled) d.custom = false;
+      renderToggles();
+      renderStage();
+    };
+    $('toggles').appendChild(chip);
+  });
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const { d, card } = drag;
+  d.x = Math.max(12, drag.x + e.clientX - drag.startX);
+  d.y = Math.max(12, drag.y + e.clientY - drag.startY);
+  d.custom = true;
+  place(card, d);
+});
+
+function stopDrag() {
+  if (!drag) return;
+  drag.card.classList.remove('dragging');
+  stage.classList.remove('is-dragging');
+  drag = null;
+  updateBounds();
+}
+window.addEventListener('pointerup', stopDrag);
+window.addEventListener('pointercancel', stopDrag);
+window.addEventListener('resize', layout);
+
+function load(raw) {
+  const url = normalizeUrl(raw);
+  if (!url) return;
+  currentUrl = $('urlInput').value = url;
+  renderStage();
+}
+
+$('urlForm').onsubmit = (e) => { e.preventDefault(); load($('urlInput').value); };
+$('reloadAll').onclick = () => stage.querySelectorAll('iframe').forEach((f) => { f.src = currentUrl; });
+$('arrange').onclick = () => { devices.forEach((d) => { d.custom = false; }); renderStage(); };
+$('scale').onchange = renderStage;
+document.querySelectorAll('.link').forEach((b) => { b.onclick = () => load(b.textContent); });
+
+renderToggles();
+renderStage();
+    </script>
+</body>
+
+</html>
