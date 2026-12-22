@@ -2,8 +2,8 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>GBA Web Emulator — เต็มจอ + ย้ายปุ่มได้</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GBA Web Emulator — เล่นเกม GBA บนเว็บ</title>
   <style>
     :root {
       --bg: #0b0d17;
@@ -14,45 +14,34 @@
       --text: #eef1ff;
       --muted: #9aa3c7;
       --success: #00d2a0;
-      --warn: #f59e0b;
-      --btn-ab: #b83280;
-      --btn-ab-active: #d53f8c;
-      --dpad-active: #4c568a;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
+    body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* ================= หน้าแรก (เลือกไฟล์เกม) ================= */
-    #landingView {
-      min-height: 100dvh;
       background: radial-gradient(circle at top, #1b1f3b 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 20px 16px;
+      padding: 20px 16px 32px;
     }
 
-    .landing-wrap {
+    header {
       width: 100%;
-      max-width: 720px;
+      max-width: 960px;
       display: flex;
-      flex-direction: column;
-      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .brand {
@@ -62,50 +51,117 @@
     }
 
     .brand-badge {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: linear-gradient(135deg, #6c5ce7, #4834d4);
       display: grid;
       place-items: center;
       font-weight: 800;
       font-size: 14px;
+      letter-spacing: 0.5px;
       box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35);
     }
 
-    .brand h1 { font-size: 1.25rem; }
-    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
 
-    .protocol-warn {
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-pill {
       display: none;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      color: #fde68a;
-      border-radius: 14px;
-      padding: 12px 14px;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 210, 160, 0.12);
+      border: 1px solid rgba(0, 210, 160, 0.35);
+      color: var(--success);
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 0.85rem;
-      line-height: 1.5;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .protocol-warn code {
-      background: rgba(0, 0, 0, 0.35);
-      padding: 2px 6px;
-      border-radius: 5px;
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       color: #fff;
+      background: var(--accent);
     }
 
+    .btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #1d233d;
+    }
+
+    .btn-active {
+      background: var(--success);
+      color: #071b16;
+      border-color: var(--success);
+    }
+
+    .btn-active:hover {
+      background: #1be4b4;
+    }
+
+    .game-only-btn {
+      display: none;
+    }
+
+    main {
+      width: 100%;
+      max-width: 960px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* กล่องเลือกไฟล์ ROM */
     .upload-card {
       background: var(--panel);
       border: 1px solid var(--panel-border);
       border-radius: 20px;
-      padding: 24px 20px;
+      padding: 28px 22px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
 
     .dropzone {
       border: 2px dashed #3d4675;
       border-radius: 16px;
-      padding: 44px 18px;
+      padding: 48px 20px;
       text-align: center;
       cursor: pointer;
       transition: 0.2s ease;
@@ -115,37 +171,35 @@
     .dropzone:hover,
     .dropzone.dragover {
       border-color: var(--accent);
-      background: rgba(108, 92, 231, 0.12);
+      background: rgba(108, 92, 231, 0.1);
     }
 
-    .dropzone-icon { font-size: 2.5rem; margin-bottom: 10px; }
-    .dropzone h2 { font-size: 1.15rem; margin-bottom: 6px; }
-    .dropzone p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .dropzone-icon {
+      font-size: 2.6rem;
+      margin-bottom: 10px;
+    }
 
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
+    .dropzone h2 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .dropzone p {
+      color: var(--muted);
       font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      transition: 0.18s ease;
+      margin-bottom: 18px;
     }
-
-    .btn:hover { background: var(--accent-hover); }
 
     .bios-row {
-      margin-top: 16px;
-      padding-top: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
       border-top: 1px solid var(--panel-border);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.85rem;
+      gap: 10px;
+      font-size: 0.86rem;
       color: var(--muted);
     }
 
@@ -155,545 +209,598 @@
       text-decoration: underline;
     }
 
-    /* ================= หน้าเล่นเกมเต็มจอ ================= */
-    #emulatorStage {
+    /* กรอบหน้าจอ Emulator */
+    .player-shell {
       display: none;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      background: #05060b;
-      flex-direction: column;
-      z-index: 9999;
-      overflow: hidden;
-    }
-
-    .screen-area {
-      flex: 1 1 0%;
-      min-height: 0;
-      width: 100%;
-      background: #000;
       position: relative;
+      width: 100%;
+      height: min(74vh, 640px);
+      min-height: 400px;
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--panel-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     #game {
-      position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
     }
 
-    /* หน้าแสดงสถานะกำลังโหลด / แจ้ง Error */
-    #loadingOverlay {
+    /* ซ่อนจอยเดิมของ EmulatorJS เมื่อเปิดใช้จอยที่ย้ายตำแหน่งได้ */
+    .player-shell.custom-pad-active .ejs_virtualGamepad_parent {
+      display: none !important;
+    }
+
+    /* เลเยอร์ปุ่มกดแบบย้ายตำแหน่งได้ */
+    .touch-overlay {
       position: absolute;
       inset: 0;
-      z-index: 50;
-      background: rgba(5, 6, 11, 0.92);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      gap: 12px;
-    }
-
-    .spinner {
-      width: 38px;
-      height: 38px;
-      border: 4px solid rgba(255, 255, 255, 0.15);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    #loadingText {
-      font-size: 0.95rem;
-      color: #e2e6ff;
-      max-width: 460px;
-      line-height: 1.5;
-    }
-
-    #loadingSub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      max-width: 460px;
-      line-height: 1.5;
-    }
-
-    /* ================= แถบแก้ไขตำแหน่งปุ่ม ================= */
-    #editToolbar {
+      z-index: 30;
+      pointer-events: none;
       display: none;
-      position: fixed;
-      top: 10px;
+    }
+
+    .player-shell.custom-pad-active .touch-overlay {
+      display: block;
+    }
+
+    /* แถบแจ้งเตือนโหมดย้ายปุ่ม */
+    .edit-banner {
+      display: none;
+      position: absolute;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 10050;
-      background: rgba(15, 18, 33, 0.95);
-      border: 1px solid var(--success);
-      border-radius: 14px;
-      padding: 8px 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(8px);
-      max-width: 96vw;
-      flex-wrap: wrap;
+      background: rgba(15, 19, 36, 0.92);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 6px 12px 6px 16px;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
+      gap: 10px;
+      z-index: 40;
+      pointer-events: auto;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
     }
 
-    #editToolbar.active { display: flex; }
-
-    .edit-label {
-      font-size: 0.78rem;
-      color: var(--success);
-      font-weight: 700;
-      margin-right: 4px;
+    .player-shell.edit-mode .edit-banner {
+      display: flex;
     }
 
-    .edit-btn {
-      border: 1px solid #3c4675;
-      background: #1d233d;
-      color: #eef1ff;
-      border-radius: 8px;
-      padding: 5px 10px;
+    .edit-banner button {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .edit-btn:hover { background: #2a3357; }
-    .edit-btn.primary { background: var(--success); color: #062119; border-color: var(--success); }
-    .edit-btn.danger { background: #7f1d1d; border-color: #b91c1c; }
+    .btn-reset-pos {
+      background: #2b3254;
+      color: #fff;
+    }
 
-    /* ================= แผงปุ่มควบคุมด้านล่าง ================= */
-    .control-deck {
-      flex: 0 0 auto;
-      width: 100%;
-      background: linear-gradient(180deg, #161a2e 0%, #0f1221 100%);
-      border-top: 1px solid #2b3254;
-      padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+    .btn-done-pos {
+      background: var(--success);
+      color: #062119;
+    }
+
+    /* ชิ้นส่วนปุ่มกด */
+    .pad-widget {
+      position: absolute;
+      pointer-events: auto;
+      touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .gamepad-tray {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .control-deck.tray-collapsed {
-      padding-top: 4px;
-      gap: 0;
-    }
-
-    .control-deck.tray-collapsed .gamepad-tray {
-      height: 0;
-      min-height: 0;
-      overflow: visible;
-      gap: 0;
-    }
-
-    .control-deck.tray-collapsed .deck-title { display: none; }
-    .control-deck.compact .gamepad-tray { display: none; }
-
-    .shoulder-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .shoulder-btn {
-      min-width: 78px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid #3c4570;
-      background: rgba(35, 41, 70, 0.92);
-      color: #e2e6ff;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #0b0d17;
-      touch-action: none;
-    }
-
-    .shoulder-btn.active {
-      background: var(--accent);
-      border-color: #9e93ff;
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #0b0d17;
-    }
-
-    .deck-title {
-      flex: 1;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      padding: 0 6px;
-    }
-
-    .gamepad-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .dpad {
-      position: relative;
-      width: 126px;
-      height: 126px;
-      flex-shrink: 0;
-      touch-action: none;
-    }
-
-    .dpad-btn {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      background: rgba(35, 40, 66, 0.92);
-      border: 1px solid #3b4470;
-      color: #cfd6ff;
-      font-size: 1rem;
-      font-weight: 700;
       display: grid;
       place-items: center;
-      cursor: pointer;
-      touch-action: none;
+      transition: box-shadow 0.12s ease, transform 0.08s ease;
     }
 
-    .dpad-up    { top: 0; left: 42px; border-radius: 10px 10px 0 0; }
-    .dpad-down  { bottom: 0; left: 42px; border-radius: 0 0 10px 10px; }
-    .dpad-left  { top: 42px; left: 0; border-radius: 10px 0 0 10px; }
-    .dpad-right { top: 42px; right: 0; border-radius: 0 10px 10px 0; }
-    .dpad-center {
-      position: absolute;
-      top: 42px;
-      left: 42px;
-      width: 42px;
-      height: 42px;
-      background: rgba(35, 40, 66, 0.92);
-      pointer-events: none;
-      display: grid;
-      place-items: center;
-    }
-    .dpad-center::after {
-      content: "";
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #171b30;
+    .player-shell.edit-mode .pad-widget {
+      cursor: grab;
+      outline: 2px dashed var(--success);
+      outline-offset: 4px;
+      border-radius: 14px;
+      background: rgba(0, 210, 160, 0.08);
     }
 
-    .dpad-btn.active {
-      background: var(--dpad-active);
-      color: #fff;
-      box-shadow: inset 0 0 10px rgba(108, 92, 231, 0.7);
+    .player-shell.edit-mode .pad-widget.dragging {
+      cursor: grabbing;
+      outline-color: #ffd166;
+      z-index: 50;
     }
 
-    .center-controls {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .sys-pills {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .pill-btn {
-      width: 64px;
-      height: 26px;
-      border-radius: 999px;
-      border: 1px solid #444d7a;
-      background: rgba(35, 40, 66, 0.92);
-      color: #d6dcff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #0b0d17;
-      touch-action: none;
-    }
-
-    .pill-btn.active {
-      background: var(--accent);
-      color: #fff;
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #0b0d17;
-    }
-
-    .ab-pad {
-      position: relative;
-      width: 132px;
-      height: 110px;
-      flex-shrink: 0;
-      touch-action: none;
-    }
-
-    .ab-btn {
-      position: absolute;
+    /* ปุ่มกลม A / B */
+    .pad-circle {
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      border: 2px solid #e06ca8;
-      background: radial-gradient(circle at 30% 30%, rgba(213, 63, 140, 0.95), rgba(184, 50, 128, 0.92));
+      background: rgba(108, 92, 231, 0.48);
+      border: 2px solid rgba(255, 255, 255, 0.45);
       color: #fff;
-      font-size: 1.15rem;
       font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #5b143d, 0 8px 16px rgba(0, 0, 0, 0.45);
-      touch-action: none;
+      font-size: 1.05rem;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     }
 
-    .btn-b { left: 4px; bottom: 8px; }
-    .btn-a { right: 4px; top: 8px; }
-
-    .ab-btn.active {
-      background: var(--btn-ab-active);
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #5b143d;
+    .pad-circle.pressed {
+      background: rgba(126, 112, 240, 0.88);
+      transform: scale(0.92);
     }
 
-    [data-movable].is-floating {
-      position: fixed !important;
-      right: auto !important;
-      bottom: auto !important;
-      margin: 0 !important;
-      z-index: 10020;
-      transform-origin: center center;
+    /* ปุ่มไหล่ L / R */
+    .pad-shoulder {
+      width: 72px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(35, 41, 70, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      backdrop-filter: blur(4px);
     }
 
-    body.editing-layout [data-movable] {
-      outline: 2px dashed rgba(0, 210, 160, 0.8);
-      outline-offset: 4px;
-      cursor: grab !important;
+    .pad-shoulder.pressed {
+      background: rgba(108, 92, 231, 0.85);
+      transform: scale(0.94);
     }
 
-    body.editing-layout [data-movable].selected-movable {
-      outline: 3px solid #ffd166;
-      box-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
+    /* ปุ่ม Start / Select */
+    .pad-pill {
+      width: 68px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(35, 41, 70, 0.68);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #e2e7ff;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(4px);
     }
 
-    body.editing-layout [data-movable] * {
-      pointer-events: none;
+    .pad-pill.pressed {
+      background: rgba(0, 210, 160, 0.75);
+      color: #061b15;
+      transform: scale(0.94);
     }
 
-    .utility-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-top: 4px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    /* ปุ่มทิศทาง D-Pad */
+    .pad-dpad {
+      width: 132px;
+      height: 132px;
       position: relative;
-      z-index: 10010;
     }
 
-    .util-btn {
-      border: 1px solid #323a5e;
-      background: #1a1f36;
-      color: #d7ddff;
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .dpad-cross {
+      position: relative;
+      width: 100%;
+      height: 100%;
     }
 
-    .util-btn:hover { background: #252c4a; }
+    .dpad-arm {
+      position: absolute;
+      background: rgba(35, 41, 70, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
 
-    @media (max-height: 500px) {
-      .control-deck { padding: 4px 10px 6px; gap: 6px; }
-      .shoulder-btn { height: 28px; min-width: 64px; font-size: 0.8rem; }
-      .dpad { width: 96px; height: 96px; }
-      .dpad-btn { width: 32px; height: 32px; font-size: 0.85rem; }
-      .dpad-up { left: 32px; }
-      .dpad-down { left: 32px; }
-      .dpad-left { top: 32px; }
-      .dpad-right { top: 32px; }
-      .dpad-center { top: 32px; left: 32px; width: 32px; height: 32px; }
-      .ab-pad { width: 108px; height: 86px; }
-      .ab-btn { width: 46px; height: 46px; font-size: 1rem; }
+    .dpad-up    { top: 0; left: 44px; width: 44px; height: 48px; border-radius: 10px 10px 0 0; border-bottom: none; }
+    .dpad-down  { bottom: 0; left: 44px; width: 44px; height: 48px; border-radius: 0 0 10px 10px; border-top: none; }
+    .dpad-left  { top: 44px; left: 0; width: 48px; height: 44px; border-radius: 10px 0 0 10px; border-right: none; }
+    .dpad-right { top: 44px; right: 0; width: 48px; height: 44px; border-radius: 0 10px 10px 0; border-left: none; }
+    .dpad-center {
+      position: absolute;
+      top: 44px;
+      left: 44px;
+      width: 44px;
+      height: 44px;
+      background: rgba(35, 41, 70, 0.72);
+    }
+
+    .dpad-arm.pressed {
+      background: rgba(108, 92, 231, 0.88);
+      color: #fff;
+    }
+
+    /* คำแนะนำการควบคุม */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .info-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .info-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: #c8ceff;
+    }
+
+    .info-card ul {
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    kbd {
+      background: #232946;
+      border: 1px solid #3c4675;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.8rem;
+      color: #fff;
+      font-family: monospace;
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. หน้าเลือกไฟล์เกม -->
-  <div id="landingView">
-    <div class="landing-wrap">
-      <div class="brand">
-        <div class="brand-badge">GBA</div>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">GBA</div>
+      <div>
+        <h1>GBA Web Emulator</h1>
+        <p>เล่นเกม Game Boy Advance จากในเบราว์เซอร์ทันที</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="gameTitleBadge" class="game-pill"></span>
+      <button id="togglePadBtn" class="btn btn-secondary game-only-btn" type="button">🎮 จอยบนจอ</button>
+      <button id="editLayoutBtn" class="btn btn-secondary game-only-btn" type="button">✋ ย้ายปุ่ม</button>
+      <button id="resetBtn" class="btn btn-secondary game-only-btn" type="button">🔄 เปลี่ยนเกม</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ส่วนเลือกไฟล์ ROM -->
+    <section id="uploadCard" class="upload-card">
+      <div id="dropzone" class="dropzone">
+        <div class="dropzone-icon">🎮</div>
+        <h2>ลากไฟล์เกม GBA มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</h2>
+        <p>รองรับไฟล์นามสกุล <strong>.gba</strong>, <strong>.zip</strong>, <strong>.7z</strong> (ทำงานบนเครื่อง 100%)</p>
+        <button id="pickRomBtn" class="btn" type="button">เลือกไฟล์เกม (.gba / .zip)</button>
+        <input id="romInput" type="file" accept=".gba,.zip,.7z" hidden />
+      </div>
+
+      <div class="bios-row">
+        <span>
+          <strong>ตัวเลือกเสริม:</strong> ไฟล์ BIOS (<code>gba_bios.bin</code>)
+          <span id="biosStatus">— ไม่จำเป็นต้องใส่ (เล่นได้ทันที)</span>
+        </span>
         <div>
-          <h1>GBA Web Emulator</h1>
-          <p>เต็มจอทันที + ลากย้าย/ปรับขนาดปุ่มควบคุมได้อิสระ</p>
+          <label for="biosInput">แนบไฟล์ gba_bios.bin</label>
+          <input id="biosInput" type="file" accept=".bin" hidden />
         </div>
       </div>
+    </section>
 
-      <div id="protocolWarn" class="protocol-warn">
-        <strong>คำแนะนำสำคัญ:</strong> ตอนนี้คุณเปิดไฟล์ผ่าน <code>file://</code> หรือตัวเปิดไฟล์โดยตรง ซึ่งเบราว์เซอร์มักบล็อกไม่ให้โหลด Core WASM ของอีมูเลเตอร์<br>
-        แนะนำให้เปิดผ่าน Local Server เช่น <code>python -m http.server 8080</code> หรือส่วนขยาย <b>Live Server</b> ใน VS Code แล้วเข้าผ่าน <code>http://localhost:...</code>
-      </div>
-
-      <section class="upload-card">
-        <div id="dropzone" class="dropzone">
-          <div class="dropzone-icon">🎮</div>
-          <h2>ลากไฟล์เกม GBA มาวางที่นี่ หรือคลิกเลือกไฟล์</h2>
-          <p>รองรับไฟล์ <strong>.gba</strong>, <strong>.zip</strong>, <strong>.7z</strong> (รันบนเครื่อง 100%)</p>
-          <button id="pickRomBtn" class="btn" type="button">เลือกไฟล์เกม (.gba / .zip)</button>
-          <input id="romInput" type="file" accept=".gba,.zip,.7z" hidden />
-        </div>
-
-        <div class="bios-row">
-          <span>
-            <strong>ตัวเลือกเสริม:</strong> ไฟล์ BIOS (<code>gba_bios.bin</code>)
-            <span id="biosStatus">— ไม่จำเป็นต้องใส่</span>
-          </span>
-          <div>
-            <label for="biosInput">แนบ gba_bios.bin</label>
-            <input id="biosInput" type="file" accept=".bin" hidden />
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- 2. หน้าเล่นเกมเต็มจอ -->
-  <div id="emulatorStage">
-    <div id="editToolbar">
-      <span class="edit-label">✋ โหมดย้ายปุ่ม: ลากปุ่มไปวางตรงไหนก็ได้</span>
-      <button id="scaleDownBtn" type="button" class="edit-btn">➖ เล็กลง</button>
-      <button id="scaleUpBtn" type="button" class="edit-btn">➕ ใหญ่ขึ้น</button>
-      <button id="toggleTrayBtn" type="button" class="edit-btn">📺 ยุบแถบพื้นหลังล่าง</button>
-      <button id="resetLayoutBtn" type="button" class="edit-btn danger">↺ รีเซ็ตตำแหน่ง</button>
-      <button id="doneEditBtn" type="button" class="edit-btn primary">✅ เสร็จสิ้น</button>
-    </div>
-
-    <div class="screen-area">
+    <!-- หน้าจอเกม -->
+    <section id="playerShell" class="player-shell">
       <div id="game"></div>
-      <div id="loadingOverlay">
-        <div id="loadingSpinner" class="spinner"></div>
-        <div id="loadingText">กำลังเตรียมตัวจำลองเครื่อง GBA...</div>
-        <div id="loadingSub">ครั้งแรกอาจใช้เวลาโหลดไฟล์ Core 3–10 วินาที (ต้องต่ออินเทอร์เน็ต)</div>
-        <button id="loadingBackBtn" type="button" class="util-btn" style="display:none; margin-top:6px;">⬅ กลับหน้าเลือกเกม</button>
-      </div>
-    </div>
 
-    <div id="controlDeck" class="control-deck">
-      <div class="gamepad-tray">
-        <div class="shoulder-row">
-          <button type="button" tabindex="-1" data-movable="btnL" class="shoulder-btn" data-emu-index="10" data-key="q" data-code="KeyQ" data-keycode="81">L</button>
-          <div id="deckGameTitle" class="deck-title">GBA</div>
-          <button type="button" tabindex="-1" data-movable="btnR" class="shoulder-btn" data-emu-index="11" data-key="e" data-code="KeyE" data-keycode="69">R</button>
+      <!-- เลเยอร์ปุ่มกดแบบย้ายตำแหน่งได้ -->
+      <div id="touchOverlay" class="touch-overlay">
+        <div class="edit-banner">
+          <span>ลากปุ่มไปวางในตำแหน่งที่ต้องการ</span>
+          <button id="resetPosBtn" class="btn-reset-pos" type="button">↺ รีเซ็ต</button>
+          <button id="donePosBtn" class="btn-done-pos" type="button">✅ เสร็จสิ้น</button>
         </div>
 
-        <div class="gamepad-row">
-          <div id="dpadPad" data-movable="dpad" class="dpad">
-            <button type="button" tabindex="-1" class="dpad-btn dpad-up"    data-dpad="up"    data-emu-index="4" data-key="ArrowUp"    data-code="ArrowUp"    data-keycode="38">▲</button>
-            <button type="button" tabindex="-1" class="dpad-btn dpad-down"  data-dpad="down"  data-emu-index="5" data-key="ArrowDown"  data-code="ArrowDown"  data-keycode="40">▼</button>
-            <button type="button" tabindex="-1" class="dpad-btn dpad-left"  data-dpad="left"  data-emu-index="6" data-key="ArrowLeft"  data-code="ArrowLeft"  data-keycode="37">◀</button>
-            <button type="button" tabindex="-1" class="dpad-btn dpad-right" data-dpad="right" data-emu-index="7" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39">▶</button>
+        <!-- D-Pad -->
+        <div class="pad-widget pad-dpad" data-widget="dpad">
+          <div class="dpad-cross">
+            <div class="dpad-arm dpad-up" data-dir="up">▲</div>
+            <div class="dpad-arm dpad-down" data-dir="down">▼</div>
+            <div class="dpad-arm dpad-left" data-dir="left">◀</div>
+            <div class="dpad-arm dpad-right" data-dir="right">▶</div>
             <div class="dpad-center"></div>
           </div>
-
-          <div class="center-controls">
-            <div class="sys-pills">
-              <button type="button" tabindex="-1" data-movable="btnSelect" class="pill-btn" data-emu-index="2" data-key="v"     data-code="KeyV"  data-keycode="86">SELECT</button>
-              <button type="button" tabindex="-1" data-movable="btnStart"  class="pill-btn" data-emu-index="3" data-key="Enter" data-code="Enter" data-keycode="13">START</button>
-            </div>
-          </div>
-
-          <div class="ab-pad">
-            <!-- B = index 0, A = index 8 ตามมาตรฐาน RetroArch/EmulatorJS -->
-            <button type="button" tabindex="-1" data-movable="btnB" class="ab-btn btn-b" data-emu-index="0" data-key="z" data-code="KeyZ" data-keycode="90">B</button>
-            <button type="button" tabindex="-1" data-movable="btnA" class="ab-btn btn-a" data-emu-index="8" data-key="x" data-code="KeyX" data-keycode="88">A</button>
-          </div>
         </div>
+
+        <!-- ปุ่มเดี่ยว -->
+        <div class="pad-widget pad-shoulder" data-widget="btnL" data-key="q">L</div>
+        <div class="pad-widget pad-shoulder" data-widget="btnR" data-key="e">R</div>
+        <div class="pad-widget pad-circle" data-widget="btnB" data-key="z">B</div>
+        <div class="pad-widget pad-circle" data-widget="btnA" data-key="x">A</div>
+        <div class="pad-widget pad-pill" data-widget="btnSelect" data-key="v">SELECT</div>
+        <div class="pad-widget pad-pill" data-widget="btnStart" data-key="enter">START</div>
+      </div>
+    </section>
+
+    <!-- คู่มือปุ่มกดและฟีเจอร์ -->
+    <section class="info-grid">
+      <div class="info-card">
+        <h3>⌨️ การควบคุมเบื้องต้น</h3>
+        <ul>
+          <li><kbd>ลูกศร</kbd> = ปุ่มทิศทาง (D-Pad)</li>
+          <li><kbd>Z</kbd> / <kbd>X</kbd> = ปุ่ม B / A</li>
+          <li><kbd>Q</kbd> / <kbd>E</kbd> = ปุ่ม L / R</li>
+          <li><kbd>Enter</kbd> / <kbd>V</kbd> = Start / Select</li>
+        </ul>
       </div>
 
-      <div class="utility-bar">
-        <button id="editLayoutBtn" type="button" tabindex="-1" class="util-btn">✋ ย้ายปุ่ม</button>
-        <button id="fullscreenBtn" type="button" tabindex="-1" class="util-btn">⛶ เต็มจอ</button>
-        <button id="togglePadBtn" type="button" tabindex="-1" class="util-btn">🎮 ซ่อนปุ่มจอย</button>
-        <button id="changeGameBtn" type="button" tabindex="-1" class="util-btn">🔄 เปลี่ยนเกม</button>
+      <div class="info-card">
+        <h3>✋ วิธีย้ายปุ่มกดบนหน้าจอ</h3>
+        <ul>
+          <li>กดปุ่ม <strong>🎮 จอยบนจอ</strong> เพื่อเปิด/ซ่อนปุ่มกดบนหน้าจอ</li>
+          <li>กดปุ่ม <strong>✋ ย้ายปุ่ม</strong> แล้วใช้นิ้วหรือเมาส์ลากปุ่มแต่ละอันไปวางตามถนัด</li>
+          <li>ตำแหน่งปุ่มจะถูกบันทึกไว้ในเบราว์เซอร์อัตโนมัติ กด <strong>↺ รีเซ็ต</strong> เพื่อคืนค่าเดิมได้</li>
+        </ul>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
-    const LAYOUT_STORAGE_KEY = 'gba_web_custom_layout_v1';
-
-    const landingView = document.getElementById('landingView');
-    const protocolWarn = document.getElementById('protocolWarn');
-    const emulatorStage = document.getElementById('emulatorStage');
     const dropzone = document.getElementById('dropzone');
     const romInput = document.getElementById('romInput');
     const pickRomBtn = document.getElementById('pickRomBtn');
     const biosInput = document.getElementById('biosInput');
     const biosStatus = document.getElementById('biosStatus');
-    const deckGameTitle = document.getElementById('deckGameTitle');
-    const controlDeck = document.getElementById('controlDeck');
-    const dpadPad = document.getElementById('dpadPad');
-    const gameContainer = document.getElementById('game');
+    const uploadCard = document.getElementById('uploadCard');
+    const playerShell = document.getElementById('playerShell');
+    const resetBtn = document.getElementById('resetBtn');
+    const gameTitleBadge = document.getElementById('gameTitleBadge');
 
-    const loadingOverlay = document.getElementById('loadingOverlay');
-    const loadingSpinner = document.getElementById('loadingSpinner');
-    const loadingText = document.getElementById('loadingText');
-    const loadingSub = document.getElementById('loadingSub');
-    const loadingBackBtn = document.getElementById('loadingBackBtn');
-
-    const fullscreenBtn = document.getElementById('fullscreenBtn');
     const togglePadBtn = document.getElementById('togglePadBtn');
-    const changeGameBtn = document.getElementById('changeGameBtn');
     const editLayoutBtn = document.getElementById('editLayoutBtn');
-
-    const editToolbar = document.getElementById('editToolbar');
-    const scaleDownBtn = document.getElementById('scaleDownBtn');
-    const scaleUpBtn = document.getElementById('scaleUpBtn');
-    const toggleTrayBtn = document.getElementById('toggleTrayBtn');
-    const resetLayoutBtn = document.getElementById('resetLayoutBtn');
-    const doneEditBtn = document.getElementById('doneEditBtn');
-
-    const movables = Array.from(document.querySelectorAll('[data-movable]'));
+    const resetPosBtn = document.getElementById('resetPosBtn');
+    const donePosBtn = document.getElementById('donePosBtn');
+    const padWidgets = document.querySelectorAll('.pad-widget');
 
     let selectedBiosFile = null;
-    let isEditMode = false;
-    let selectedMovable = null;
-    let gameStarted = false;
 
-    if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
-      protocolWarn.style.display = 'block';
+    // ---------------------------------------------------------
+    // 1. ระบบจัดการตำแหน่งปุ่ม (บันทึกใน localStorage เป็น %)
+    // ---------------------------------------------------------
+    const LAYOUT_STORAGE_KEY = 'gba_custom_gamepad_layout_v1';
+    const DEFAULT_LAYOUT = {
+      dpad:      { left: 3,  top: 52 },
+      btnL:      { left: 3,  top: 34 },
+      btnR:      { left: 88, top: 34 },
+      btnB:      { left: 77, top: 64 },
+      btnA:      { left: 88, top: 55 },
+      btnSelect: { left: 39, top: 78 },
+      btnStart:  { left: 52, top: 78 }
+    };
+
+    let currentLayout = loadLayout();
+
+    function loadLayout() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY));
+        return { ...DEFAULT_LAYOUT, ...(saved || {}) };
+      } catch {
+        return { ...DEFAULT_LAYOUT };
+      }
     }
 
+    function saveLayout() {
+      localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(currentLayout));
+    }
+
+    function applyLayout() {
+      padWidgets.forEach((el) => {
+        const id = el.dataset.widget;
+        const pos = currentLayout[id] || DEFAULT_LAYOUT[id];
+        el.style.left = pos.left + '%';
+        el.style.top = pos.top + '%';
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 2. ระบบส่งสัญญาณปุ่มกดเข้าสู่ EmulatorJS
+    // ---------------------------------------------------------
+    const KEY_MAP = {
+      up:    { key: 'ArrowUp',    code: 'ArrowUp',    keyCode: 38 },
+      down:  { key: 'ArrowDown',  code: 'ArrowDown',  keyCode: 40 },
+      left:  { key: 'ArrowLeft',  code: 'ArrowLeft',  keyCode: 37 },
+      right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+      z:     { key: 'z',          code: 'KeyZ',       keyCode: 90 },
+      x:     { key: 'x',          code: 'KeyX',       keyCode: 88 },
+      q:     { key: 'q',          code: 'KeyQ',       keyCode: 81 },
+      e:     { key: 'e',          code: 'KeyE',       keyCode: 69 },
+      v:     { key: 'v',          code: 'KeyV',       keyCode: 86 },
+      enter: { key: 'Enter',      code: 'Enter',      keyCode: 13 }
+    };
+
+    function sendKey(keyName, isDown) {
+      const info = KEY_MAP[keyName];
+      if (!info) return;
+      const evt = new KeyboardEvent(isDown ? 'keydown' : 'keyup', {
+        key: info.key,
+        code: info.code,
+        bubbles: true,
+        cancelable: true
+      });
+      Object.defineProperty(evt, 'keyCode', { get: () => info.keyCode });
+      Object.defineProperty(evt, 'which', { get: () => info.keyCode });
+
+      const target = document.querySelector('#game canvas') || document.getElementById('game');
+      target.dispatchEvent(evt);
+    }
+
+    // ---------------------------------------------------------
+    // 3. ระบบลากย้ายปุ่ม (Edit Mode) & การกดเล่นเกม (Play Mode)
+    // ---------------------------------------------------------
+    let isEditMode = false;
+    let isCustomPadOn = false;
+
+    function setCustomPad(enabled) {
+      isCustomPadOn = enabled;
+      playerShell.classList.toggle('custom-pad-active', enabled);
+      togglePadBtn.classList.toggle('btn-active', enabled);
+      if (!enabled && isEditMode) {
+        setEditMode(false);
+      }
+      if (enabled) applyLayout();
+    }
+
+    function setEditMode(enabled) {
+      if (enabled && !isCustomPadOn) {
+        setCustomPad(true);
+      }
+      isEditMode = enabled;
+      playerShell.classList.toggle('edit-mode', enabled);
+      editLayoutBtn.classList.toggle('btn-active', enabled);
+    }
+
+    togglePadBtn.addEventListener('click', () => setCustomPad(!isCustomPadOn));
+    editLayoutBtn.addEventListener('click', () => setEditMode(!isEditMode));
+    donePosBtn.addEventListener('click', () => setEditMode(false));
+
+    resetPosBtn.addEventListener('click', () => {
+      currentLayout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
+      saveLayout();
+      applyLayout();
+    });
+
+    // จัดการปุ่มเดี่ยว (A, B, L, R, Start, Select) + การลากทุก Widget
+    padWidgets.forEach((widget) => {
+      const widgetId = widget.dataset.widget;
+      const isDpad = widgetId === 'dpad';
+
+      let dragState = null;
+      let activeDpadDirs = new Set();
+
+      function updateDpadFromPoint(clientX, clientY) {
+        const rect = widget.getBoundingClientRect();
+        const dx = clientX - (rect.left + rect.width / 2);
+        const dy = clientY - (rect.top + rect.height / 2);
+        const deadzone = rect.width * 0.14;
+
+        const nextDirs = new Set();
+        if (dy < -deadzone) nextDirs.add('up');
+        if (dy > deadzone)  nextDirs.add('down');
+        if (dx < -deadzone) nextDirs.add('left');
+        if (dx > deadzone)  nextDirs.add('right');
+
+        // ปล่อยปุ่มที่ไม่ถูกกดแล้ว
+        activeDpadDirs.forEach((dir) => {
+          if (!nextDirs.has(dir)) {
+            sendKey(dir, false);
+            widget.querySelector(`[data-dir="${dir}"]`).classList.remove('pressed');
+          }
+        });
+
+        // กดปุ่มใหม่
+        nextDirs.forEach((dir) => {
+          if (!activeDpadDirs.has(dir)) {
+            sendKey(dir, true);
+            widget.querySelector(`[data-dir="${dir}"]`).classList.add('pressed');
+          }
+        });
+
+        activeDpadDirs = nextDirs;
+      }
+
+      function releaseDpad() {
+        activeDpadDirs.forEach((dir) => {
+          sendKey(dir, false);
+          widget.querySelector(`[data-dir="${dir}"]`).classList.remove('pressed');
+        });
+        activeDpadDirs.clear();
+      }
+
+      widget.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        widget.setPointerCapture(e.pointerId);
+
+        if (isEditMode) {
+          const shellRect = playerShell.getBoundingClientRect();
+          const widgetRect = widget.getBoundingClientRect();
+          dragState = {
+            pointerId: e.pointerId,
+            offsetX: e.clientX - widgetRect.left,
+            offsetY: e.clientY - widgetRect.top,
+            shellRect,
+            widgetWidth: widgetRect.width,
+            widgetHeight: widgetRect.height
+          };
+          widget.classList.add('dragging');
+          return;
+        }
+
+        // โหมดเล่นเกม
+        if (isDpad) {
+          updateDpadFromPoint(e.clientX, e.clientY);
+        } else {
+          widget.classList.add('pressed');
+          sendKey(widget.dataset.key, true);
+        }
+      });
+
+      widget.addEventListener('pointermove', (e) => {
+        if (isEditMode && dragState && dragState.pointerId === e.pointerId) {
+          const { shellRect, offsetX, offsetY, widgetWidth, widgetHeight } = dragState;
+          let newLeftPx = e.clientX - shellRect.left - offsetX;
+          let newTopPx = e.clientY - shellRect.top - offsetY;
+
+          // จำกัดไม่ให้หลุดขอบกรอบเกม
+          newLeftPx = Math.max(0, Math.min(newLeftPx, shellRect.width - widgetWidth));
+          newTopPx = Math.max(0, Math.min(newTopPx, shellRect.height - widgetHeight));
+
+          const leftPct = +(newLeftPx / shellRect.width * 100).toFixed(2);
+          const topPct = +(newTopPx / shellRect.height * 100).toFixed(2);
+
+          currentLayout[widgetId] = { left: leftPct, top: topPct };
+          widget.style.left = leftPct + '%';
+          widget.style.top = topPct + '%';
+          return;
+        }
+
+        if (!isEditMode && isDpad && activeDpadDirs.size > 0) {
+          updateDpadFromPoint(e.clientX, e.clientY);
+        }
+      });
+
+      const handlePointerEnd = (e) => {
+        if (isEditMode && dragState && dragState.pointerId === e.pointerId) {
+          dragState = null;
+          widget.classList.remove('dragging');
+          saveLayout();
+          return;
+        }
+
+        if (!isEditMode) {
+          if (isDpad) {
+            releaseDpad();
+          } else {
+            widget.classList.remove('pressed');
+            sendKey(widget.dataset.key, false);
+          }
+        }
+      };
+
+      widget.addEventListener('pointerup', handlePointerEnd);
+      widget.addEventListener('pointercancel', handlePointerEnd);
+    });
+
+    // ---------------------------------------------------------
+    // 4. ระบบโหลดเกม EmulatorJS
+    // ---------------------------------------------------------
     function getNumericId(str) {
       let hash = 0;
       for (let i = 0; i < str.length; i++) {
@@ -703,46 +810,11 @@
       return Math.abs(hash) || 1;
     }
 
-    function showLoadingError(title, detail) {
-      if (gameStarted) return;
-      loadingSpinner.style.display = 'none';
-      loadingText.textContent = title;
-      loadingText.style.color = '#fca5a5';
-      loadingSub.textContent = detail;
-      loadingBackBtn.style.display = 'inline-flex';
-    }
-
-    function hideLoadingOverlay() {
-      gameStarted = true;
-      loadingOverlay.style.display = 'none';
-    }
-
-    function toggleFullscreen() {
-      const el = document.documentElement;
-      if (!document.fullscreenElement) {
-        const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-        if (fn) {
-          try {
-            const p = fn.call(el);
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-          } catch (_) {}
-        }
-      } else {
-        const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-        if (exitFn) exitFn.call(document);
-      }
-    }
-
-    document.addEventListener('fullscreenchange', () => {
-      fullscreenBtn.textContent = document.fullscreenElement ? '🗗 ออกจากเต็มจอ' : '⛶ เต็มจอ';
-    });
-
     function launchGame(romFile) {
       if (!romFile) return;
 
       const romUrl = URL.createObjectURL(romFile);
 
-      // ไม่ใส่ EJS_defaultControls แบบบางส่วน เพื่อป้องกัน bug undefined ใน EmulatorJS
       window.EJS_player = '#game';
       window.EJS_core = 'gba';
       window.EJS_gameName = romFile.name;
@@ -755,366 +827,33 @@
       window.EJS_defaultOptions = {
         'save-state-location': 'browser'
       };
-      window.EJS_onGameStart = () => {
-        hideLoadingOverlay();
-      };
 
       if (selectedBiosFile) {
         window.EJS_biosUrl = URL.createObjectURL(selectedBiosFile);
       }
 
-      landingView.style.display = 'none';
-      emulatorStage.style.display = 'flex';
-      deckGameTitle.textContent = romFile.name.replace(/\.(gba|zip|7z)$/i, '');
-
-      requestAnimationFrame(() => {
-        loadSavedLayout();
+      uploadCard.style.display = 'none';
+      playerShell.style.display = 'block';
+      document.querySelectorAll('.game-only-btn').forEach(btn => {
+        btn.style.display = 'inline-flex';
       });
+      gameTitleBadge.textContent = romFile.name.replace(/\.(gba|zip|7z)$/i, '');
+      gameTitleBadge.style.display = 'inline-flex';
 
-      // ดัก Error หาก EmulatorJS ล้มเหลว
-      const onBootError = (msg) => {
-        const extra = (window.location.protocol === 'file:' || window.location.protocol === 'content:')
-          ? ' (ตรวจพบว่าเปิดผ่าน file:// กรุณารันผ่าน http://localhost หรือ Live Server)'
-          : '';
-        showLoadingError('เปิดเกมไม่สำเร็จ: ' + msg, 'กรุณาตรวจสอบอินเทอร์เน็ตหรือลองเปิดผ่าน Web Server' + extra);
-      };
-
-      window.addEventListener('error', (e) => {
-        if (!gameStarted && e.message) onBootError(e.message);
-      });
-
-      window.addEventListener('unhandledrejection', (e) => {
-        if (!gameStarted && e.reason) {
-          onBootError(e.reason.message || String(e.reason));
-        }
-      });
-
-      // เฝ้าดูว่า EmulatorJS สร้างหน้าจอเกมหรือปุ่ม Start สำเร็จหรือยัง
-      const observer = new MutationObserver(() => {
-        if (gameContainer.querySelector('canvas')) {
-          hideLoadingOverlay();
-          observer.disconnect();
-        }
-      });
-      observer.observe(gameContainer, { childList: true, subtree: true });
-
-      // เผื่อโหลดค้างเกิน 15 วินาที ให้แสดงปุ่มกลับและคำแนะนำ
-      setTimeout(() => {
-        if (!gameStarted && !gameContainer.querySelector('canvas')) {
-          if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
-            showLoadingError(
-              'ไม่สามารถรัน Emulator บน file:// ได้',
-              'เบราว์เซอร์บล็อกไฟล์ WASM/Worker เมื่อเปิดไฟล์โดยตรง กรุณาเปิดผ่าน Live Server ใน VS Code หรือรัน python -m http.server 8080'
-            );
-          } else {
-            showLoadingError(
-              'โหลดตัวเกมนานผิดปกติ',
-              'อาจเกิดจากการเชื่อมต่อ cdn.emulatorjs.org ไม่ได้ หรือไฟล์ ROM ไม่สมบูรณ์ กรุณาลองใหม่อีกครั้ง'
-            );
-          }
-        }
-      }, 15000);
+      // เปิดจอยบนจอให้อัตโนมัติถ้าเป็นอุปกรณ์จอสัมผัส
+      const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      if (isTouchDevice) {
+        setCustomPad(true);
+      }
 
       const script = document.createElement('script');
       script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
       script.onerror = () => {
-        onBootError('ไม่สามารถโหลด loader.js จาก CDN ได้');
+        alert('ไม่สามารถโหลดตัว Emulator ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
       };
       document.body.appendChild(script);
     }
 
-    // ================= ระบบส่งปุ่มกดเข้าเกม =================
-    function sendButtonState(btn, isPressed) {
-      if (!btn || isEditMode) return;
-      const idx = Number(btn.dataset.emuIndex);
-
-      if (isPressed) {
-        btn.classList.add('active');
-        if (navigator.vibrate) navigator.vibrate(10);
-      } else {
-        btn.classList.remove('active');
-      }
-
-      const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-      if (gm && typeof gm.simulateInput === 'function') {
-        gm.simulateInput(0, idx, isPressed ? 1 : 0);
-        return;
-      }
-
-      const keyCode = Number(btn.dataset.keycode);
-      const ev = new KeyboardEvent(isPressed ? 'keydown' : 'keyup', {
-        key: btn.dataset.key,
-        code: btn.dataset.code,
-        keyCode: keyCode,
-        which: keyCode,
-        bubbles: true,
-        cancelable: true
-      });
-      document.dispatchEvent(ev);
-      window.dispatchEvent(ev);
-    }
-
-    const activeButtonPointers = new Map();
-    document.querySelectorAll('.shoulder-btn, .pill-btn, .ab-btn').forEach((btn) => {
-      btn.addEventListener('pointerdown', (e) => {
-        if (isEditMode) return;
-        e.preventDefault();
-        btn.setPointerCapture(e.pointerId);
-        activeButtonPointers.set(e.pointerId, btn);
-        sendButtonState(btn, true);
-      });
-
-      const release = (e) => {
-        const tracked = activeButtonPointers.get(e.pointerId);
-        if (tracked) {
-          sendButtonState(tracked, false);
-          activeButtonPointers.delete(e.pointerId);
-        }
-      };
-
-      btn.addEventListener('pointerup', release);
-      btn.addEventListener('pointercancel', release);
-      btn.addEventListener('lostpointercapture', release);
-    });
-
-    const activeDpadPointers = new Map();
-    function updateDpadPointer(e) {
-      const target = document.elementFromPoint(e.clientX, e.clientY);
-      const nextBtn = target ? target.closest('.dpad-btn') : null;
-      const prevBtn = activeDpadPointers.get(e.pointerId);
-
-      if (prevBtn !== nextBtn) {
-        if (prevBtn) sendButtonState(prevBtn, false);
-        if (nextBtn) {
-          sendButtonState(nextBtn, true);
-          activeDpadPointers.set(e.pointerId, nextBtn);
-        } else {
-          activeDpadPointers.delete(e.pointerId);
-        }
-      }
-    }
-
-    dpadPad.addEventListener('pointerdown', (e) => {
-      if (isEditMode) return;
-      e.preventDefault();
-      dpadPad.setPointerCapture(e.pointerId);
-      updateDpadPointer(e);
-    });
-
-    dpadPad.addEventListener('pointermove', (e) => {
-      if (isEditMode || !dpadPad.hasPointerCapture(e.pointerId)) return;
-      e.preventDefault();
-      updateDpadPointer(e);
-    });
-
-    const releaseDpad = (e) => {
-      const prevBtn = activeDpadPointers.get(e.pointerId);
-      if (prevBtn) {
-        sendButtonState(prevBtn, false);
-        activeDpadPointers.delete(e.pointerId);
-      }
-    };
-    dpadPad.addEventListener('pointerup', releaseDpad);
-    dpadPad.addEventListener('pointercancel', releaseDpad);
-    dpadPad.addEventListener('lostpointercapture', releaseDpad);
-
-    // ================= โหมดย้ายปุ่ม & ปรับขนาดปุ่มอิสระ =================
-    function snapshotAllToFloating() {
-      const rects = movables.map((el) => ({
-        el,
-        rect: el.getBoundingClientRect(),
-        scale: parseFloat(el.dataset.scale || '1')
-      }));
-
-      rects.forEach(({ el, rect, scale }) => {
-        if (!el.classList.contains('is-floating')) {
-          el.classList.add('is-floating');
-          el.style.left = rect.left + 'px';
-          el.style.top = rect.top + 'px';
-          el.style.transform = `scale(${scale})`;
-          el.dataset.scale = String(scale);
-        }
-      });
-    }
-
-    function saveCurrentLayout() {
-      const data = {
-        trayCollapsed: controlDeck.classList.contains('tray-collapsed'),
-        items: {}
-      };
-      movables.forEach((el) => {
-        if (!el.classList.contains('is-floating')) return;
-        const left = parseFloat(el.style.left) || 0;
-        const top = parseFloat(el.style.top) || 0;
-        const scale = parseFloat(el.dataset.scale || '1');
-        data.items[el.dataset.movable] = {
-          xPct: left / Math.max(window.innerWidth, 1),
-          yPct: top / Math.max(window.innerHeight, 1),
-          scale
-        };
-      });
-      try {
-        localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(data));
-      } catch (_) {}
-    }
-
-    function loadSavedLayout() {
-      let raw = null;
-      try {
-        raw = localStorage.getItem(LAYOUT_STORAGE_KEY);
-      } catch (_) {}
-      if (!raw) return;
-
-      try {
-        const data = JSON.parse(raw);
-        if (data.trayCollapsed) {
-          controlDeck.classList.add('tray-collapsed');
-          toggleTrayBtn.textContent = '📺 แสดงแถบพื้นหลังล่าง';
-        }
-        if (data.items && Object.keys(data.items).length > 0) {
-          snapshotAllToFloating();
-          movables.forEach((el) => {
-            const cfg = data.items[el.dataset.movable];
-            if (!cfg) return;
-            const x = Math.max(0, Math.min(window.innerWidth - 40, cfg.xPct * window.innerWidth));
-            const y = Math.max(0, Math.min(window.innerHeight - 40, cfg.yPct * window.innerHeight));
-            const scale = cfg.scale || 1;
-            el.style.left = x + 'px';
-            el.style.top = y + 'px';
-            el.style.transform = `scale(${scale})`;
-            el.dataset.scale = String(scale);
-          });
-        }
-      } catch (_) {}
-    }
-
-    function enterEditMode() {
-      isEditMode = true;
-      snapshotAllToFloating();
-      document.body.classList.add('editing-layout');
-      editToolbar.classList.add('active');
-      selectMovable(movables[0]);
-    }
-
-    function exitEditMode() {
-      isEditMode = false;
-      document.body.classList.remove('editing-layout');
-      editToolbar.classList.remove('active');
-      movables.forEach((el) => el.classList.remove('selected-movable'));
-      selectedMovable = null;
-      saveCurrentLayout();
-    }
-
-    function selectMovable(el) {
-      movables.forEach((m) => m.classList.remove('selected-movable'));
-      selectedMovable = el;
-      if (el) el.classList.add('selected-movable');
-    }
-
-    movables.forEach((el) => {
-      let dragState = null;
-
-      el.addEventListener('pointerdown', (e) => {
-        if (!isEditMode) return;
-        e.preventDefault();
-        e.stopPropagation();
-        el.setPointerCapture(e.pointerId);
-        selectMovable(el);
-
-        dragState = {
-          pointerId: e.pointerId,
-          startX: e.clientX,
-          startY: e.clientY,
-          origLeft: parseFloat(el.style.left) || 0,
-          origTop: parseFloat(el.style.top) || 0
-        };
-      });
-
-      el.addEventListener('pointermove', (e) => {
-        if (!isEditMode || !dragState || dragState.pointerId !== e.pointerId) return;
-        e.preventDefault();
-        const dx = e.clientX - dragState.startX;
-        const dy = e.clientY - dragState.startY;
-        const nextLeft = Math.max(-10, Math.min(window.innerWidth - 36, dragState.origLeft + dx));
-        const nextTop = Math.max(0, Math.min(window.innerHeight - 36, dragState.origTop + dy));
-        el.style.left = nextLeft + 'px';
-        el.style.top = nextTop + 'px';
-      });
-
-      const endDrag = (e) => {
-        if (dragState && dragState.pointerId === e.pointerId) {
-          dragState = null;
-          saveCurrentLayout();
-        }
-      };
-
-      el.addEventListener('pointerup', endDrag);
-      el.addEventListener('pointercancel', endDrag);
-    });
-
-    function adjustSelectedScale(delta) {
-      const target = selectedMovable || movables[0];
-      if (!target) return;
-      const cur = parseFloat(target.dataset.scale || '1');
-      const next = Math.max(0.6, Math.min(1.8, +(cur + delta).toFixed(2)));
-      target.dataset.scale = String(next);
-      target.style.transform = `scale(${next})`;
-      saveCurrentLayout();
-    }
-
-    scaleDownBtn.addEventListener('click', () => adjustSelectedScale(-0.1));
-    scaleUpBtn.addEventListener('click', () => adjustSelectedScale(0.1));
-
-    toggleTrayBtn.addEventListener('click', () => {
-      snapshotAllToFloating();
-      const collapsed = controlDeck.classList.toggle('tray-collapsed');
-      toggleTrayBtn.textContent = collapsed ? '📺 แสดงแถบพื้นหลังล่าง' : '📺 ยุบแถบพื้นหลังล่าง';
-      saveCurrentLayout();
-    });
-
-    resetLayoutBtn.addEventListener('click', () => {
-      try { localStorage.removeItem(LAYOUT_STORAGE_KEY); } catch (_) {}
-      controlDeck.classList.remove('tray-collapsed');
-      toggleTrayBtn.textContent = '📺 ยุบแถบพื้นหลังล่าง';
-      movables.forEach((el) => {
-        el.classList.remove('is-floating', 'selected-movable');
-        el.style.left = '';
-        el.style.top = '';
-        el.style.transform = '';
-        delete el.dataset.scale;
-      });
-      if (isEditMode) {
-        snapshotAllToFloating();
-        selectMovable(movables[0]);
-      }
-    });
-
-    editLayoutBtn.addEventListener('click', () => {
-      if (controlDeck.classList.contains('compact')) {
-        controlDeck.classList.remove('compact');
-        togglePadBtn.textContent = '🎮 ซ่อนปุ่มจอย';
-      }
-      enterEditMode();
-      editLayoutBtn.blur();
-    });
-
-    doneEditBtn.addEventListener('click', exitEditMode);
-
-    fullscreenBtn.addEventListener('click', () => {
-      toggleFullscreen();
-      fullscreenBtn.blur();
-    });
-
-    togglePadBtn.addEventListener('click', () => {
-      const isCompact = controlDeck.classList.toggle('compact');
-      togglePadBtn.textContent = isCompact ? '🎮 แสดงปุ่มจอย' : '🎮 ซ่อนปุ่มจอย';
-      togglePadBtn.blur();
-    });
-
-    changeGameBtn.addEventListener('click', () => window.location.reload());
-    loadingBackBtn.addEventListener('click', () => window.location.reload());
-
-    // ================= อัปโหลดไฟล์ ROM & BIOS =================
     pickRomBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       romInput.click();
@@ -1150,6 +889,10 @@
         biosStatus.textContent = '— เลือกแล้ว: ' + selectedBiosFile.name;
         biosStatus.style.color = '#00d2a0';
       }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      window.location.reload();
     });
   </script>
 </body>
