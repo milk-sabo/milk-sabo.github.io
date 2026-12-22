@@ -14,9 +14,9 @@
       --text: #eef1ff;
       --muted: #9aa3c7;
       --success: #00d2a0;
+      --warn: #f59e0b;
       --btn-ab: #b83280;
       --btn-ab-active: #d53f8c;
-      --dpad-bg: #232842;
       --dpad-active: #4c568a;
     }
 
@@ -75,6 +75,24 @@
 
     .brand h1 { font-size: 1.25rem; }
     .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .protocol-warn {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .protocol-warn code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #fff;
+    }
 
     .upload-card {
       background: var(--panel);
@@ -151,22 +169,63 @@
     }
 
     .screen-area {
-      flex: 1 1 auto;
+      flex: 1 1 0%;
       min-height: 0;
       width: 100%;
       background: #000;
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     #game {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
     }
 
-    /* ================= แถบแก้ไขตำแหน่งปุ่ม (แสดงเมื่อกด "ย้ายปุ่ม") ================= */
+    /* หน้าแสดงสถานะกำลังโหลด / แจ้ง Error */
+    #loadingOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 6, 11, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid rgba(255, 255, 255, 0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loadingText {
+      font-size: 0.95rem;
+      color: #e2e6ff;
+      max-width: 460px;
+      line-height: 1.5;
+    }
+
+    #loadingSub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      max-width: 460px;
+      line-height: 1.5;
+    }
+
+    /* ================= แถบแก้ไขตำแหน่งปุ่ม ================= */
     #editToolbar {
       display: none;
       position: fixed;
@@ -187,9 +246,7 @@
       gap: 6px;
     }
 
-    #editToolbar.active {
-      display: flex;
-    }
+    #editToolbar.active { display: flex; }
 
     .edit-label {
       font-size: 0.78rem;
@@ -228,7 +285,6 @@
       gap: 10px;
     }
 
-    /* พื้นที่ถาดปุ่ม (ยุบความสูงได้แต่ยังคงให้ปุ่มแบบลอยแสดงอยู่) */
     .gamepad-tray {
       display: flex;
       flex-direction: column;
@@ -247,13 +303,8 @@
       gap: 0;
     }
 
-    .control-deck.tray-collapsed .deck-title {
-      display: none;
-    }
-
-    .control-deck.compact .gamepad-tray {
-      display: none;
-    }
+    .control-deck.tray-collapsed .deck-title { display: none; }
+    .control-deck.compact .gamepad-tray { display: none; }
 
     .shoulder-row {
       display: flex;
@@ -307,7 +358,6 @@
       margin: 0 auto;
     }
 
-    /* D-Pad */
     .dpad {
       position: relative;
       width: 126px;
@@ -360,7 +410,6 @@
       box-shadow: inset 0 0 10px rgba(108, 92, 231, 0.7);
     }
 
-    /* Select / Start */
     .center-controls {
       display: flex;
       flex-direction: column;
@@ -398,7 +447,6 @@
       box-shadow: 0 1px 0 #0b0d17;
     }
 
-    /* B / A */
     .ab-pad {
       position: relative;
       width: 132px;
@@ -431,7 +479,6 @@
       box-shadow: 0 2px 0 #5b143d;
     }
 
-    /* สถานะปุ่มลอยอิสระ (หลังย้ายตำแหน่ง) */
     [data-movable].is-floating {
       position: fixed !important;
       right: auto !important;
@@ -441,7 +488,6 @@
       transform-origin: center center;
     }
 
-    /* ไฮไลต์ขณะอยู่ในโหมดย้ายปุ่ม */
     body.editing-layout [data-movable] {
       outline: 2px dashed rgba(0, 210, 160, 0.8);
       outline-offset: 4px;
@@ -457,7 +503,6 @@
       pointer-events: none;
     }
 
-    /* แถบเมนูจัดการด้านล่างสุด */
     .utility-bar {
       display: flex;
       align-items: center;
@@ -514,6 +559,11 @@
         </div>
       </div>
 
+      <div id="protocolWarn" class="protocol-warn">
+        <strong>คำแนะนำสำคัญ:</strong> ตอนนี้คุณเปิดไฟล์ผ่าน <code>file://</code> หรือตัวเปิดไฟล์โดยตรง ซึ่งเบราว์เซอร์มักบล็อกไม่ให้โหลด Core WASM ของอีมูเลเตอร์<br>
+        แนะนำให้เปิดผ่าน Local Server เช่น <code>python -m http.server 8080</code> หรือส่วนขยาย <b>Live Server</b> ใน VS Code แล้วเข้าผ่าน <code>http://localhost:...</code>
+      </div>
+
       <section class="upload-card">
         <div id="dropzone" class="dropzone">
           <div class="dropzone-icon">🎮</div>
@@ -539,7 +589,6 @@
 
   <!-- 2. หน้าเล่นเกมเต็มจอ -->
   <div id="emulatorStage">
-    <!-- แถบควบคุมโหมดย้ายปุ่ม -->
     <div id="editToolbar">
       <span class="edit-label">✋ โหมดย้ายปุ่ม: ลากปุ่มไปวางตรงไหนก็ได้</span>
       <button id="scaleDownBtn" type="button" class="edit-btn">➖ เล็กลง</button>
@@ -551,6 +600,12 @@
 
     <div class="screen-area">
       <div id="game"></div>
+      <div id="loadingOverlay">
+        <div id="loadingSpinner" class="spinner"></div>
+        <div id="loadingText">กำลังเตรียมตัวจำลองเครื่อง GBA...</div>
+        <div id="loadingSub">ครั้งแรกอาจใช้เวลาโหลดไฟล์ Core 3–10 วินาที (ต้องต่ออินเทอร์เน็ต)</div>
+        <button id="loadingBackBtn" type="button" class="util-btn" style="display:none; margin-top:6px;">⬅ กลับหน้าเลือกเกม</button>
+      </div>
     </div>
 
     <div id="controlDeck" class="control-deck">
@@ -578,8 +633,9 @@
           </div>
 
           <div class="ab-pad">
-            <button type="button" tabindex="-1" data-movable="btnB" class="ab-btn btn-b" data-emu-index="8" data-key="z" data-code="KeyZ" data-keycode="90">B</button>
-            <button type="button" tabindex="-1" data-movable="btnA" class="ab-btn btn-a" data-emu-index="0" data-key="x" data-code="KeyX" data-keycode="88">A</button>
+            <!-- B = index 0, A = index 8 ตามมาตรฐาน RetroArch/EmulatorJS -->
+            <button type="button" tabindex="-1" data-movable="btnB" class="ab-btn btn-b" data-emu-index="0" data-key="z" data-code="KeyZ" data-keycode="90">B</button>
+            <button type="button" tabindex="-1" data-movable="btnA" class="ab-btn btn-a" data-emu-index="8" data-key="x" data-code="KeyX" data-keycode="88">A</button>
           </div>
         </div>
       </div>
@@ -597,6 +653,7 @@
     const LAYOUT_STORAGE_KEY = 'gba_web_custom_layout_v1';
 
     const landingView = document.getElementById('landingView');
+    const protocolWarn = document.getElementById('protocolWarn');
     const emulatorStage = document.getElementById('emulatorStage');
     const dropzone = document.getElementById('dropzone');
     const romInput = document.getElementById('romInput');
@@ -606,6 +663,13 @@
     const deckGameTitle = document.getElementById('deckGameTitle');
     const controlDeck = document.getElementById('controlDeck');
     const dpadPad = document.getElementById('dpadPad');
+    const gameContainer = document.getElementById('game');
+
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const loadingText = document.getElementById('loadingText');
+    const loadingSub = document.getElementById('loadingSub');
+    const loadingBackBtn = document.getElementById('loadingBackBtn');
 
     const fullscreenBtn = document.getElementById('fullscreenBtn');
     const togglePadBtn = document.getElementById('togglePadBtn');
@@ -624,6 +688,11 @@
     let selectedBiosFile = null;
     let isEditMode = false;
     let selectedMovable = null;
+    let gameStarted = false;
+
+    if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+      protocolWarn.style.display = 'block';
+    }
 
     function getNumericId(str) {
       let hash = 0;
@@ -634,21 +703,30 @@
       return Math.abs(hash) || 1;
     }
 
-    function requestStageFullscreen() {
-      const el = document.documentElement;
-      if (document.fullscreenElement) return;
-      const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (fn) {
-        try {
-          const p = fn.call(el);
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (_) {}
-      }
+    function showLoadingError(title, detail) {
+      if (gameStarted) return;
+      loadingSpinner.style.display = 'none';
+      loadingText.textContent = title;
+      loadingText.style.color = '#fca5a5';
+      loadingSub.textContent = detail;
+      loadingBackBtn.style.display = 'inline-flex';
+    }
+
+    function hideLoadingOverlay() {
+      gameStarted = true;
+      loadingOverlay.style.display = 'none';
     }
 
     function toggleFullscreen() {
+      const el = document.documentElement;
       if (!document.fullscreenElement) {
-        requestStageFullscreen();
+        const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (fn) {
+          try {
+            const p = fn.call(el);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (_) {}
+        }
       } else {
         const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
         if (exitFn) exitFn.call(document);
@@ -664,21 +742,7 @@
 
       const romUrl = URL.createObjectURL(romFile);
 
-      window.EJS_defaultControls = {
-        0: {
-          0:  { value: 'x', value2: 'BUTTON_2' },
-          2:  { value: 'v', value2: 'SELECT' },
-          3:  { value: 'enter', value2: 'START' },
-          4:  { value: 'up arrow', value2: 'DPAD_UP' },
-          5:  { value: 'down arrow', value2: 'DPAD_DOWN' },
-          6:  { value: 'left arrow', value2: 'DPAD_LEFT' },
-          7:  { value: 'right arrow', value2: 'DPAD_RIGHT' },
-          8:  { value: 'z', value2: 'BUTTON_1' },
-          10: { value: 'q', value2: 'LEFT_TOP_SHOULDER' },
-          11: { value: 'e', value2: 'RIGHT_TOP_SHOULDER' }
-        }
-      };
-
+      // ไม่ใส่ EJS_defaultControls แบบบางส่วน เพื่อป้องกัน bug undefined ใน EmulatorJS
       window.EJS_player = '#game';
       window.EJS_core = 'gba';
       window.EJS_gameName = romFile.name;
@@ -688,9 +752,11 @@
       window.EJS_color = '#6c5ce7';
       window.EJS_backgroundColor = '#000000';
       window.EJS_startOnLoaded = true;
-      window.EJS_browserMode = 'desktop';
       window.EJS_defaultOptions = {
         'save-state-location': 'browser'
+      };
+      window.EJS_onGameStart = () => {
+        hideLoadingOverlay();
       };
 
       if (selectedBiosFile) {
@@ -701,17 +767,58 @@
       emulatorStage.style.display = 'flex';
       deckGameTitle.textContent = romFile.name.replace(/\.(gba|zip|7z)$/i, '');
 
-      // โหลดตำแหน่งปุ่มที่ผู้ใช้เคยย้ายไว้ (ถ้ามี)
       requestAnimationFrame(() => {
         loadSavedLayout();
       });
 
-      requestStageFullscreen();
+      // ดัก Error หาก EmulatorJS ล้มเหลว
+      const onBootError = (msg) => {
+        const extra = (window.location.protocol === 'file:' || window.location.protocol === 'content:')
+          ? ' (ตรวจพบว่าเปิดผ่าน file:// กรุณารันผ่าน http://localhost หรือ Live Server)'
+          : '';
+        showLoadingError('เปิดเกมไม่สำเร็จ: ' + msg, 'กรุณาตรวจสอบอินเทอร์เน็ตหรือลองเปิดผ่าน Web Server' + extra);
+      };
+
+      window.addEventListener('error', (e) => {
+        if (!gameStarted && e.message) onBootError(e.message);
+      });
+
+      window.addEventListener('unhandledrejection', (e) => {
+        if (!gameStarted && e.reason) {
+          onBootError(e.reason.message || String(e.reason));
+        }
+      });
+
+      // เฝ้าดูว่า EmulatorJS สร้างหน้าจอเกมหรือปุ่ม Start สำเร็จหรือยัง
+      const observer = new MutationObserver(() => {
+        if (gameContainer.querySelector('canvas')) {
+          hideLoadingOverlay();
+          observer.disconnect();
+        }
+      });
+      observer.observe(gameContainer, { childList: true, subtree: true });
+
+      // เผื่อโหลดค้างเกิน 15 วินาที ให้แสดงปุ่มกลับและคำแนะนำ
+      setTimeout(() => {
+        if (!gameStarted && !gameContainer.querySelector('canvas')) {
+          if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+            showLoadingError(
+              'ไม่สามารถรัน Emulator บน file:// ได้',
+              'เบราว์เซอร์บล็อกไฟล์ WASM/Worker เมื่อเปิดไฟล์โดยตรง กรุณาเปิดผ่าน Live Server ใน VS Code หรือรัน python -m http.server 8080'
+            );
+          } else {
+            showLoadingError(
+              'โหลดตัวเกมนานผิดปกติ',
+              'อาจเกิดจากการเชื่อมต่อ cdn.emulatorjs.org ไม่ได้ หรือไฟล์ ROM ไม่สมบูรณ์ กรุณาลองใหม่อีกครั้ง'
+            );
+          }
+        }
+      }, 15000);
 
       const script = document.createElement('script');
       script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
       script.onerror = () => {
-        alert('ไม่สามารถโหลดตัว Emulator ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
+        onBootError('ไม่สามารถโหลด loader.js จาก CDN ได้');
       };
       document.body.appendChild(script);
     }
@@ -904,7 +1011,6 @@
       if (el) el.classList.add('selected-movable');
     }
 
-    // ลากปุ่มในโหมดแก้ไข
     movables.forEach((el) => {
       let dragState = null;
 
@@ -994,7 +1100,6 @@
 
     doneEditBtn.addEventListener('click', exitEditMode);
 
-    // ================= ปุ่มจัดการหน้าเว็บ =================
     fullscreenBtn.addEventListener('click', () => {
       toggleFullscreen();
       fullscreenBtn.blur();
@@ -1006,9 +1111,8 @@
       togglePadBtn.blur();
     });
 
-    changeGameBtn.addEventListener('click', () => {
-      window.location.reload();
-    });
+    changeGameBtn.addEventListener('click', () => window.location.reload());
+    loadingBackBtn.addEventListener('click', () => window.location.reload());
 
     // ================= อัปโหลดไฟล์ ROM & BIOS =================
     pickRomBtn.addEventListener('click', (e) => {
