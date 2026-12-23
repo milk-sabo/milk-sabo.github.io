@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anime Hero God - ผสมฮีโร่อนิเมะสไตล์ Doodle God</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-panel: #121a2d;
+            --bg-card: #1a243d;
+            --border-soft: rgba(255, 255, 255, 0.1);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --gold: #fbbf24;
+            --cyan: #38bdf8;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --purple: #a855f7;
+            --pink: #ec4899;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top center, #1b2547 0%, #090d16 72%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 18px;
+            background: rgba(9, 13, 22, 0.9);
+            border-bottom: 1px solid var(--border-soft);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fbbf24, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .save-badge {
+            font-size: 0.72rem;
+            color: #4ade80;
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: inherit;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.86rem;
+            color: var(--text-main);
+        }
+
+        .btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-soft);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .btn-ghost.active-tab {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: var(--cyan);
+            color: #7dd3fc;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.1));
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde047;
+        }
+
+        .btn-hint:hover:not(:disabled) {
+            background: rgba(251, 191, 36, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .btn-summon {
+            background: #334155;
+            color: #94a3b8;
+            padding: 10px 24px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border: 2px solid transparent;
+        }
+
+        .btn-summon.ready {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: #111827;
+            border-color: #fef08a;
+            animation: btnPulse 1.3s infinite ease-in-out;
+        }
+
+        .btn-summon.ready:hover {
+            transform: scale(1.04);
+        }
+
+        .btn-infinite {
+            background: linear-gradient(135deg, #7c3aed, #ec4899);
+            color: #fff;
+            border: 2px solid #f0abfc;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+            animation: infPulse 1.5s infinite alternate;
+        }
+
+        .btn-infinite:hover {
+            transform: scale(1.04);
+        }
+
+        .btn-attack {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+            padding: 10px 18px;
+            font-size: 0.95rem;
+        }
+
+        .btn-attack:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn-discard {
+            background: rgba(148, 163, 184, 0.15);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        .btn-discard:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.22);
+            color: #fca5a5;
+        }
+
+        @keyframes btnPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px rgba(251, 191, 36, 0.6), 0 0 28px rgba(56, 189, 248, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 28px rgba(251, 191, 36, 0.95), 0 0 45px rgba(56, 189, 248, 0.6);
+            }
+        }
+
+        @keyframes infPulse {
+            0% {
+                box-shadow: 0 0 14px rgba(168, 85, 247, 0.5);
+            }
+
+            100% {
+                box-shadow: 0 0 28px rgba(236, 72, 153, 0.85);
+            }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1260px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 14px 16px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* Doodle God Crucible (Alchemy Altar) */
+        .crucible-panel {
+            background: radial-gradient(circle at center, rgba(30, 41, 75, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .crucible-panel.drag-over {
+            border-color: var(--cyan);
+            box-shadow: 0 0 32px rgba(56, 189, 248, 0.4), inset 0 0 28px rgba(56, 189, 248, 0.18);
+            transform: scale(1.005);
+        }
+
+        .crucible-panel.combo-partial {
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.16);
+        }
+
+        .crucible-panel.combo-dead {
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .crucible-panel.combo-infinite {
+            border-color: #d946ef;
+            box-shadow: 0 0 26px rgba(217, 70, 239, 0.28), inset 0 0 20px rgba(168, 85, 247, 0.14);
+        }
+
+        .crucible-panel.combo-valid {
+            border-color: var(--gold);
+            box-shadow: 0 0 32px rgba(251, 191, 36, 0.35), inset 0 0 28px rgba(251, 191, 36, 0.12);
+        }
+
+        .crucible-top {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .crucible-status {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+            min-height: 26px;
+        }
+
+        .crucible-status.partial {
+            color: #7dd3fc;
+        }
+
+        .crucible-status.dead {
+            color: #fca5a5;
+        }
+
+        .crucible-status.infinite {
+            color: #f0abfc;
+            text-shadow: 0 0 10px rgba(217, 70, 239, 0.6);
+        }
+
+        .crucible-status.valid {
+            color: #fde047;
+            text-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+            font-size: 1.06rem;
+        }
+
+        .crucible-slots {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 106px;
+            width: 100%;
+        }
+
+        .crucible-plus {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .slot-empty {
+            width: 92px;
+            height: 100px;
+            border: 2px dashed rgba(255, 255, 255, 0.16);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.26);
+            font-size: 0.76rem;
+            gap: 4px;
+        }
+
+        .crucible-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Reaction Log Feed (Doodle God quote style) */
+        .reaction-feed {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.86rem;
+            color: #cbd5e1;
+            text-align: center;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Library / Encyclopedia Panel */
+        .library-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 18px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .library-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .cat-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .cat-tab {
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-soft);
+            color: var(--text-muted);
+            border-radius: 10px;
+            padding: 6px 11px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .cat-tab:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-main);
+        }
+
+        .cat-tab.active {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--cyan);
+            color: #7dd3fc;
+        }
+
+        .cat-tab.tab-hero.active {
+            background: rgba(251, 191, 36, 0.18);
+            border-color: var(--gold);
+            color: #fde047;
+        }
+
+        .cat-tab.tab-inf.active {
+            background: rgba(217, 70, 239, 0.2);
+            border-color: #e879f9;
+            color: #f5d0fe;
+        }
+
+        .search-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 7px 12px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.86rem;
+            outline: none;
+            min-width: 200px;
+        }
+
+        .search-box:focus {
+            border-color: var(--cyan);
+        }
+
+        .element-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+            gap: 9px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding: 4px 2px;
+        }
+
+        /* Element & Hero Cards */
+        .el-card {
+            background: var(--bg-card);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            padding: 10px 6px 8px;
+            min-height: 98px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: grab;
+            transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .el-card:active {
+            cursor: grabbing;
+        }
+
+        .el-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        .el-card.in-crucible {
+            border-color: var(--cyan);
+            background: rgba(56, 189, 248, 0.14);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+
+        .cat-species {
+            border-top: 4px solid #38bdf8;
+        }
+
+        .cat-role {
+            border-top: 4px solid #a855f7;
+        }
+
+        .cat-element {
+            border-top: 4px solid #f97316;
+        }
+
+        .cat-item {
+            border-top: 4px solid #22c55e;
+        }
+
+        .cat-hero {
+            border-top: 4px solid #fbbf24;
+            background: linear-gradient(160deg, #27223a, #141b2d);
+        }
+
+        .cat-evolved {
+            border-top: 4px solid #f43f5e;
+            background: linear-gradient(160deg, #351d2e, #15192b);
+        }
+
+        .cat-infinite {
+            border-top: 4px solid #e879f9;
+            background: linear-gradient(160deg, #2c163e, #12182b);
+        }
+
+        .el-card .emoji {
+            font-size: 1.75rem;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .el-card .label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            line-height: 1.15;
+            color: #f8fafc;
+            word-break: break-word;
+        }
+
+        .el-card .sub-tag {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .rem-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 99px;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        .rem-badge.done {
+            background: rgba(34, 197, 94, 0.16);
+            color: #4ade80;
+            border-color: rgba(34, 197, 94, 0.35);
+        }
+
+        .crucible-card {
+            width: 92px;
+            min-height: 100px;
+            cursor: pointer;
+            animation: popIn 0.18s ease;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.72);
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Magic Glow */
+        .glow-ready {
+            border-color: #fde047 !important;
+            background: linear-gradient(160deg, #3b2d12, #1e293b) !important;
+            animation: cardMagicGlow 1.05s infinite alternate ease-in-out !important;
+            z-index: 2;
+        }
+
+        .glow-ready::after {
+            content: "";
+            position: absolute;
+            inset: -50%;
+            background: conic-gradient(transparent, rgba(253, 224, 71, 0.35), transparent 35%);
+            animation: spinAura 2.4s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes cardMagicGlow {
+            0% {
+                box-shadow: 0 0 12px rgba(251, 191, 36, 0.7), 0 0 24px rgba(56, 189, 248, 0.45);
+                transform: translateY(-2px) scale(1.02);
+            }
+
+            100% {
+                box-shadow: 0 0 24px rgba(253, 224, 71, 1), 0 0 42px rgba(56, 189, 248, 0.8);
+                transform: translateY(-5px) scale(1.05);
+            }
+        }
+
+        @keyframes spinAura {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Battle Arena View */
+        .arena {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 14px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        @media (max-width: 820px) {
+            .arena {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .side-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .hp-bar-wrap {
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 999px;
+            height: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        .hp-fill {
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+
+        .hp-player {
+            background: linear-gradient(90deg, #22c55e, #4ade80);
+        }
+
+        .hp-boss {
+            background: linear-gradient(90deg, #ef4444, #f97316);
+        }
+
+        .hero-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            min-height: 140px;
+        }
+
+        @media (max-width: 560px) {
+            .hero-board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .hero-slot {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .hero-slot.filled {
+            background: linear-gradient(160deg, #1e293b, #0f172a);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+        }
+
+        .hero-slot.attacking {
+            animation: heroAttack 0.4s ease;
+        }
+
+        @keyframes heroAttack {
+            0% {
+                transform: translateX(0);
+            }
+
+            40% {
+                transform: translateX(18px) scale(1.06);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .boss-panel {
+            background: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.22);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .boss-body {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 10px 0;
+        }
+
+        .boss-avatar {
+            font-size: 3.1rem;
+            background: rgba(0, 0, 0, 0.35);
+            width: 72px;
+            height: 72px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .boss-panel.hit {
+            animation: bossShake 0.35s ease;
+        }
+
+        @keyframes bossShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+                background: rgba(239, 68, 68, 0.25);
+            }
+
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2px 7px;
+            border-radius: 99px;
+            margin-top: 4px;
+        }
+
+        /* Modals & Reveal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 120;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #131b2e;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            max-width: 920px;
+            width: 100%;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-soft);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .modal-head h2 {
+            margin: 0;
+            font-size: 1.12rem;
+        }
+
+        .dex-filters {
+            padding: 10px 18px 0;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .modal-body {
+            padding: 16px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .dex-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .dex-item.unlocked {
+            border-color: rgba(251, 191, 36, 0.45);
+            background: rgba(251, 191, 36, 0.06);
+        }
+
+        .dex-item.locked {
+            opacity: 0.42;
+            align-items: center;
+            justify-content: center;
+            min-height: 86px;
+            text-align: center;
+        }
+
+        .summon-flash {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.35), rgba(9, 13, 22, 0.92));
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .summon-flash.show {
+            display: flex;
+        }
+
+        .summon-card-reveal {
+            background: linear-gradient(160deg, #1e293b, #0f172a);
+            border: 3px solid var(--gold);
+            border-radius: 22px;
+            padding: 28px 34px;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(251, 191, 36, 0.7);
+            animation: revealPop 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 92%;
+        }
+
+        .summon-card-reveal.infinite-reveal {
+            border-color: #e879f9;
+            box-shadow: 0 0 60px rgba(217, 70, 239, 0.75);
+        }
+
+        @keyframes revealPop {
+            0% {
+                transform: scale(0.45) rotate(-4deg);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo-wrap">
+            <div class="logo">⚗️ ANIME HERO GOD</div>
+            <span class="save-badge" id="save-badge">💾 บันทึกอัตโนมัติ</span>
+        </div>
+        <div class="header-controls">
+            <button class="btn btn-ghost active-tab" id="nav-alchemy">⚗️ ห้องหลอมรวม</button>
+            <button class="btn btn-ghost" id="nav-arena">⚔️ สังเวียนบอส (<span id="nav-stage">ด่าน 1</span>)</button>
+            <button class="btn btn-hint" id="btn-hint">💡 คำใบ้</button>
+            <button class="btn btn-ghost" id="btn-dex">📖 สมุดสะสม <span id="dex-count">0</span>/150</button>
+            <button class="btn btn-ghost" id="btn-sound">🔊</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ================= VIEW 1: DOODLE GOD ALCHEMY ================= -->
+        <section class="view-section active" id="view-alchemy">
+
+            <!-- Crucible -->
+            <div class="crucible-panel" id="crucible-panel">
+                <div class="crucible-top">
+                    <span>🔮 <strong>แท่นหลอมรวมพลัง</strong> — คลิกหรือลากธาตุ/ฮีโร่ 2–5 ชิ้นมาผสมกัน!</span>
+                    <span>💡 ฮีโร่ที่ปลดล็อกแล้ว นำมาผสมต่อเป็นร่างวิวัฒนาการและลูกผสมข้ามมิติได้เรื่อยๆ</span>
+                </div>
+
+                <div class="crucible-status" id="crucible-status">
+                    เลือกธาตุหรือฮีโร่จากคลังด้านล่างเพื่อเริ่มต้นการสร้างสรรค์ ✨
+                </div>
+
+                <div class="crucible-slots" id="crucible-slots"></div>
+
+                <div class="crucible-actions">
+                    <button class="btn btn-summon" id="btn-fuse" disabled>✨ หลอมรวมกำเนิดฮีโร่</button>
+                    <button class="btn btn-infinite" id="btn-fuse-infinite" style="display:none;">🧬 ผสมข้ามสายพันธุ์ไร้ขีดจำกัด</button>
+                    <button class="btn btn-ghost" id="btn-clear" disabled>↩️ ล้างแท่นหลอม</button>
+                </div>
+
+                <div class="reaction-feed" id="reaction-feed">
+                    📜 ประวัติการหลอมรวมล่าสุดจะแสดงที่นี่ (ลองผสม "คน + ลิง" หรือ "นินจา + สัตว์" ดูสิ!)
+                </div>
+            </div>
+
+            <!-- Categorized Library -->
+            <div class="library-panel">
+                <div class="library-toolbar">
+                    <div class="cat-tabs" id="cat-tabs">
+                        <button class="cat-tab active" data-cat="all">✨ ทั้งหมด</button>
+                        <button class="cat-tab" data-cat="species">🧬 เผ่าพันธุ์</button>
+                        <button class="cat-tab" data-cat="role">🎭 อาชีพ</button>
+                        <button class="cat-tab" data-cat="element">⚡ พลัง</button>
+                        <button class="cat-tab" data-cat="item">🎒 ไอเทม</button>
+                        <button class="cat-tab tab-hero" data-cat="hero">🌟 ฮีโร่ (<span id="cnt-hero">0</span>/100)</button>
+                        <button class="cat-tab tab-hero" data-cat="evolved">🔥 วิวัฒนาการ (<span id="cnt-evolved">0</span>/50)</button>
+                        <button class="cat-tab tab-inf" data-cat="infinite">🌌 ข้ามมิติ (<span id="cnt-infinite">0</span>)</button>
+                    </div>
+                    <input type="text" class="search-box" id="search-input" placeholder="🔍 ค้นหาธาตุหรือชื่อฮีโร่..." />
+                </div>
+
+                <div class="element-grid" id="element-grid"></div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 2: BOSS ARENA ================= -->
+        <section class="view-section" id="view-arena">
+            <div class="arena">
+                <div>
+                    <div class="side-header">
+                        <span>🛡️ ทีมฮีโร่ของคุณ (คลิกที่ช่องเพื่อเปลี่ยนตัว)</span>
+                        <div class="hp-bar-wrap">
+                            <div class="hp-fill hp-player" id="player-hp-bar" style="width:100%;"></div>
+                        </div>
+                        <span id="player-hp-text" style="color:#4ade80; font-weight:700;">100/100 HP</span>
+                    </div>
+                    <div class="hero-board" id="hero-board"></div>
+                </div>
+
+                <div class="boss-panel" id="boss-panel">
+                    <div class="side-header" style="margin-bottom:4px;">
+                        <span id="stage-label" style="color:#fbbf24; font-weight:700;">ด่านที่ 1</span>
+                        <div class="hp-bar-wrap">
+                            <div class="hp-fill hp-boss" id="boss-hp-bar" style="width:100%;"></div>
+                        </div>
+                        <span id="boss-hp-text" style="color:#fca5a5; font-weight:700;">120/120</span>
+                    </div>
+                    <div class="boss-body">
+                        <div class="boss-avatar" id="boss-emoji">😈</div>
+                        <div>
+                            <h3 id="boss-name" style="margin:0; color:#fca5a5;">จอมมารฝึกหัด</h3>
+                            <p id="boss-atk" style="margin:2px 0 0; font-size:0.82rem; color:var(--text-muted);">
+                                พลังโจมตี: 15 DMG / เทิร์น</p>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-attack" id="btn-attack" style="flex:1;" disabled>⚔️ สั่งทีมโจมตีบอส</button>
+                        <button class="btn btn-ghost" id="btn-reset-arena">🔄 รีเซ็ตด่าน</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reaction-feed" id="arena-log">
+                เลือกฮีโร่ที่ค้นพบแล้วด้านล่าง (ได้ทั้งฮีโร่หลัก, ร่างวิวัฒนาการ และฮีโร่ข้ามมิติ) เพื่อส่งลงทีม!
+            </div>
+
+            <div class="library-panel">
+                <div class="library-toolbar">
+                    <span style="font-weight:700; color:#fde047;">⚔️ คลังฮีโร่พร้อมรบ (คลิกเพื่อส่งลงสนาม หรือสลับกับตัวที่อ่อนที่สุด)</span>
+                    <span style="font-size:0.8rem; color:var(--text-muted);">เรียงตามพลังโจมตีสูงสุด</span>
+                </div>
+                <div class="element-grid" id="roster-grid"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Encyclopedia Modal -->
+    <div class="modal-backdrop" id="dex-modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2>📖 สมุดสะสมฮีโร่ (<span id="dex-modal-count">0</span>/150 | ข้ามมิติ
+                    <span id="dex-inf-count">0</span> ตัว)</h2>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-discard" id="btn-reset-dex" style="padding:5px 10px; font-size:0.8rem;">ล้างข้อมูลทั้งหมด</button>
+                    <button class="btn btn-ghost" id="btn-close-dex">✖ ปิด</button>
+                </div>
+            </div>
+            <div class="dex-filters" id="dex-filters">
+                <button class="btn btn-ghost active-tab" data-filter="all">ทั้งหมด (150)</button>
+                <button class="btn btn-ghost" data-filter="unlocked">ค้นพบแล้ว</button>
+                <button class="btn btn-ghost" data-filter="locked">ยังไม่พบ</button>
+                <button class="btn btn-ghost" data-filter="tier2">ร่างวิวัฒนาการ/ครอสโอเวอร์</button>
+                <button class="btn btn-ghost" data-filter="infinite">🌌 ข้ามมิติ (Infinite)</button>
+            </div>
+            <div class="modal-body" id="dex-grid"></div>
+        </div>
+    </div>
+
+    <!-- Reveal Overlay -->
+    <div class="summon-flash" id="summon-flash">
+        <div class="summon-card-reveal" id="reveal-card">
+            <div id="reveal-badge" style="color:#fde047; font-weight:700; letter-spacing:1px; margin-bottom:6px;">✨
+                ค้นพบฮีโร่ใหม่! ✨</div>
+            <div id="reveal-emoji" style="font-size:4.2rem; line-height:1.1;">🦸</div>
+            <h2 id="reveal-name" style="margin:8px 0 2px; font-size:1.55rem;">ชื่อฮีโร่</h2>
+            <div id="reveal-series" style="color:#94a3b8; font-size:0.9rem; margin-bottom:8px;">เรื่อง</div>
+            <div id="reveal-quote"
+                style="color:#cbd5e1; font-size:0.84rem; font-style:italic; margin-bottom:10px; max-width:340px;"></div>
+            <div id="reveal-stats" style="font-weight:700; color:#38bdf8; font-size:1.05rem;">ATK 35 | HP 80</div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+    // 1. BASE 39 ALCHEMY ELEMENTS
+    // ==========================================
+    const CARD_DEFS = {
+      'คน': { emoji: '🧑', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'นักเรียน': { emoji: '🎒', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'เด็ก': { emoji: '🧒', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'สัตว์': { emoji: '🦊', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'ปีศาจ': { emoji: '😈', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'วิญญาณ': { emoji: '👻', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'จักรกล': { emoji: '🤖', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'ยักษ์': { emoji: '🗿', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'มนุษย์ต่างดาว': { emoji: '👽', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'ลิง': { emoji: '🐒', cat: 'species', tag: 'เผ่าพันธุ์' },
+      'ผัก': { emoji: '🥦', cat: 'species', tag: 'วัตถุดิบ' },
+
+      'นินจา': { emoji: '🥷', cat: 'role', tag: 'อาชีพ' },
+      'โจรสลัด': { emoji: '🏴‍☠️', cat: 'role', tag: 'อาชีพ' },
+      'นักล่า': { emoji: '🏹', cat: 'role', tag: 'อาชีพ' },
+      'จอมเวท': { emoji: '🧙', cat: 'role', tag: 'อาชีพ' },
+      'ฮีโร่': { emoji: '🦸', cat: 'role', tag: 'อาชีพ' },
+      'นักสืบ': { emoji: '🕵️', cat: 'role', tag: 'อาชีพ' },
+      'กีฬา': { emoji: '⚽', cat: 'role', tag: 'สายกีฬา' },
+
+      'ไฟ': { emoji: '🔥', cat: 'element', tag: 'พลัง' },
+      'น้ำ': { emoji: '💧', cat: 'element', tag: 'พลัง' },
+      'ลม': { emoji: '🌪️', cat: 'element', tag: 'พลัง' },
+      'สายฟ้า': { emoji: '⚡', cat: 'element', tag: 'พลัง' },
+      'แสง': { emoji: '✨', cat: 'element', tag: 'พลัง' },
+      'มืด/คำสาป': { emoji: '🟣', cat: 'element', tag: 'พลัง' },
+      'พลังจิต': { emoji: '🔮', cat: 'element', tag: 'พลัง' },
+      'ธรรมชาติ': { emoji: '🌿', cat: 'element', tag: 'พลัง' },
+      'เลือด': { emoji: '🩸', cat: 'element', tag: 'พลัง' },
+
+      'ดาบ': { emoji: '⚔️', cat: 'item', tag: 'อาวุธ' },
+      'ปืน': { emoji: '🔫', cat: 'item', tag: 'อาวุธ' },
+      'หมัด': { emoji: '👊', cat: 'item', tag: 'อาวุธ' },
+      'ตา': { emoji: '👁️', cat: 'item', tag: 'เอกลักษณ์' },
+      'แว่นตา': { emoji: '👓', cat: 'item', tag: 'ไอเทม' },
+      'หน้ากาก': { emoji: '🎭', cat: 'item', tag: 'ไอเทม' },
+      'หมวก': { emoji: '👒', cat: 'item', tag: 'ไอเทม' },
+      'สมุด': { emoji: '📓', cat: 'item', tag: 'ไอเทม' },
+      'ปีก': { emoji: '🪽', cat: 'item', tag: 'เอกลักษณ์' },
+      'ยา': { emoji: '🧪', cat: 'item', tag: 'ไอเทม' },
+      'อาหาร': { emoji: '🍡', cat: 'item', tag: 'ไอเทม' },
+      'ดนตรี': { emoji: '🎵', cat: 'item', tag: 'ไอเทม' }
+    };
+
+    // ==========================================
+    // 2. TIER 1: 100 BASE ANIME HEROES
+    // ==========================================
+    const BASE_HEROES = [
+      { id: 'naruto', name: 'นารูโตะ', series: 'Naruto', emoji: '🍥', recipe: ['นินจา', 'สัตว์'], atk: 24, hp: 60 },
+      { id: 'sasuke', name: 'ซาสึเกะ', series: 'Naruto', emoji: '🦅', recipe: ['นินจา', 'ไฟ', 'ตา'], atk: 36, hp: 80 },
+      { id: 'goku', name: 'ซง โกคู', series: 'Dragon Ball', emoji: '🟠', recipe: ['คน', 'ลิง'], atk: 28, hp: 65 },
+      { id: 'vegeta', name: 'เบจิต้า', series: 'Dragon Ball', emoji: '👑', recipe: ['คน', 'ผัก'], atk: 28, hp: 65 },
+      { id: 'luffy', name: 'มังกี้ ดี. ลูฟี่', series: 'One Piece', emoji: '🏴‍☠️', recipe: ['คน', 'โจรสลัด', 'หมวก'], atk: 35, hp: 85 },
+      { id: 'kakashi', name: 'ฮาตาเกะ คาคาชิ', series: 'Naruto', emoji: '⚡', recipe: ['นินจา', 'ตา', 'สายฟ้า', 'สมุด'], atk: 48, hp: 105 },
+      { id: 'zoro', name: 'โรโรโนอา โซโล', series: 'One Piece', emoji: '⚔️', recipe: ['คน', 'โจรสลัด', 'ดาบ', 'ตา'], atk: 50, hp: 110 },
+      { id: 'chopper', name: 'โทนี่ โทนี่ ช็อปเปอร์', series: 'One Piece', emoji: '🦌', recipe: ['สัตว์', 'โจรสลัด', 'หมวก', 'ยา'], atk: 38, hp: 125 },
+      { id: 'ichigo', name: 'คุโรซากิ อิจิโกะ', series: 'Bleach', emoji: '🗡️', recipe: ['นักเรียน', 'วิญญาณ', 'ดาบ'], atk: 36, hp: 82 },
+      { id: 'tanjiro', name: 'คามาโดะ ทันจิโร่', series: 'Demon Slayer', emoji: '🌊', recipe: ['คน', 'นักล่า', 'ดาบ', 'น้ำ', 'ไฟ'], atk: 68, hp: 145 },
+      { id: 'nezuko', name: 'คามาโดะ เนซึโกะ', series: 'Demon Slayer', emoji: '🎋', recipe: ['เด็ก', 'ปีศาจ', 'ไฟ'], atk: 34, hp: 90 },
+      { id: 'gojo', name: 'โกโจ ซาโตรุ', series: 'Jujutsu Kaisen', emoji: '🤞', recipe: ['คน', 'มืด/คำสาป', 'ตา', 'แว่นตา'], atk: 56, hp: 115 },
+      { id: 'yuji', name: 'อิตาโดริ ยูจิ', series: 'Jujutsu Kaisen', emoji: '🥊', recipe: ['นักเรียน', 'มืด/คำสาป', 'ปีศาจ', 'หมัด'], atk: 50, hp: 115 },
+      { id: 'jinwoo', name: 'ซง จินอู', series: 'Solo Leveling', emoji: '🌑', recipe: ['คน', 'นักล่า', 'มืด/คำสาป', 'ดาบ', 'วิญญาณ'], atk: 74, hp: 150 },
+      { id: 'eren', name: 'เอเลน เยเกอร์', series: 'Attack on Titan', emoji: '🗽', recipe: ['คน', 'ยักษ์', 'ดาบ', 'ปีก'], atk: 54, hp: 120 },
+      { id: 'denji', name: 'เด็นจิ (Chainsaw Man)', series: 'Chainsaw Man', emoji: '🪚', recipe: ['คน', 'ปีศาจ', 'จักรกล', 'สัตว์'], atk: 52, hp: 110 },
+      { id: 'gon', name: 'กอร์น ฟรีคส์', series: 'Hunter x Hunter', emoji: '🪨', recipe: ['เด็ก', 'นักล่า', 'สัตว์', 'หมัด'], atk: 46, hp: 105 },
+      { id: 'natsu', name: 'นัตสึ ดรากูนีล', series: 'Fairy Tail', emoji: '🐉', recipe: ['คน', 'จอมเวท', 'ไฟ', 'สัตว์'], atk: 49, hp: 108 },
+      { id: 'saitama', name: 'ไซตามะ', series: 'One Punch Man', emoji: '🥊', recipe: ['คน', 'ฮีโร่', 'หมัด'], atk: 45, hp: 95 },
+      { id: 'deku', name: 'เดกุ (มิโดริยะ)', series: 'My Hero Academia', emoji: '💚', recipe: ['นักเรียน', 'ฮีโร่', 'หมัด', 'สมุด'], atk: 48, hp: 110 },
+      { id: 'todoroki', name: 'โทโดโรกิ โชโตะ', series: 'My Hero Academia', emoji: '❄️', recipe: ['นักเรียน', 'ฮีโร่', 'ไฟ', 'น้ำ'], atk: 50, hp: 105 },
+      { id: 'anya', name: 'อาเนีย ฟอร์เจอร์', series: 'Spy x Family', emoji: '🥜', recipe: ['เด็ก', 'นักเรียน', 'พลังจิต', 'อาหาร'], atk: 40, hp: 120 },
+      { id: 'mob', name: 'ม็อบ (ชิเงโอะ)', series: 'Mob Psycho 100', emoji: '💯', recipe: ['นักเรียน', 'พลังจิต', 'วิญญาณ'], atk: 40, hp: 85 },
+      { id: 'okarun', name: 'โอคารุน', series: 'Dandadan', emoji: '🛸', recipe: ['นักเรียน', 'วิญญาณ', 'แว่นตา', 'มนุษย์ต่างดาว'], atk: 48, hp: 105 },
+      { id: 'frieren', name: 'ฟรีเรน', series: 'Frieren', emoji: '🧝‍♀️', recipe: ['จอมเวท', 'สมุด', 'ธรรมชาติ', 'แสง'], atk: 55, hp: 110 },
+      { id: 'sailormoon', name: 'เซเลอร์มูน', series: 'Sailor Moon', emoji: '🌙', recipe: ['นักเรียน', 'จอมเวท', 'แสง', 'สัตว์'], atk: 46, hp: 112 },
+      { id: 'sakura', name: 'ซากุระ', series: 'Cardcaptor Sakura', emoji: '🌸', recipe: ['เด็ก', 'จอมเวท', 'ปีก', 'สมุด'], atk: 44, hp: 110 },
+      { id: 'edward', name: 'เอ็ดเวิร์ด เอลริค', series: 'Fullmetal Alchemist', emoji: '🦾', recipe: ['เด็ก', 'จอมเวท', 'จักรกล'], atk: 36, hp: 82 },
+      { id: 'light', name: 'ไลท์ ยางามิ (คิระ)', series: 'Death Note', emoji: '🍎', recipe: ['นักเรียน', 'สมุด', 'วิญญาณ'], atk: 42, hp: 75 },
+      { id: 'conan', name: 'เอโดงาวะ โคนัน', series: 'Detective Conan', emoji: '🔎', recipe: ['เด็ก', 'นักสืบ', 'แว่นตา'], atk: 32, hp: 85 },
+      { id: 'maomao', name: 'เหมาเหมา', series: 'The Apothecary Diaries', emoji: '🍵', recipe: ['คน', 'ยา', 'นักสืบ', 'ธรรมชาติ'], atk: 42, hp: 120 },
+      { id: 'doraemon', name: 'โดราเอมอน', series: 'Doraemon', emoji: '🔔', recipe: ['จักรกล', 'สัตว์', 'อาหาร'], atk: 35, hp: 95 },
+      { id: 'pikachu', name: 'ปิกาจู', series: 'Pokemon', emoji: '⚡', recipe: ['สัตว์', 'สายฟ้า'], atk: 24, hp: 58 },
+      { id: 'gundam', name: 'กันดั้ม', series: 'Mobile Suit Gundam', emoji: '🤖', recipe: ['จักรกล', 'ยักษ์', 'ดาบ', 'แสง'], atk: 54, hp: 135 },
+      { id: 'ben10', name: 'เบ็นเท็น', series: 'Ben 10', emoji: '⌚', recipe: ['เด็ก', 'มนุษย์ต่างดาว', 'จักรกล', 'สัตว์'], atk: 48, hp: 115 },
+      { id: 'killua', name: 'คิรัวร์ โซลดิ๊ก', series: 'Hunter x Hunter', emoji: '🌩️', recipe: ['เด็ก', 'นักล่า', 'สายฟ้า'], atk: 39, hp: 82 },
+      { id: 'l_lawliet', name: 'แอล (L)', series: 'Death Note', emoji: '🍰', recipe: ['คน', 'นักสืบ', 'อาหาร'], atk: 33, hp: 88 },
+      { id: 'saiki', name: 'ไซคิ คุสึโอะ', series: 'Saiki K.', emoji: '🍮', recipe: ['นักเรียน', 'พลังจิต', 'แว่นตา', 'อาหาร'], atk: 54, hp: 110 },
+      { id: 'megumin', name: 'เมกุมิน', series: 'Konosuba', emoji: '💥', recipe: ['เด็ก', 'จอมเวท', 'ไฟ', 'หมวก', 'ตา'], atk: 76, hp: 115 },
+      { id: 'asta', name: 'อัสตา', series: 'Black Clover', emoji: '📕', recipe: ['คน', 'ปีศาจ', 'ดาบ', 'สมุด'], atk: 51, hp: 112 },
+      { id: 'rimuru', name: 'ริมุรุ เทมเพสต์', series: 'Tensura (Slime)', emoji: '💧', recipe: ['สัตว์', 'จอมเวท', 'น้ำ', 'ดาบ'], atk: 53, hp: 120 },
+      { id: 'levi', name: 'รีไวล์ แอคเคอร์แมน', series: 'Attack on Titan', emoji: '🧹', recipe: ['คน', 'นักล่า', 'ดาบ', 'ปีก'], atk: 58, hp: 105 },
+      { id: 'gintoki', name: 'ซากาตะ กินโทกิ', series: 'Gintama', emoji: '🍨', recipe: ['คน', 'ดาบ', 'อาหาร'], atk: 37, hp: 86 },
+      { id: 'inuyasha', name: 'อินุยาฉะ', series: 'Inuyasha', emoji: '🐺', recipe: ['ปีศาจ', 'สัตว์', 'ดาบ'], atk: 38, hp: 88 },
+      { id: 'gohan', name: 'ซง โกฮัง', series: 'Dragon Ball', emoji: '📚', recipe: ['นักเรียน', 'ลิง', 'แว่นตา'], atk: 44, hp: 92 },
+      { id: 'sanji', name: 'วินสโมค ซันจิ', series: 'One Piece', emoji: '🍳', recipe: ['คน', 'โจรสลัด', 'ไฟ', 'อาหาร'], atk: 48, hp: 112 },
+      { id: 'allmight', name: 'ออลไมท์', series: 'My Hero Academia', emoji: '🌟', recipe: ['คน', 'ฮีโร่', 'ยักษ์', 'หมัด', 'แสง'], atk: 72, hp: 155 },
+      { id: 'sukuna', name: 'เรียวเมน สุคุนะ', series: 'Jujutsu Kaisen', emoji: '👹', recipe: ['ปีศาจ', 'มืด/คำสาป', 'ไฟ', 'ดาบ'], atk: 60, hp: 115 },
+      { id: 'eva01', name: 'อีวานเกเลียน 01', series: 'Evangelion', emoji: '🟣', recipe: ['จักรกล', 'ยักษ์', 'ปีศาจ'], atk: 44, hp: 110 },
+      { id: 'yugi', name: 'มุโต ยูกิ', series: 'Yu-Gi-Oh!', emoji: '🃏', recipe: ['นักเรียน', 'วิญญาณ', 'แสง', 'มืด/คำสาป'], atk: 50, hp: 105 },
+      { id: 'brook', name: 'บรู๊ค', series: 'One Piece', emoji: '💀', recipe: ['วิญญาณ', 'โจรสลัด', 'ดาบ', 'ดนตรี'], atk: 47, hp: 108 },
+      { id: 'usopp', name: 'อุซป', series: 'One Piece', emoji: '🎯', recipe: ['คน', 'โจรสลัด', 'ปืน', 'ธรรมชาติ'], atk: 43, hp: 100 },
+      { id: 'franky', name: 'แฟรงกี้', series: 'One Piece', emoji: '🕶️', recipe: ['คน', 'โจรสลัด', 'จักรกล', 'แว่นตา'], atk: 49, hp: 125 },
+      { id: 'ace', name: 'โปโตกัส ดี. เอส', series: 'One Piece', emoji: '🔥', recipe: ['คน', 'โจรสลัด', 'ไฟ', 'หมวก'], atk: 53, hp: 105 },
+      { id: 'itachi', name: 'อุจิวะ อิทาจิ', series: 'Naruto', emoji: '🐦‍⬛', recipe: ['นินจา', 'มืด/คำสาป', 'ตา', 'ไฟ'], atk: 56, hp: 108 },
+      { id: 'obito', name: 'โอบิโตะ (โทบิ)', series: 'Naruto', emoji: '🎭', recipe: ['นินจา', 'หน้ากาก', 'ตา'], atk: 40, hp: 90 },
+      { id: 'piccolo', name: 'พิคโคโล่', series: 'Dragon Ball', emoji: '🟢', recipe: ['มนุษย์ต่างดาว', 'ปีศาจ', 'แสง'], atk: 41, hp: 95 },
+      { id: 'frieza', name: 'ฟรีซเซอร์', series: 'Dragon Ball', emoji: '👾', recipe: ['มนุษย์ต่างดาว', 'ปีศาจ', 'พลังจิต'], atk: 46, hp: 92 },
+      { id: 'buu', name: 'จอมมารบู', series: 'Dragon Ball', emoji: '🍬', recipe: ['ปีศาจ', 'พลังจิต', 'อาหาร'], atk: 43, hp: 110 },
+      { id: 'zenitsu', name: 'อากาสึมะ เซนอิทสึ', series: 'Demon Slayer', emoji: '⚡', recipe: ['คน', 'นักล่า', 'ดาบ', 'สายฟ้า'], atk: 52, hp: 98 },
+      { id: 'inosuke', name: 'ฮาชิบิระ อิโนะสุเกะ', series: 'Demon Slayer', emoji: '🐗', recipe: ['คน', 'นักล่า', 'ดาบ', 'สัตว์', 'หน้ากาก'], atk: 66, hp: 140 },
+      { id: 'muzan', name: 'คิบุทสึจิ มุซัน', series: 'Demon Slayer', emoji: '🎩', recipe: ['ปีศาจ', 'เลือด', 'หมวก'], atk: 45, hp: 105 },
+      { id: 'megumi', name: 'ฟุชิงุโระ เมงุมิ', series: 'Jujutsu Kaisen', emoji: '🐺', recipe: ['นักเรียน', 'มืด/คำสาป', 'สัตว์'], atk: 38, hp: 85 },
+      { id: 'power', name: 'พาวเวอร์', series: 'Chainsaw Man', emoji: '🩸', recipe: ['ปีศาจ', 'เลือด', 'สัตว์'], atk: 39, hp: 88 },
+      { id: 'makima', name: 'มาคิมะ', series: 'Chainsaw Man', emoji: '⛓️', recipe: ['ปีศาจ', 'ตา', 'มืด/คำสาป'], atk: 44, hp: 92 },
+      { id: 'bakugo', name: 'บาคุโก คัตสึกิ', series: 'My Hero Academia', emoji: '💣', recipe: ['นักเรียน', 'ฮีโร่', 'ไฟ', 'หมัด'], atk: 54, hp: 102 },
+      { id: 'momo_dan', name: 'โมโมะ อายาเสะ', series: 'Dandadan', emoji: '👻', recipe: ['นักเรียน', 'พลังจิต', 'มนุษย์ต่างดาว'], atk: 38, hp: 88 },
+      { id: 'loid', name: 'ลอยด์ ฟอร์เจอร์', series: 'Spy x Family', emoji: '🕵️‍♂️', recipe: ['คน', 'นักสืบ', 'ปืน'], atk: 38, hp: 86 },
+      { id: 'yor', name: 'ยอร์ ฟอร์เจอร์', series: 'Spy x Family', emoji: '🌹', recipe: ['คน', 'นักล่า', 'ดาบ', 'เลือด'], atk: 55, hp: 105 },
+      { id: 'fern', name: 'เฟิร์น', series: 'Frieren', emoji: '🪄', recipe: ['เด็ก', 'จอมเวท', 'แสง'], atk: 40, hp: 86 },
+      { id: 'sakuragi', name: 'ซากุรางิ ฮานามิจิ', series: 'Slam Dunk', emoji: '🏀', recipe: ['นักเรียน', 'กีฬา', 'หมัด'], atk: 36, hp: 96 },
+      { id: 'hinata_hq', name: 'ฮินาตะ โชโย', series: 'Haikyuu!!', emoji: '🏐', recipe: ['นักเรียน', 'กีฬา', 'ปีก'], atk: 35, hp: 88 },
+      { id: 'isagi', name: 'อิซางิ โยอิจิ', series: 'Blue Lock', emoji: '⚽', recipe: ['นักเรียน', 'กีฬา', 'ตา'], atk: 38, hp: 84 },
+      { id: 'tsubasa', name: 'โอโซระ ซึบาสะ', series: 'Captain Tsubasa', emoji: '🏆', recipe: ['เด็ก', 'กีฬา'], atk: 26, hp: 62 },
+      { id: 'ippo', name: 'มาคุโนะอุจิ อิปโป', series: 'Hajime no Ippo', emoji: '🥊', recipe: ['คน', 'กีฬา', 'หมัด'], atk: 40, hp: 95 },
+      { id: 'kaneki', name: 'คาเนกิ เคน', series: 'Tokyo Ghoul', emoji: '🎭', recipe: ['นักเรียน', 'ปีศาจ', 'หน้ากาก', 'เลือด'], atk: 54, hp: 112 },
+      { id: 'lelouch', name: 'ลูลูช (ซีโร่)', series: 'Code Geass', emoji: '♟️', recipe: ['นักเรียน', 'หน้ากาก', 'ตา', 'พลังจิต'], atk: 52, hp: 100 },
+      { id: 'spike', name: 'สไปค์ สปีเกล', series: 'Cowboy Bebop', emoji: '🚀', recipe: ['คน', 'นักล่า', 'ปืน', 'หมัด'], atk: 50, hp: 108 },
+      { id: 'vash', name: 'วาช เดอะ สแตมพีด', series: 'Trigun', emoji: '🕶️', recipe: ['คน', 'ปืน', 'แว่นตา', 'แสง'], atk: 52, hp: 112 },
+      { id: 'alucard', name: 'อัลลูคาร์ด', series: 'Hellsing', emoji: '🦇', recipe: ['ปีศาจ', 'ปืน', 'เลือด', 'หมวก', 'แว่นตา'], atk: 75, hp: 150 },
+      { id: 'kurapika', name: 'คุราปิก้า', series: 'Hunter x Hunter', emoji: '⛓️', recipe: ['คน', 'นักล่า', 'ตา', 'ดาบ'], atk: 51, hp: 108 },
+      { id: 'yusuke', name: 'อุราเมชิ ยูสึเกะ', series: 'Yu Yu Hakusho', emoji: '👉', recipe: ['นักเรียน', 'วิญญาณ', 'นักสืบ', 'ปืน'], atk: 50, hp: 110 },
+      { id: 'jotaro', name: 'คุโจ โจทาโร่', series: 'JoJo', emoji: '⭐', recipe: ['นักเรียน', 'วิญญาณ', 'หมัด', 'หมวก'], atk: 54, hp: 118 },
+      { id: 'dio', name: 'ดิโอ บรันโด', series: 'JoJo', emoji: '🧛', recipe: ['ปีศาจ', 'วิญญาณ', 'เลือด', 'หมัด'], atk: 56, hp: 114 },
+      { id: 'yuno', name: 'ยูโน', series: 'Black Clover', emoji: '🍀', recipe: ['คน', 'จอมเวท', 'ลม', 'สมุด'], atk: 49, hp: 110 },
+      { id: 'mustang', name: 'รอย มัสแตง', series: 'Fullmetal Alchemist', emoji: '🧤', recipe: ['คน', 'จอมเวท', 'ไฟ'], atk: 40, hp: 82 },
+      { id: 'saber', name: 'เซเบอร์ (อาเธอเรีย)', series: 'Fate/stay night', emoji: '👑', recipe: ['จอมเวท', 'ดาบ', 'แสง'], atk: 44, hp: 95 },
+      { id: 'kirito', name: 'คิริโตะ', series: 'Sword Art Online', emoji: '🖤', recipe: ['นักเรียน', 'ดาบ', 'มืด/คำสาป'], atk: 40, hp: 86 },
+      { id: 'chisato', name: 'นิชิกิกิ ชิซาโตะ', series: 'Lycoris Recoil', emoji: '🎀', recipe: ['นักเรียน', 'ปืน', 'ตา'], atk: 39, hp: 84 },
+      { id: 'bocchi', name: 'บจจิ (ฮิโทริ)', series: 'Bocchi the Rock!', emoji: '🎸', recipe: ['นักเรียน', 'ดนตรี'], atk: 22, hp: 65 },
+      { id: 'miku', name: 'ฮัตสึเนะ มิกุ', series: 'Vocaloid', emoji: '🎤', recipe: ['จักรกล', 'ดนตรี', 'แสง'], atk: 38, hp: 90 },
+      { id: 'agumon', name: 'อากุมอน', series: 'Digimon', emoji: '🦖', recipe: ['สัตว์', 'จักรกล', 'ไฟ'], atk: 39, hp: 90 },
+      { id: 'mewtwo', name: 'มิวทู', series: 'Pokemon', emoji: '🧬', recipe: ['สัตว์', 'พลังจิต'], atk: 30, hp: 66 },
+      { id: 'jigglypuff', name: 'จิ๊กกลี้พัฟ', series: 'Pokemon', emoji: '🎙️', recipe: ['สัตว์', 'ดนตรี'], atk: 23, hp: 68 },
+      { id: 'aang', name: 'แอง (Avatar)', series: 'Avatar: TLA', emoji: '💨', recipe: ['เด็ก', 'ลม', 'น้ำ', 'ไฟ'], atk: 54, hp: 118 },
+      { id: 'spiderman', name: 'สไปเดอร์แมน', series: 'Spider-Man', emoji: '🕷️', recipe: ['นักเรียน', 'ฮีโร่', 'สัตว์', 'หน้ากาก'], atk: 50, hp: 115 },
+      { id: 'sonic', name: 'โซนิค', series: 'Sonic the Hedgehog', emoji: '🦔', recipe: ['สัตว์', 'ลม', 'แสง'], atk: 40, hp: 85 },
+      { id: 'stitch', name: 'สติทช์', series: 'Lilo & Stitch', emoji: '🌺', recipe: ['สัตว์', 'มนุษย์ต่างดาว'], atk: 28, hp: 68 },
+      { id: 'jinx', name: 'จิงซ์', series: 'Arcane', emoji: '💣', recipe: ['คน', 'ปืน', 'สายฟ้า', 'ไฟ'], atk: 54, hp: 100 },
+      { id: 'finn', name: 'ฟินน์ เดอะ ฮิวแมน', series: 'Adventure Time', emoji: '🗡️', recipe: ['เด็ก', 'ดาบ', 'หมวก', 'สัตว์'], atk: 46, hp: 115 }
+    ].map(h => ({ ...h, tier: 'hero' }));
+
+    // ==========================================
+    // 3. TIER 2 & 3: 50 EVOLVED & CROSSOVER HEROES
+    // ==========================================
+    const EVOLVED_HEROES = [
+      { id: 'naruto_kcm', name: 'นารูโตะ โหมดคุรามะ', series: 'Naruto', emoji: '🦊', recipe: ['naruto', 'แสง'], atk: 78, hp: 160, quote: 'จักระเก้าหางส่องสว่างเป็นทองคำ!' },
+      { id: 'naruto_sage', name: 'นารูโตะ โหมดเซียน', series: 'Naruto', emoji: '🐸', recipe: ['naruto', 'ธรรมชาติ'], atk: 68, hp: 150, quote: 'ผสานพลังธรรมชาติแห่งเขาเมียวโบคุ!' },
+      { id: 'sasuke_rinne', name: 'ซาสึเกะ เนตรสังสาระ', series: 'Naruto', emoji: '🟣', recipe: ['sasuke', 'สายฟ้า', 'มืด/คำสาป'], atk: 85, hp: 165, quote: 'เนตรสังสาระและเพลิงทมิฬอามาเทราสึ!' },
+      { id: 'goku_ssj', name: 'โกคู ซูเปอร์ไซย่า', series: 'Dragon Ball', emoji: '👱', recipe: ['goku', 'สายฟ้า'], atk: 80, hp: 160, quote: 'ความโกรธปลุกสายเลือดนักรบไซย่าสีทอง!' },
+      { id: 'goku_ui', name: 'โกคู อัตนิยม (UI)', series: 'Dragon Ball', emoji: '⚪', recipe: ['goku_ssj', 'แสง', 'พลังจิต'], atk: 115, hp: 230, quote: 'จิตว่างเปล่า ขยับหลบหลีกโดยไม่ต้องคิด!' },
+      { id: 'vegeta_ego', name: 'เบจิต้า อัตตาพิฆาต', series: 'Dragon Ball', emoji: '🔮', recipe: ['vegeta', 'มืด/คำสาป', 'ไฟ'], atk: 88, hp: 170, quote: 'ยิ่งรับความเสียหาย พลังทำลายยิ่งปะทุ!' },
+      { id: 'luffy_g5', name: 'ลูฟี่ เกียร์ 5 (เทพนิกะ)', series: 'One Piece', emoji: '☁️', recipe: ['luffy', 'แสง', 'ดนตรี'], atk: 96, hp: 200, quote: 'เสียงกลองแห่งการปลดปล่อยดังกึกก้อง!' },
+      { id: 'zoro_king', name: 'โซโล ราชันย์นรก', series: 'One Piece', emoji: '🐉', recipe: ['zoro', 'มืด/คำสาป', 'ไฟ'], atk: 92, hp: 180, quote: 'ดาบเอ็นมะและฮาคิราชันย์สยบทุกสรรพสิ่ง!' },
+      { id: 'ichigo_hollow', name: 'อิจิโกะ ร่างฮอลโลว์', series: 'Bleach', emoji: '👹', recipe: ['ichigo', 'หน้ากาก', 'เลือด'], atk: 84, hp: 170, quote: 'หน้ากากอสูรปลุกพลังที่หลับใหล!' },
+      { id: 'tanjiro_sun', name: 'ทันจิโร่ ระบำเทพสุริยัน', series: 'Demon Slayer', emoji: '☀️', recipe: ['tanjiro', 'แสง'], atk: 95, hp: 185, quote: 'ฮิโนะคามิคางุระ เผาผลาญความมืด!' },
+      { id: 'gojo_hollow', name: 'โกโจ ซาโตรุ (มุราซากิ)', series: 'Jujutsu Kaisen', emoji: '🌌', recipe: ['gojo', 'แสง', 'พลังจิต'], atk: 105, hp: 195, quote: 'อาโออิ + อากะ หลอมรวมเป็นช่องว่างสีม่วง!' },
+      { id: 'jinwoo_monarch', name: 'จักรพรรดิเงา ซง จินอู', series: 'Solo Leveling', emoji: '👑', recipe: ['jinwoo', 'ปีศาจ'], atk: 102, hp: 210, quote: 'จงตื่นขึ้น... กองทัพเงาอันเป็นนิรันดร์!' },
+      { id: 'eren_founder', name: 'เอเลน (ไททันบรรพบุรุษ)', series: 'Attack on Titan', emoji: '🦴', recipe: ['eren', 'ยักษ์', 'วิญญาณ'], atk: 98, hp: 220, quote: 'เสียงคำรามปลุกไททันนับล้านก้าวเดิน!' },
+      { id: 'denji_hero', name: 'เด็นจิ (ร่างเลื่อยยนต์ดำ)', series: 'Chainsaw Man', emoji: '⛓️', recipe: ['denji', 'มืด/คำสาป'], atk: 90, hp: 180, quote: 'ฮีโร่แห่งนรกผู้กัดกินทุกความกลัว!' },
+      { id: 'gon_adult', name: 'กอร์น ร่างผู้ใหญ่', series: 'Hunter x Hunter', emoji: '💥', recipe: ['gon', 'มืด/คำสาป', 'สายฟ้า'], atk: 96, hp: 170, quote: 'แลกทุกสิ่งเพื่อพลังทำลายล้างขั้นสุด!' },
+      { id: 'killua_godspeed', name: 'คิรัวร์ เทพอัสนี (Kanmuru)', series: 'Hunter x Hunter', emoji: '⚡', recipe: ['killua', 'ลม', 'แสง'], atk: 84, hp: 160, quote: 'ความเร็วเหนือแสงดุจสายฟ้าฟาด!' },
+      { id: 'deku_dark', name: 'ดาร์ก เดกุ', series: 'My Hero Academia', emoji: '🖤', recipe: ['deku', 'มืด/คำสาป', 'หน้ากาก'], atk: 86, hp: 175, quote: 'แบกรับอัตลักษณ์ทั้งเจ็ดไว้เพียงลำพัง!' },
+      { id: 'saitama_serious', name: 'ไซตามะ (หมัดเอาจริง)', series: 'One Punch Man', emoji: '☄️', recipe: ['saitama', 'ไฟ', 'แสง'], atk: 120, hp: 240, quote: 'Serious Punch!! แรงอัดผ่าชั้นบรรยากาศ!' },
+      { id: 'mob_100', name: 'ม็อบ ???% (คลั่งเต็มพิกัด)', series: 'Mob Psycho 100', emoji: '🌀', recipe: ['mob', 'มืด/คำสาป'], atk: 94, hp: 175, quote: 'ความกดดันทะลุ 100% เกินขีดจำกัด!' },
+      { id: 'pikachu_raichu', name: 'ไรจู (ร่างวิวัฒนาการ)', series: 'Pokemon', emoji: '🧡', recipe: ['pikachu', 'ไฟ'], atk: 55, hp: 120, quote: 'หินสายฟ้าเปล่งแสงวิวัฒนาการ!' },
+      { id: 'pikachu_gmax', name: 'ปิกาจู กิกะแมกซ์', series: 'Pokemon', emoji: '🌩️', recipe: ['pikachu', 'ยักษ์'], atk: 78, hp: 185, quote: 'ขยายร่างมหึมาปล่อยสายฟ้าถล่มฟ้า!' },
+      { id: 'frieren_slayer', name: 'ฟรีเรน (ผู้พิชิตจอมมาร)', series: 'Frieren', emoji: '❄️', recipe: ['frieren', 'พลังจิต', 'สายฟ้า'], atk: 92, hp: 180, quote: 'เวทมนตร์พันปีที่แท้จริงไร้เทียมทาน!' },
+      { id: 'doraemon_dx', name: 'โดราเอมอน (คลังแสง 22)', series: 'Doraemon', emoji: '🛸', recipe: ['doraemon', 'แสง', 'จักรกล'], atk: 76, hp: 190, quote: 'กระเป๋ามิติที่สี่เปิดโหมดสุดยอดของวิเศษ!' },
+      { id: 'gundam_freedom', name: 'สไตรค์ฟรีดอม กันดั้ม', series: 'Gundam SEED', emoji: '🪽', recipe: ['gundam', 'ปีก', 'ปืน'], atk: 98, hp: 205, quote: 'ปีกแสงดรากูนยิงบีมรอบทิศทาง!' },
+      { id: 'rimuru_demon', name: 'ริมุรุ (จอมมารที่แท้จริง)', series: 'Tensura', emoji: '🌟', recipe: ['rimuru', 'ปีศาจ', 'แสง'], atk: 96, hp: 200, quote: 'วิวัฒนาการสู่จอมมารผู้ปกครองเทมเพสต์!' },
+      { id: 'asta_union', name: 'อัสตา ร่างรวมปีศาจ', series: 'Black Clover', emoji: '🖤', recipe: ['asta', 'มืด/คำสาป', 'ปีก'], atk: 92, hp: 185, quote: 'ผสานหนึ่งเดียวกับลีเบ ตัดผ่านทุกเวทมนตร์!' },
+      { id: 'jotaro_world', name: 'โจทาโร่ (หยุดเวลา 5 วิ)', series: 'JoJo', emoji: '⏱️', recipe: ['jotaro', 'แสง'], atk: 94, hp: 190, quote: 'Star Platinum: The World!! เวลาจงหยุดนิ่ง!' },
+      { id: 'kaneki_centipede', name: 'คาเนกิ (ราชันย์ตาเดียว)', series: 'Tokyo Ghoul', emoji: '👁️', recipe: ['kaneki', 'ตา', 'มืด/คำสาป'], atk: 90, hp: 185, quote: 'คากุเนะมังกรผงาดเหนือโตเกียว!' },
+      { id: 'kirito_dual', name: 'คิริโตะ ดาบคู่ (Starburst)', series: 'SAO', emoji: '⚔️', recipe: ['kirito', 'ดาบ', 'แสง'], atk: 82, hp: 165, quote: 'Elucidator และ Dark Repulser ฟาดฟัน 16 ฮิต!' },
+      { id: 'bocchi_rock', name: 'บจจิ ซูเปอร์ร็อกสตาร์', series: 'Bocchi the Rock!', emoji: '🎸', recipe: ['bocchi', 'สายฟ้า', 'แสง'], atk: 70, hp: 150, quote: 'โซโล่กีตาร์กลางเวที สะกดคนทั้งฮอลล์!' },
+
+      // Duos & Crossovers
+      { id: 'gogeta', name: 'โกจิต้า (Gogeta)', series: 'Dragon Ball', emoji: '✨', recipe: ['goku', 'vegeta'], atk: 105, hp: 215, quote: 'ฟิวชั่น! นักรบไร้เทียมทานถือกำเนิด!' },
+      { id: 'naruto_sasuke', name: 'นารูโตะ & ซาสึเกะ', series: 'Naruto', emoji: '☯️', recipe: ['naruto', 'sasuke'], atk: 98, hp: 200, quote: 'พลังเซียนหกวิถี หยิน-หยางประสานใจ!' },
+      { id: 'kamado_bond', name: 'พี่น้องคามาโดะ', series: 'Demon Slayer', emoji: '🔥', recipe: ['tanjiro', 'nezuko'], atk: 94, hp: 195, quote: 'สายสัมพันธ์พี่น้องไม่มีวันขาดสะบั้น!' },
+      { id: 'ace_luffy', name: 'ลูฟี่ & เอส (หมัดอัคคี)', series: 'One Piece', emoji: '🔥', recipe: ['luffy', 'ace'], atk: 92, hp: 190, quote: 'สองพี่น้องร่วมสู้เคียงบ่าเคียงไหล่!' },
+      { id: 'forger_family', name: 'ครอบครัวฟอร์เจอร์', series: 'Spy x Family', emoji: '🏠', recipe: ['loid', 'yor', 'anya'], atk: 96, hp: 220, quote: 'สายลับ + นักฆ่า + พลังจิต = ครอบครัวสุดแกร่ง!' },
+      { id: 'detective_duo', name: 'โคนัน & แอล (ยอดนักสืบ)', series: 'Crossover', emoji: '🔍', recipe: ['conan', 'l_lawliet'], atk: 80, hp: 175, quote: 'ความจริงมีเพียงหนึ่งเดียว... และโอกาสสำเร็จ 100%!' },
+      { id: 'dandadan_duo', name: 'โอคารุน & โมโมะ', series: 'Dandadan', emoji: '🛸', recipe: ['okarun', 'momo_dan'], atk: 88, hp: 180, quote: 'ผสานพลังจิตปราบผีและเอเลี่ยน!' },
+      { id: 'ofa_inheritance', name: 'ออลไมท์ & เดกุ (OFA 100%)', series: 'My Hero Academia', emoji: '💥', recipe: ['allmight', 'deku'], atk: 108, hp: 225, quote: 'United States of Smash รุ่นสู่รุ่น!' },
+      { id: 'mage_masters', name: 'ฟรีเรน & เฟิร์น', series: 'Frieren', emoji: '🪄', recipe: ['frieren', 'fern'], atk: 94, hp: 185, quote: 'โซลแทร็กคู่ยิงทะลุทุกบาเรีย!' },
+      { id: 'cursed_kings', name: 'โกโจ & สุคุนะ', series: 'Jujutsu Kaisen', emoji: '⚡', recipe: ['gojo', 'sukuna'], atk: 118, hp: 230, quote: 'อาณาเขตไร้ขีดจำกัดปะทะศาลเจ้าอสูร!' },
+      { id: 'blade_masters', name: 'โซโล & รีไวล์', series: 'Crossover', emoji: '🗡️', recipe: ['zoro', 'levi'], atk: 104, hp: 195, quote: 'สุดยอดนักดาบสองมิติฟาดฟันไร้ปรานี!' },
+      { id: 'vampire_lords', name: 'อัลลูคาร์ด & ดิโอ', series: 'Crossover', emoji: '🦇', recipe: ['alucard', 'dio'], atk: 112, hp: 225, quote: 'ราชาแวมไพร์แห่งรัตติกาลรวมพลัง!' },
+      { id: 'magical_stars', name: 'เซเลอร์มูน & ซากุระ', series: 'Crossover', emoji: '🌟', recipe: ['sailormoon', 'sakura'], atk: 88, hp: 195, quote: 'เวทมนตร์แห่งดวงจันทร์และไพ่ซากุระ!' },
+      { id: 'future_mecha', name: 'โดราเอมอน & กันดั้ม', series: 'Crossover', emoji: '🤖', recipe: ['doraemon', 'gundam'], atk: 98, hp: 220, quote: 'สุดยอดหุ่นยนต์อนาคตติดอาวุธมิติที่ 4!' },
+      { id: 'striker_legends', name: 'อิซางิ & ซึบาสะ', series: 'Crossover', emoji: '⚽', recipe: ['isagi', 'tsubasa'], atk: 82, hp: 170, quote: 'ลูกยิงไดรฟ์ชูตผสานเมตาวิชั่น!' },
+      { id: 'shonen_trinity', name: 'บิ๊กทรีโชเน็น (3 ตำนาน)', series: 'Crossover', emoji: '🏆', recipe: ['luffy', 'naruto', 'ichigo'], atk: 125, hp: 250, quote: 'เกียร์ + คุรามะ + บังไค รวมพลังตำนาน!' },
+      { id: 'universe_clash', name: 'ไซตามะ & โกคู', series: 'Crossover', emoji: '💫', recipe: ['saitama', 'goku'], atk: 130, hp: 260, quote: 'พลังหมัดเดียวปะทะพลังคลื่นเต่าสะท้านจักรวาล!' },
+      { id: 'kawai_idol', name: 'บจจิ & มิกุ', series: 'Crossover', emoji: '🎶', recipe: ['bocchi', 'miku'], atk: 84, hp: 180, quote: 'คอนเสิร์ตร็อกดิจิทัลสุดไวรัล!' },
+      { id: 'shinobi_shadow', name: 'อิทาจิ & คาคาชิ', series: 'Naruto', emoji: '👁️', recipe: ['itachi', 'kakashi'], atk: 96, hp: 190, quote: 'สองเนตรวงแหวนอัจฉริยะแห่งโคโนฮะ!' },
+      { id: 'omniverse_god', name: 'เทพเจ้าอนิเมะ (Omniverse)', series: 'Ultimate Tier 3', emoji: '🌌', recipe: ['goku_ui', 'gojo_hollow', 'saitama_serious'], atk: 180, hp: 350, quote: 'สุดยอดสรรพสิ่งแห่งโลกอนิเมะหลอมรวมเป็นหนึ่งเดียว!' }
+    ].map(h => ({ ...h, tier: 'evolved' }));
+
+    const ALL_SCRIPTED_HEROES = [...BASE_HEROES, ...EVOLVED_HEROES];
+    const HERO_MAP = {};
+    ALL_SCRIPTED_HEROES.forEach(h => { HERO_MAP[h.id] = h; });
+
+    const BOSS_LIST = [
+      { name: 'จอมมารฝึกหัด', emoji: '😈', hp: 120, atk: 15 },
+      { name: 'ราชาปีศาจเงา', emoji: '👹', hp: 240, atk: 24 },
+      { name: 'จักรพรรดิอวกาศ', emoji: '👾', hp: 380, atk: 34 },
+      { name: 'มังกรทำลายล้าง', emoji: '🐲', hp: 560, atk: 46 },
+      { name: 'เทพเจ้าแห่งความโกลาหล', emoji: '👁️‍🗨️', hp: 800, atk: 60 },
+      { name: 'ผู้กลืนกินมิติเวลา', emoji: '🕳️', hp: 1150, atk: 78 },
+      { name: 'ราชันย์อนิเวิร์ส', emoji: '🌌', hp: 1600, atk: 95 }
+    ];
+
+    // ==========================================
+    // 4. STATE & STORAGE (with v1 migration)
+    // ==========================================
+    const SAVE_STATE_KEY = 'hero_god_state_v2';
+    const OLD_DEX_KEY = 'hero_fusion_dex_100';
+
+    let discoveredIds = new Set();
+    let infiniteHeroes = []; // User-created endless hybrid heroes
+    let crucible = [];       // Currently selected element/hero keys (max 5)
+    let activeCat = 'all';
+    let searchQuery = '';
+    let dexFilter = 'all';
+    let soundEnabled = true;
+
+    let boardHeroes = [];
+    let playerHp = 100;
+    const playerMaxHp = 100;
+    let stage = 1;
+    let boss = { ...BOSS_LIST[0], maxHp: BOSS_LIST[0].hp };
+
+    function setCookie(name, value, days = 365) {
+      try {
+        const d = new Date();
+        d.setTime(d.getTime() + days * 86400000);
+        document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+      } catch (e) {}
+    }
+    function getCookie(name) {
+      try {
+        const prefix = name + '=';
+        for (let p of document.cookie.split(';')) {
+          p = p.trim();
+          if (p.indexOf(prefix) === 0) return decodeURIComponent(p.substring(prefix.length));
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function saveData(key, obj) {
+      const json = JSON.stringify(obj);
+      try { localStorage.setItem(key, json); } catch (e) {}
+      setCookie(key, json, 365);
+    }
+    function loadData(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      try {
+        const c = getCookie(key);
+        if (c) return JSON.parse(c);
+      } catch (e) {}
+      return null;
+    }
+
+    function saveGame() {
+      saveData(SAVE_STATE_KEY, {
+        discoveredIds: [...discoveredIds],
+        infiniteHeroes,
+        boardHeroes,
+        playerHp,
+        stage,
+        boss,
+        soundEnabled
+      });
+      // Keep backward-compatible dex key synced for base heroes
+      saveData(OLD_DEX_KEY, [...discoveredIds].filter(id => BASE_HEROES.some(h => h.id === id)));
+
+      const badge = document.getElementById('save-badge');
+      badge.textContent = '💾 บันทึกแล้ว ✓';
+      clearTimeout(window._saveBadgeTimer);
+      window._saveBadgeTimer = setTimeout(() => { badge.textContent = '💾 บันทึกอัตโนมัติ'; }, 1200);
+    }
+
+    function loadGame() {
+      const v2 = loadData(SAVE_STATE_KEY);
+      if (v2) {
+        if (Array.isArray(v2.discoveredIds)) discoveredIds = new Set(v2.discoveredIds.filter(id => HERO_MAP[id]));
+        if (Array.isArray(v2.infiniteHeroes)) infiniteHeroes = v2.infiniteHeroes;
+        if (Array.isArray(v2.boardHeroes)) boardHeroes = v2.boardHeroes.slice(0, 4);
+        if (typeof v2.playerHp === 'number') playerHp = v2.playerHp;
+        if (typeof v2.stage === 'number' && v2.stage >= 1) stage = v2.stage;
+        if (v2.boss && typeof v2.boss.hp === 'number') boss = v2.boss;
+        else loadBoss(stage);
+        if (typeof v2.soundEnabled === 'boolean') soundEnabled = v2.soundEnabled;
+      }
+
+      // Migrate old v1 discoveries if present
+      const oldDex = loadData(OLD_DEX_KEY);
+      if (Array.isArray(oldDex)) {
+        oldDex.forEach(id => { if (HERO_MAP[id]) discoveredIds.add(id); });
+      }
+
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // ==========================================
+    // 5. SOUND EFFECTS
+    // ==========================================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.1, vol = 0.1) {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+    const sfxClick = () => playTone(540, 'triangle', 0.055, 0.07);
+    const sfxGlow = () => { playTone(659, 'sine', 0.14, 0.09); setTimeout(() => playTone(880, 'sine', 0.18, 0.09), 65); };
+    const sfxSummon = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.3, 0.11), i * 60));
+    const sfxAttack = () => playTone(180, 'sawtooth', 0.16, 0.11);
+
+    // ==========================================
+    // 6. HELPER LOOKUPS (Unified Elements & Heroes)
+    // ==========================================
+    function getItemInfo(key) {
+      if (CARD_DEFS[key]) {
+        const d = CARD_DEFS[key];
+        return { key, name: key, emoji: d.emoji, cat: d.cat, tag: d.tag, isHero: false };
+      }
+      if (HERO_MAP[key]) {
+        const h = HERO_MAP[key];
+        return {
+          key: h.id, name: h.name, emoji: h.emoji,
+          cat: h.tier === 'evolved' ? 'evolved' : 'hero',
+          tag: h.series, isHero: true, hero: h
+        };
+      }
+      const inf = infiniteHeroes.find(x => x.id === key);
+      if (inf) {
+        return {
+          key: inf.id, name: inf.name, emoji: inf.emoji,
+          cat: 'infinite', tag: `Gen ${inf.gen}`, isHero: true, hero: inf
+        };
+      }
+      return null;
+    }
+
+    function getAllAvailableKeys() {
+      const keys = [...Object.keys(CARD_DEFS)];
+      BASE_HEROES.forEach(h => { if (discoveredIds.has(h.id)) keys.push(h.id); });
+      EVOLVED_HEROES.forEach(h => { if (discoveredIds.has(h.id)) keys.push(h.id); });
+      infiniteHeroes.forEach(h => keys.push(h.id));
+      return keys;
+    }
+
+    function computeRemainingRecipesMap() {
+      const counts = {};
+      ALL_SCRIPTED_HEROES.forEach(h => {
+        if (discoveredIds.has(h.id)) return;
+        h.recipe.forEach(ing => {
+          counts[ing] = (counts[ing] || 0) + 1;
+        });
+      });
+      return counts;
+    }
+
+    function findExactScriptedMatch(keys) {
+      if (keys.length < 2 || keys.length > 5) return null;
+      const sorted = keys.slice().sort();
+      for (const h of ALL_SCRIPTED_HEROES) {
+        if (h.recipe.length !== sorted.length) continue;
+        const target = h.recipe.slice().sort();
+        if (target.every((val, i) => val === sorted[i])) return h;
+      }
+      return null;
+    }
+
+    function getScriptedExtensionsCount(keys) {
+      if (keys.length === 0) return 0;
+      let count = 0;
+      for (const h of ALL_SCRIPTED_HEROES) {
+        if (h.recipe.length > keys.length && keys.every(k => h.recipe.includes(k))) {
+          count++;
+        }
+      }
+      return count;
+    }
+
+    // ==========================================
+    // 7. DOODLE GOD FUSION & INFINITE HYBRID LAB
+    // ==========================================
+    function addOrToggleCrucible(key) {
+      const idx = crucible.indexOf(key);
+      if (idx !== -1) {
+        crucible.splice(idx, 1);
+        sfxClick();
+      } else {
+        if (crucible.length >= 5) {
+          setReactionFeed('⚠️ แท่นหลอมรวมใส่ได้สูงสุด 5 ชิ้นครับ!');
+          return;
+        }
+        crucible.push(key);
+        sfxClick();
+        if (findExactScriptedMatch(crucible)) sfxGlow();
+      }
+      renderCrucible();
+      renderLibrary();
+    }
+
+    function addToCrucibleOnly(key) {
+      if (crucible.includes(key)) return;
+      if (crucible.length >= 5) {
+        setReactionFeed('⚠️ แท่นหลอมรวมเต็มแล้ว (สูงสุด 5 ชิ้น)');
+        return;
+      }
+      crucible.push(key);
+      sfxClick();
+      if (findExactScriptedMatch(crucible)) sfxGlow();
+      renderCrucible();
+      renderLibrary();
+    }
+
+    function clearCrucible() {
+      crucible = [];
+      sfxClick();
+      renderCrucible();
+      renderLibrary();
+    }
+
+    function executeScriptedFusion() {
+      const hero = findExactScriptedMatch(crucible);
+      if (!hero) return;
+
+      const ingNames = crucible.map(k => getItemInfo(k)?.name || k).join(' + ');
+      const isNew = !discoveredIds.has(hero.id);
+      if (isNew) discoveredIds.add(hero.id);
+
+      const quote = hero.quote || `พลังจาก "${ingNames}" หลอมรวมกำเนิด ${hero.name}!`;
+      setReactionFeed(`${isNew ? '🌟 ค้นพบใหม่!' : '✨ หลอมรวมอีกครั้ง:'} ${ingNames} → <strong>${hero.emoji} ${hero.name}</strong>`);
+
+      crucible = [];
+      sfxSummon();
+      showRevealOverlay(hero, isNew, quote, false);
+      saveGame();
+      renderAll();
+    }
+
+    // Procedural Infinite Crossover Hero Generator
+    const INF_TITLES = [
+      'ราชันย์ข้ามมิติ', 'ผู้พิทักษ์แห่งดวงดาว', 'นักรบอัสนีทมิฬ', 'จอมเวทอนันตภพ',
+      'เทพบุตรสายลม', 'จักรพรรดิเพลิงนิรันดร์', 'อวตารแห่งแสง', 'ผู้กลืนกินความมืด',
+      'ตำนานไร้พ่าย', 'วีรบุรุษพหุจักรวาล', 'จ้าวศาสตราไร้เงา', 'มหาเทพซิงโคร'
+    ];
+    const INF_EMOJIS = ['🌌', '🔱', '⚜️', '💠', '☄️', '🌟', '⚡', '🔥', '🧬', '🛸', '🐉', '👑'];
+
+    function executeInfiniteFusion() {
+      const infos = crucible.map(getItemInfo).filter(Boolean);
+      const heroInfos = infos.filter(x => x.isHero);
+      if (infos.length < 2 || heroInfos.length < 2) return;
+
+      // Deterministic ID based on sorted keys
+      const sortedKeys = crucible.slice().sort();
+      const rawSig = sortedKeys.join('|');
+      let hash = 0;
+      for (let i = 0; i < rawSig.length; i++) {
+        hash = ((hash << 5) - hash) + rawSig.charCodeAt(i);
+        hash |= 0;
+      }
+      const id = 'inf_' + Math.abs(hash).toString(36) + '_' + sortedKeys.length;
+
+      let existing = infiniteHeroes.find(h => h.id === id);
+      let isNew = false;
+
+      if (!existing) {
+        isNew = true;
+        const maxGen = Math.max(...heroInfos.map(x => x.hero.gen || (x.hero.tier === 'evolved' ? 2 : 1)));
+        const newGen = maxGen + 1;
+
+        const shortNames = heroInfos.map(x => x.name.split(' ')[0].replace(/\(.*\)/g, '').trim()).slice(0, 3);
+        const title = INF_TITLES[Math.abs(hash) % INF_TITLES.length];
+        const emoji = INF_EMOJIS[Math.abs(hash >> 3) % INF_EMOJIS.length];
+
+        const totalAtk = infos.reduce((s, x) => s + (x.isHero ? x.hero.atk : 18), 0);
+        const totalHp = infos.reduce((s, x) => s + (x.isHero ? x.hero.hp : 36), 0);
+        const atk = Math.round(totalAtk * 0.72 + newGen * 8);
+        const hp = Math.round(totalHp * 0.72 + newGen * 16);
+
+        existing = {
+          id,
+          name: `${shortNames.join(' × ')}`,
+          title,
+          series: `Infinite Gen ${newGen}`,
+          gen: newGen,
+          emoji,
+          recipe: sortedKeys,
+          atk,
+          hp,
+          tier: 'infinite',
+          quote: `"${title}" ถือกำเนิดจากการผสานข้ามมิติของ ${infos.map(x => x.name).join(' + ')}!`
+        };
+        infiniteHeroes.unshift(existing);
+      }
+
+      const ingText = infos.map(x => x.name).join(' + ');
+      setReactionFeed(`🧬 ${isNew ? 'กำเนิดฮีโร่ข้ามมิติใหม่!' : 'หลอมรวมซ้ำ:'} ${ingText} → <strong>${existing.emoji} ${existing.name} [${existing.title}]</strong>`);
+
+      crucible = [];
+      sfxSummon();
+      showRevealOverlay({ ...existing, name: `${existing.name} (${existing.title})` }, isNew, existing.quote, true);
+      saveGame();
+      renderAll();
+    }
+
+    // ==========================================
+    // 8. SMART DOODLE GOD HINT SYSTEM
+    // ==========================================
+    function triggerHint() {
+      const avail = new Set(getAllAvailableKeys());
+      // Find undiscovered heroes whose ingredients are ALL currently unlocked!
+      const craftable = ALL_SCRIPTED_HEROES.filter(h =>
+        !discoveredIds.has(h.id) && h.recipe.every(k => avail.has(k))
+      );
+
+      if (craftable.length === 0) {
+        if (discoveredIds.size >= ALL_SCRIPTED_HEROES.length) {
+          setReactionFeed('🏆 คุณค้นพบฮีโร่ครบทั้ง 150 ตัวแล้ว! ลองผสมฮีโร่ข้ามสายพันธุ์ไร้ขีดจำกัด (Infinite) ดูสิ!');
+        } else {
+          setReactionFeed('💡 ลองค้นพบฮีโร่พื้นฐานเพิ่มเติมก่อน เพื่อปลดล็อกสายวิวัฒนาการใหม่!');
+        }
+        return;
+      }
+
+      // Prefer tier 1 or smaller recipes first
+      craftable.sort((a, b) => (a.tier === 'hero' ? 0 : 1) - (b.tier === 'hero' ? 0 : 1) || a.recipe.length - b.recipe.length);
+      const pick = craftable[Math.floor(Math.random() * Math.min(8, craftable.length))];
+      const ingNames = pick.recipe.map(k => getItemInfo(k)?.name || k);
+      const shown = ingNames.slice(0, Math.max(1, ingNames.length - 1));
+      const hiddenCount = ingNames.length - shown.length;
+
+      sfxClick();
+      setReactionFeed(
+        `💡 <strong>คำใบ้ (${pick.series}):</strong> ลองผสม <strong>${shown.join(' + ')}</strong>` +
+        (hiddenCount > 0 ? ` + อีก ${hiddenCount} อย่าง` : '') +
+        ` (${pick.recipe.length} ชิ้นรวมกัน)`
+      );
+    }
+
+    // ==========================================
+    // 9. BOSS ARENA LOGIC
+    // ==========================================
+    function loadBoss(stageNum) {
+      const idx = Math.min(stageNum - 1, BOSS_LIST.length - 1);
+      const scale = stageNum > BOSS_LIST.length ? 1 + (stageNum - BOSS_LIST.length) * 0.32 : 1;
+      const base = BOSS_LIST[idx];
+      boss = {
+        name: stageNum > BOSS_LIST.length ? `${base.name} Lv.${stageNum}` : base.name,
+        emoji: base.emoji,
+        hp: Math.round(base.hp * scale),
+        maxHp: Math.round(base.hp * scale),
+        atk: Math.round(base.atk * scale)
+      };
+    }
+
+    function deployHeroToBoard(heroId) {
+      const info = getItemInfo(heroId);
+      if (!info || !info.isHero) return;
+      const h = info.hero;
+
+      if (boardHeroes.some(b => b.id === h.id)) {
+        setArenaLog(`⚠️ ${h.name} อยู่ในสนามรบแล้ว!`);
+        return;
+      }
+
+      const unit = { id: h.id, name: h.name, emoji: h.emoji, atk: h.atk, hp: h.hp, currentHp: h.hp, maxHp: h.hp, series: h.series };
+      if (boardHeroes.length < 4) {
+        boardHeroes.push(unit);
+        setArenaLog(`🛡️ ส่ง ${h.name} ลงสนามรบเรียบร้อย!`);
+      } else {
+        let minIdx = 0;
+        for (let i = 1; i < boardHeroes.length; i++) {
+          if (boardHeroes[i].atk < boardHeroes[minIdx].atk) minIdx = i;
+        }
+        const out = boardHeroes[minIdx];
+        boardHeroes[minIdx] = unit;
+        setArenaLog(`🔄 ส่ง ${h.name} ลงสนามแทนที่ ${out.name}`);
+      }
+      sfxClick();
+      saveGame();
+      renderArena();
+    }
+
+    function removeBoardHero(slotIdx) {
+      if (!boardHeroes[slotIdx]) return;
+      const removed = boardHeroes.splice(slotIdx, 1)[0];
+      sfxClick();
+      setArenaLog(`นำ ${removed.name} ออกจากทีมแล้ว`);
+      saveGame();
+      renderArena();
+    }
+
+    function attackBoss() {
+      if (boardHeroes.length === 0 || boss.hp <= 0 || playerHp <= 0) return;
+
+      const totalDmg = boardHeroes.reduce((s, h) => s + h.atk, 0);
+      boss.hp = Math.max(0, boss.hp - totalDmg);
+      sfxAttack();
+
+      document.querySelectorAll('.hero-slot.filled').forEach(el => {
+        el.classList.remove('attacking');
+        void el.offsetWidth;
+        el.classList.add('attacking');
+      });
+      const bp = document.getElementById('boss-panel');
+      bp.classList.remove('hit');
+      void bp.offsetWidth;
+      bp.classList.add('hit');
+
+      if (boss.hp <= 0) {
+        stage++;
+        playerHp = Math.min(playerMaxHp, playerHp + 30);
+        // Heal surviving heroes a bit
+        boardHeroes.forEach(h => { h.currentHp = Math.min(h.maxHp, h.currentHp + Math.round(h.maxHp * 0.3)); });
+        setArenaLog(`🎉 ชนะบอส! ทีมทำดาเมจ ${totalDmg} — ฟื้นฟู HP และเข้าสู่ด่านที่ ${stage}!`);
+        loadBoss(stage);
+        saveGame();
+        renderArena();
+        return;
+      }
+
+      let msg = `⚔️ ทีมฮีโร่โจมตี ${totalDmg} DMG! `;
+      const front = boardHeroes[0];
+      front.currentHp -= boss.atk;
+      msg += `| ${boss.name} โจมตีสวนกลับใส่ ${front.name} (${boss.atk} DMG)`;
+      if (front.currentHp <= 0) {
+        msg += ` 💥 ${front.name} พ่ายแพ้!`;
+        boardHeroes.shift();
+      }
+      if (boardHeroes.length === 0) {
+        playerHp = Math.max(0, playerHp - Math.round(boss.atk * 0.5));
+      }
+
+      if (playerHp <= 0) {
+        setArenaLog('💀 ทีมคุณพ่ายแพ้! กด "รีเซ็ตด่าน" เพื่อเริ่มสู้ใหม่ (ฮีโร่ที่ค้นพบยังอยู่ครบ)');
+      } else {
+        setArenaLog(msg);
+      }
+
+      saveGame();
+      renderArena();
+    }
+
+    function resetArena() {
+      stage = 1;
+      playerHp = playerMaxHp;
+      boardHeroes.forEach(h => { h.currentHp = h.maxHp; });
+      loadBoss(1);
+      setArenaLog('🔄 รีเซ็ตกลับด่านที่ 1 และฟื้นฟูพลังทีมเรียบร้อย!');
+      saveGame();
+      renderArena();
+    }
+
+    // ==========================================
+    // 10. RENDERING
+    // ==========================================
+    function setReactionFeed(html) {
+      document.getElementById('reaction-feed').innerHTML = html;
+    }
+    function setArenaLog(text) {
+      document.getElementById('arena-log').textContent = text;
+    }
+
+    function showRevealOverlay(hero, isNew, quote, isInfinite) {
+      const overlay = document.getElementById('summon-flash');
+      const card = document.getElementById('reveal-card');
+      card.classList.toggle('infinite-reveal', !!isInfinite);
+      document.getElementById('reveal-badge').textContent = isInfinite
+        ? (isNew ? '🧬 กำเนิดฮีโร่ข้ามมิติใหม่! 🧬' : '🧬 ฮีโร่ข้ามมิติ 🧬')
+        : (isNew ? '🌟 ค้นพบฮีโร่ใหม่ในสมุดสะสม! 🌟' : '✨ หลอมรวมฮีโร่สำเร็จ! ✨');
+      document.getElementById('reveal-emoji').textContent = hero.emoji;
+      document.getElementById('reveal-name').textContent = hero.name;
+      document.getElementById('reveal-series').textContent = `${hero.series}`;
+      document.getElementById('reveal-quote').textContent = quote || '';
+      document.getElementById('reveal-stats').textContent = `⚔️ ATK ${hero.atk}  |  ❤️ HP ${hero.hp}`;
+      overlay.classList.add('show');
+      clearTimeout(window._revealTimer);
+      window._revealTimer = setTimeout(() => overlay.classList.remove('show'), 1800);
+    }
+
+    document.getElementById('summon-flash').addEventListener('click', () => {
+      document.getElementById('summon-flash').classList.remove('show');
+    });
+
+    function renderCrucible() {
+      const matched = findExactScriptedMatch(crucible);
+      const extCount = getScriptedExtensionsCount(crucible);
+      const infos = crucible.map(getItemInfo).filter(Boolean);
+      const heroCount = infos.filter(x => x.isHero).length;
+      const canInfinite = !matched && crucible.length >= 2 && heroCount >= 2;
+
+      const panel = document.getElementById('crucible-panel');
+      const status = document.getElementById('crucible-status');
+      const slotsEl = document.getElementById('crucible-slots');
+
+      panel.classList.remove('combo-valid', 'combo-partial', 'combo-dead', 'combo-infinite');
+      status.classList.remove('valid', 'partial', 'dead', 'infinite');
+
+      if (matched) {
+        panel.classList.add('combo-valid');
+        status.classList.add('valid');
+        const label = discoveredIds.has(matched.id) ? `"${matched.name}"` : 'ฮีโร่ปริศนา (ยังไม่ได้ค้นพบ!)';
+        const extHint = extCount > 0 ? ` — หรือเติมอีกเพื่อต่อยอดได้อีก ${extCount} สูตร` : '';
+        status.textContent = `✨ พลังตอบสนอง! พร้อมกำเนิด ${label}${extHint}`;
+      } else if (canInfinite) {
+        panel.classList.add('combo-infinite');
+        status.classList.add('infinite');
+        status.textContent = extCount > 0
+          ? `🔮 ต่อยอดสูตรแท้ได้อีก ${extCount} สูตร — หรือกด "ผสมข้ามสายพันธุ์ไร้ขีดจำกัด" ได้เลย!`
+          : `🧬 พร้อมผสมฮีโร่ข้ามสายพันธุ์ไร้ขีดจำกัด! (สร้างฮีโร่ลูกผสมใหม่ได้เรื่อยๆ)`;
+      } else if (crucible.length > 0) {
+        if (extCount > 0) {
+          panel.classList.add('combo-partial');
+          status.classList.add('partial');
+          status.textContent = `🔮 มาถูกทาง! ชุดนี้ยังต่อยอดเป็นฮีโร่แท้ได้อีก ${extCount} สูตร`;
+        } else {
+          panel.classList.add('combo-dead');
+          status.classList.add('dead');
+          status.textContent = crucible.length >= 2
+            ? '💨 ไม่มีสูตรแท้ที่ใช้คู่กัน — ลองเปลี่ยนชิ้นส่วน หรือใส่ฮีโร่ 2 ตัวขึ้นไปเพื่อผสมข้ามสายพันธุ์'
+            : 'เลือกเพิ่มอีก 1–4 ชิ้นเพื่อผสม (หรือใช้ฮีโร่ + ธาตุ เพื่อวิวัฒนาการ!)';
+        }
+      } else {
+        status.textContent = 'เลือกธาตุหรือฮีโร่จากคลังด้านล่างเพื่อเริ่มต้นการสร้างสรรค์ ✨';
+      }
+
+      // Render slots
+      slotsEl.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        if (i > 0) {
+          const plus = document.createElement('span');
+          plus.className = 'crucible-plus';
+          plus.textContent = '+';
+          slotsEl.appendChild(plus);
+        }
+        if (i < crucible.length) {
+          const info = getItemInfo(crucible[i]);
+          const el = document.createElement('div');
+          el.className = `el-card crucible-card cat-${info.cat} ${matched ? 'glow-ready' : ''}`;
+          el.title = 'คลิกเพื่อนำออก';
+          el.innerHTML = `
+            <div class="emoji">${info.emoji}</div>
+            <div class="label">${info.name}</div>
+            <div class="sub-tag">${info.tag}</div>
+          `;
+          el.addEventListener('click', () => addOrToggleCrucible(info.key));
+          slotsEl.appendChild(el);
+        } else {
+          const empty = document.createElement('div');
+          empty.className = 'slot-empty';
+          empty.innerHTML = `<span>➕</span><span>ช่องที่ ${i + 1}</span>`;
+          slotsEl.appendChild(empty);
+        }
+      }
+
+      const btnFuse = document.getElementById('btn-fuse');
+      btnFuse.disabled = !matched;
+      btnFuse.classList.toggle('ready', !!matched);
+
+      const btnInf = document.getElementById('btn-fuse-infinite');
+      btnInf.style.display = canInfinite ? 'inline-flex' : 'none';
+
+      document.getElementById('btn-clear').disabled = crucible.length === 0;
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById('element-grid');
+      const remMap = computeRemainingRecipesMap();
+      const q = searchQuery.trim().toLowerCase();
+
+      // Update counts
+      const baseCount = BASE_HEROES.filter(h => discoveredIds.has(h.id)).length;
+      const evoCount = EVOLVED_HEROES.filter(h => discoveredIds.has(h.id)).length;
+      document.getElementById('cnt-hero').textContent = baseCount;
+      document.getElementById('cnt-evolved').textContent = evoCount;
+      document.getElementById('cnt-infinite').textContent = infiniteHeroes.length;
+      document.getElementById('dex-count').textContent = discoveredIds.size;
+
+      const keys = getAllAvailableKeys();
+      const items = keys.map(getItemInfo).filter(item => {
+        if (!item) return false;
+        if (activeCat !== 'all' && item.cat !== activeCat) return false;
+        if (q && !item.name.toLowerCase().includes(q) && !item.tag.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      grid.innerHTML = '';
+      if (items.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:28px;">ยังไม่มีรายการในหมวดนี้ (ลองผสมฮีโร่ใหม่ๆ ดูนะ!)</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const inCrucible = crucible.includes(item.key);
+        const rem = remMap[item.key] || 0;
+        const card = document.createElement('div');
+        card.className = `el-card cat-${item.cat} ${inCrucible ? 'in-crucible' : ''}`;
+        card.draggable = true;
+
+        let badgeHtml = '';
+        if (item.cat !== 'infinite') {
+          badgeHtml = rem > 0
+            ? `<span class="rem-badge" title="ยังผสมสูตรแท้ได้อีก ${rem} สูตร">${rem}</span>`
+            : `<span class="rem-badge done" title="ค้นพบสูตรแท้ของชิ้นนี้ครบแล้ว!">✓</span>`;
+        } else {
+          badgeHtml = `<span class="rem-badge" style="background:rgba(217,70,239,0.22); color:#f0abfc; border-color:rgba(217,70,239,0.45);">∞</span>`;
+        }
+
+        card.innerHTML = `
+          ${badgeHtml}
+          <div class="emoji">${item.emoji}</div>
+          <div class="label">${item.name}</div>
+          <div class="sub-tag">${item.isHero ? `⚔️${item.hero.atk} ❤️${item.hero.hp}` : item.tag}</div>
+        `;
+
+        card.addEventListener('click', () => addOrToggleCrucible(item.key));
+        card.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', item.key);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderArena() {
+      document.getElementById('nav-stage').textContent = `ด่าน ${stage}`;
+      document.getElementById('stage-label').textContent = `ด่านที่ ${stage}`;
+      const pPct = Math.max(0, (playerHp / playerMaxHp) * 100);
+      document.getElementById('player-hp-bar').style.width = `${pPct}%`;
+      document.getElementById('player-hp-text').textContent = `${playerHp}/${playerMaxHp} HP`;
+
+      const bPct = Math.max(0, (boss.hp / boss.maxHp) * 100);
+      document.getElementById('boss-hp-bar').style.width = `${bPct}%`;
+      document.getElementById('boss-hp-text').textContent = `${boss.hp}/${boss.maxHp}`;
+      document.getElementById('boss-emoji').textContent = boss.emoji;
+      document.getElementById('boss-name').textContent = boss.name;
+      document.getElementById('boss-atk').textContent = `พลังโจมตี: ${boss.atk} DMG / เทิร์น`;
+
+      const boardEl = document.getElementById('hero-board');
+      boardEl.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const slot = document.createElement('div');
+        if (boardHeroes[i]) {
+          const h = boardHeroes[i];
+          slot.className = 'hero-slot filled';
+          slot.title = 'คลิกเพื่อนำออกจากทีม';
+          slot.innerHTML = `
+            <div style="font-size:2rem;">${h.emoji}</div>
+            <div style="font-size:0.8rem; font-weight:700; margin-top:3px;">${h.name}</div>
+            <div class="hero-stats">
+              <span style="color:#fb923c;">⚔️${h.atk}</span>
+              <span style="color:#4ade80;">❤️${h.currentHp}</span>
+            </div>
+          `;
+          slot.addEventListener('click', () => removeBoardHero(i));
+        } else {
+          slot.className = 'hero-slot';
+          slot.innerHTML = `<span style="color:rgba(255,255,255,0.22); font-size:0.78rem;">ช่องฮีโร่ ${i + 1}</span>`;
+        }
+        boardEl.appendChild(slot);
+      }
+
+      document.getElementById('btn-attack').disabled = boardHeroes.length === 0 || boss.hp <= 0 || playerHp <= 0;
+
+      // Render Roster
+      const rosterGrid = document.getElementById('roster-grid');
+      const allHeroes = [
+        ...ALL_SCRIPTED_HEROES.filter(h => discoveredIds.has(h.id)),
+        ...infiniteHeroes
+      ].sort((a, b) => b.atk - a.atk);
+
+      rosterGrid.innerHTML = '';
+      if (allHeroes.length === 0) {
+        rosterGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:26px;">ยังไม่มีฮีโร่! กลับไปที่ "⚗️ ห้องหลอมรวม" เพื่อสร้างฮีโร่ตัวแรกของคุณ</div>`;
+        return;
+      }
+
+      allHeroes.forEach(h => {
+        const onBoard = boardHeroes.some(b => b.id === h.id);
+        const card = document.createElement('div');
+        card.className = `el-card cat-${h.tier === 'infinite' ? 'infinite' : (h.tier === 'evolved' ? 'evolved' : 'hero')} ${onBoard ? 'in-crucible' : ''}`;
+        card.innerHTML = `
+          ${onBoard ? '<span class="rem-badge done">ในทีม</span>' : ''}
+          <div class="emoji">${h.emoji}</div>
+          <div class="label">${h.name}</div>
+          <div class="sub-tag">⚔️${h.atk} ❤️${h.hp}</div>
+        `;
+        card.addEventListener('click', () => deployHeroToBoard(h.id));
+        rosterGrid.appendChild(card);
+      });
+    }
+
+    function renderDex() {
+      const grid = document.getElementById('dex-grid');
+      document.getElementById('dex-modal-count').textContent = discoveredIds.size;
+      document.getElementById('dex-inf-count').textContent = infiniteHeroes.length;
+      grid.innerHTML = '';
+
+      if (dexFilter === 'infinite') {
+        if (infiniteHeroes.length === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:30px;">ยังไม่มีฮีโร่ข้ามมิติ (ลองนำฮีโร่ 2 ตัวขึ้นไปมาผสมในแท่นหลอมรวม!)</div>`;
+          return;
+        }
+        infiniteHeroes.forEach(h => {
+          const item = document.createElement('div');
+          item.className = 'dex-item unlocked';
+          item.style.borderColor = 'rgba(217, 70, 239, 0.5)';
+          item.innerHTML = `
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:1.7rem;">${h.emoji}</span>
+              <div>
+                <div style="font-weight:700; color:#f0abfc;">${h.name}</div>
+                <div style="font-size:0.74rem; color:#94a3b8;">${h.title} (${h.series}) | ⚔️${h.atk} ❤️${h.hp}</div>
+              </div>
+            </div>
+            <div style="font-size:0.75rem; color:#e2e8f0; margin-top:4px;">
+              ต้นกำเนิด: ${h.recipe.map(r => getItemInfo(r)?.name || r).join(' + ')}
+            </div>
+          `;
+          grid.appendChild(item);
+        });
+        return;
+      }
+
+      const filtered = ALL_SCRIPTED_HEROES.filter(h => {
+        const unlocked = discoveredIds.has(h.id);
+        if (dexFilter === 'unlocked') return unlocked;
+        if (dexFilter === 'locked') return !unlocked;
+        if (dexFilter === 'tier2') return h.tier === 'evolved';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:30px;">ยังไม่มีรายการในหมวดนี้</div>`;
+        return;
+      }
+
+      filtered.forEach(h => {
+        const unlocked = discoveredIds.has(h.id);
+        const item = document.createElement('div');
+        if (unlocked) {
+          item.className = 'dex-item unlocked';
+          item.innerHTML = `
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:1.6rem;">${h.emoji}</span>
+              <div>
+                <div style="font-weight:700; color:#fde047;">${h.name}</div>
+                <div style="font-size:0.74rem; color:#94a3b8;">${h.series} | ⚔️${h.atk} ❤️${h.hp}</div>
+              </div>
+            </div>
+            <div style="font-size:0.76rem; color:#e2e8f0; margin-top:4px;">
+              สูตร: ${h.recipe.map(r => `<span style="background:rgba(255,255,255,0.1); padding:1px 6px; border-radius:6px;">${getItemInfo(r)?.name || r}</span>`).join(' + ')}
+            </div>
+          `;
+        } else {
+          item.className = 'dex-item locked';
+          item.innerHTML = `
+            <div style="font-size:1.4rem;">❓</div>
+            <div style="font-size:0.78rem; font-weight:600;">${h.tier === 'evolved' ? '🔥 ฮีโร่วิวัฒนาการปริศนา' : 'ฮีโร่ปริศนา'} (${h.recipe.length} ชิ้น)</div>
+          `;
+        }
+        grid.appendChild(item);
+      });
+    }
+
+    function renderAll() {
+      renderCrucible();
+      renderLibrary();
+      renderArena();
+    }
+
+    // ==========================================
+    // 11. EVENT LISTENERS & INIT
+    // ==========================================
+    // Drag & Drop onto Crucible
+    const cruciblePanel = document.getElementById('crucible-panel');
+    cruciblePanel.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      cruciblePanel.classList.add('drag-over');
+    });
+    cruciblePanel.addEventListener('dragleave', () => {
+      cruciblePanel.classList.remove('drag-over');
+    });
+    cruciblePanel.addEventListener('drop', (e) => {
+      e.preventDefault();
+      cruciblePanel.classList.remove('drag-over');
+      const key = e.dataTransfer.getData('text/plain');
+      if (key) addToCrucibleOnly(key);
+    });
+
+    // Buttons
+    document.getElementById('btn-fuse').addEventListener('click', executeScriptedFusion);
+    document.getElementById('btn-fuse-infinite').addEventListener('click', executeInfiniteFusion);
+    document.getElementById('btn-clear').addEventListener('click', clearCrucible);
+    document.getElementById('btn-hint').addEventListener('click', triggerHint);
+
+    document.getElementById('btn-attack').addEventListener('click', attackBoss);
+    document.getElementById('btn-reset-arena').addEventListener('click', resetArena);
+
+    // Navigation Views
+    document.getElementById('nav-alchemy').addEventListener('click', () => {
+      document.getElementById('view-alchemy').classList.add('active');
+      document.getElementById('view-arena').classList.remove('active');
+      document.getElementById('nav-alchemy').classList.add('active-tab');
+      document.getElementById('nav-arena').classList.remove('active-tab');
+    });
+    document.getElementById('nav-arena').addEventListener('click', () => {
+      document.getElementById('view-arena').classList.add('active');
+      document.getElementById('view-alchemy').classList.remove('active');
+      document.getElementById('nav-arena').classList.add('active-tab');
+      document.getElementById('nav-alchemy').classList.remove('active-tab');
+      renderArena();
+    });
+
+    // Category Tabs & Search
+    document.querySelectorAll('#cat-tabs .cat-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#cat-tabs .cat-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeCat = tab.dataset.cat;
+        renderLibrary();
+      });
+    });
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderLibrary();
+    });
+
+    // Sound Toggle
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊' : '🔇';
+      saveGame();
+    });
+
+    // Dex Modal
+    document.getElementById('btn-dex').addEventListener('click', () => {
+      renderDex();
+      document.getElementById('dex-modal').classList.add('open');
+    });
+    document.getElementById('btn-close-dex').addEventListener('click', () => {
+      document.getElementById('dex-modal').classList.remove('open');
+    });
+    document.getElementById('dex-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'dex-modal') e.target.classList.remove('open');
+    });
+    document.querySelectorAll('#dex-filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#dex-filters button').forEach(b => b.classList.remove('active-tab'));
+        btn.classList.add('active-tab');
+        dexFilter = btn.dataset.filter;
+        renderDex();
+      });
+    });
+    document.getElementById('btn-reset-dex').addEventListener('click', () => {
+      if (!confirm('ต้องการล้างข้อมูลฮีโร่ที่ค้นพบและฮีโร่ข้ามมิติทั้งหมดใช่ไหม?')) return;
+      discoveredIds.clear();
+      infiniteHeroes = [];
+      boardHeroes = [];
+      crucible = [];
+      saveGame();
+      renderAll();
+      renderDex();
+    });
+
+    // Init
+    loadGame();
+    renderAll();
+    </script>
+</body>
+
+</html>
