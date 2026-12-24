@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yu-Gi-Oh! Dark Duel Stories - Card Database</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- PapaParse สำหรับแปลง CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            background-color: #0b0d17;
+            background-image: radial-gradient(circle at top center, #1e1b4b 0%, #0b0d17 60%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .title-font {
+            font-family: 'Cinzel', 'Noto Sans Thai', serif;
+        }
+
+        .card-glow:hover {
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.25);
+            border-color: rgba(234, 179, 8, 0.6);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+
+<body class="antialiased pb-16">
+
+    <!-- Header -->
+    <header class="border-b border-amber-500/20 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h1
+                    class="title-font text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-500 to-amber-200 tracking-wide">
+                    Yu-Gi-Oh! Dark Duel Stories
+                </h1>
+                <p class="text-xs md:text-sm text-slate-400">ฐานข้อมูลค้นหาการ์ด &amp; รหัสผ่าน (Password)</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="reloadData()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+          🔄 รีเฟรชข้อมูล
+        </button>
+                <button onclick="toggleView()" id="viewToggleBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 transition">
+          📋 มุมมองตาราง
+        </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 mt-6">
+
+        <!-- Error / Status Banner -->
+        <div id="statusBanner" class="hidden mb-5 px-4 py-3 rounded-xl border text-sm"></div>
+
+        <!-- Search & Filters Box -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 md:p-5 shadow-xl mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <!-- Search Input -->
+                <div class="md:col-span-5 relative">
+                    <label class="block text-xs text-slate-400 mb-1">ค้นหา (ชื่อการ์ด / No / Password)</label>
+                    <input id="searchInput" type="text" placeholder="เช่น Blue-Eyes, 001, 89631139..."
+                 class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition" />
+                    <span class="absolute left-3 top-8 text-slate-500">🔍</span>
+                </div>
+
+                <!-- Card Type Filter -->
+                <div class="md:col-span-2">
+                    <label class="block text-xs text-slate-400 mb-1">Card Type</label>
+                    <select id="filterCardType" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
+            <option value="">ทั้งหมด</option>
+          </select>
+                </div>
+
+                <!-- Monster Type Filter -->
+                <div class="md:col-span-2">
+                    <label class="block text-xs text-slate-400 mb-1">Type</label>
+                    <select id="filterType" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
+            <option value="">ทั้งหมด</option>
+          </select>
+                </div>
+
+                <!-- Alignment Filter -->
+                <div class="md:col-span-3">
+                    <label class="block text-xs text-slate-400 mb-1">Alignment (ธาตุ)</label>
+                    <select id="filterAlignment" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
+            <option value="">ทั้งหมด</option>
+          </select>
+                </div>
+            </div>
+
+            <!-- Second Row Filters & Sort -->
+            <div class="grid grid-cols-2 md:grid-cols-12 gap-3 mt-3 pt-3 border-t border-slate-800/80 items-end">
+                <div class="md:col-span-2">
+                    <label class="block text-xs text-slate-400 mb-1">Level</label>
+                    <select id="filterLevel" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
+            <option value="">ทุก Level</option>
+          </select>
+                </div>
+
+                <div class="md:col-span-3">
+                    <label class="block text-xs text-slate-400 mb-1">เรียงตาม</label>
+                    <select id="sortBy" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
+            <option value="no_asc">No (น้อย → มาก)</option>
+            <option value="atk_desc">ATK (มาก → น้อย)</option>
+            <option value="def_desc">DEF (มาก → น้อย)</option>
+            <option value="dc_asc">DC (น้อย → มาก)</option>
+            <option value="dc_desc">DC (มาก → น้อย)</option>
+            <option value="level_desc">Level (มาก → น้อย)</option>
+            <option value="name_asc">ชื่อการ์ด (A → Z)</option>
+          </select>
+                </div>
+
+                <div class="col-span-2 md:col-span-7 flex items-center justify-between md:justify-end gap-3">
+                    <span id="resultCount" class="text-xs md:text-sm text-slate-400">กำลังโหลด...</span>
+                    <button onclick="resetFilters()" class="px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            ล้างตัวกรอง
+          </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div id="loadingState" class="hidden py-20 text-center">
+            <div
+                class="inline-block w-10 h-10 border-4 border-amber-500/30 border-t-amber-400 rounded-full animate-spin mb-3">
+            </div>
+            <p class="text-slate-400 text-sm">กำลังดึงข้อมูลการ์ดจาก Google Sheet...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden py-16 text-center bg-slate-900/40 border border-slate-800/60 rounded-2xl">
+            <p class="text-3xl mb-2">🃏</p>
+            <p class="text-slate-300 font-medium">ไม่พบการ์ดที่ตรงกับเงื่อนไขการค้นหา</p>
+            <button onclick="resetFilters()" class="mt-3 px-4 py-1.5 text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg hover:bg-amber-500/30 transition">
+        แสดงการ์ดทั้งหมด
+      </button>
+        </div>
+
+        <!-- Card Grid View -->
+        <section id="cardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></section>
+
+        <!-- Table View -->
+        <section id="tableView"
+            class="hidden overflow-x-auto bg-slate-900/80 border border-slate-800 rounded-2xl shadow-xl">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-950/90 text-amber-300/90 text-xs uppercase border-b border-slate-800">
+                        <th class="py-3 px-3">No</th>
+                        <th class="py-3 px-3">Card</th>
+                        <th class="py-3 px-3">DC</th>
+                        <th class="py-3 px-3">Card type</th>
+                        <th class="py-3 px-3">Type</th>
+                        <th class="py-3 px-3">Alignment</th>
+                        <th class="py-3 px-3 text-center">Lv</th>
+                        <th class="py-3 px-3 text-right">ATK</th>
+                        <th class="py-3 px-3 text-right">DEF</th>
+                        <th class="py-3 px-3">Password</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-5 right-5 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        คัดลอกรหัสแล้ว!
+    </div>
+
+    <script>
+        // =========================================================================
+    // วางลิงก์ Google Sheet (CSV) ของคุณตรงนี้ครับ
+    // =========================================================================
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbdsffooTuU7ZwVxoKOyzzXKZXqcfNzxBYrbw0u6YS2u-NfzpPJzYFKqHrnhjup8sjW-9VJrIEm7gt/pub?gid=2078271866&single=true&output=csv";
+
+    let allCards = [];
+    let filteredCards = [];
+    let isTableView = false;
+
+    function getAlignmentBadge(alignment) {
+      if (!alignment || alignment === "-" || alignment === "") {
+        return `<span class="text-slate-500 text-xs">-</span>`;
+      }
+      const key = alignment.trim().toLowerCase();
+      const colors = {
+        light: "bg-yellow-500/15 text-yellow-300 border-yellow-500/40",
+        dark: "bg-purple-500/15 text-purple-300 border-purple-500/40",
+        shadow: "bg-purple-500/15 text-purple-300 border-purple-500/40",
+        fiend: "bg-rose-500/15 text-rose-300 border-rose-500/40",
+        dreams: "bg-pink-500/15 text-pink-300 border-pink-500/40",
+        fire: "bg-orange-500/15 text-orange-300 border-orange-500/40",
+        water: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40",
+        forest: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+        wind: "bg-teal-500/15 text-teal-300 border-teal-500/40",
+        earth: "bg-amber-700/25 text-amber-300 border-amber-600/40",
+        thunder: "bg-indigo-500/15 text-indigo-300 border-indigo-500/40",
+        divine: "bg-amber-400/20 text-amber-200 border-amber-400/50"
+      };
+      const cls = colors[key] || "bg-slate-700/40 text-slate-300 border-slate-600";
+      return `<span class="inline-block px-2 py-0.5 text-[11px] font-medium rounded-full border ${cls}">${escapeHtml(alignment)}</span>`;
+    }
+
+    function getCardTypeAccent(cardType) {
+      const t = (cardType || "").toLowerCase();
+      if (t.includes("magic") || t.includes("spell")) return "border-l-4 border-l-emerald-500";
+      if (t.includes("trap")) return "border-l-4 border-l-pink-500";
+      if (t.includes("ritual")) return "border-l-4 border-l-sky-500";
+      return "border-l-4 border-l-amber-500";
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showBanner(type, message) {
+      const banner = document.getElementById("statusBanner");
+      banner.className = "mb-5 px-4 py-3 rounded-xl border text-sm";
+      if (type === "error") {
+        banner.classList.add("bg-red-500/10", "border-red-500/30", "text-red-200");
+      } else {
+        banner.classList.add("bg-amber-500/10", "border-amber-500/30", "text-amber-200");
+      }
+      banner.innerHTML = message;
+    }
+
+    function loadCsvData() {
+      if (!CSV_URL || !CSV_URL.startsWith("http")) {
+        document.getElementById("resultCount").textContent = "ยังไม่ได้ตั้งค่า URL";
+        showBanner("warn", "⚠️ กรุณาเปิดไฟล์ <code>index.html</code> แล้วนำลิงก์ Google Sheet CSV ไปใส่ในตัวแปร <code>CSV_URL</code> ก่อนใช้งาน");
+        return;
+      }
+
+      document.getElementById("statusBanner").classList.add("hidden");
+      const loading = document.getElementById("loadingState");
+      loading.classList.remove("hidden");
+      document.getElementById("cardGrid").innerHTML = "";
+      document.getElementById("tableBody").innerHTML = "";
+
+      // เพิ่ม timestamp เพื่อป้องกัน browser cache เวลาอัปเดตข้อมูลใน Sheet
+      const fetchUrl = CSV_URL + (CSV_URL.includes("?") ? "&" : "?") + "_t=" + Date.now();
+
+      Papa.parse(fetchUrl, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          loading.classList.add("hidden");
+          if (!results.data || results.data.length === 0) {
+            showBanner("error", "ไม่พบข้อมูลในไฟล์ CSV กรุณาตรวจสอบลิงก์หรือหัวตารางใน Google Sheet");
+            return;
+          }
+
+          allCards = results.data.map(row => {
+            const clean = {};
+            for (const key in row) {
+              clean[key.trim()] = (row[key] ?? "").toString().trim();
+            }
+            return clean;
+          });
+
+          populateFilterOptions();
+          applyFilters();
+        },
+        error: function(err) {
+          loading.classList.add("hidden");
+          console.error(err);
+          showBanner("error", "❌ ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ กรุณาตรวจสอบว่าได้ตั้งค่า Publish to web เป็น CSV แล้ว");
+        }
+      });
+    }
+
+    function reloadData() {
+      loadCsvData();
+    }
+
+    function populateFilterOptions() {
+      const getUnique = (field) => {
+        const set = new Set();
+        allCards.forEach(c => {
+          const val = c[field];
+          if (val && val !== "-" && val !== "") set.add(val);
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      };
+
+      fillSelect("filterCardType", getUnique("Card type"), "ทั้งหมด");
+      fillSelect("filterType", getUnique("Type"), "ทั้งหมด");
+      fillSelect("filterAlignment", getUnique("Alignment"), "ทั้งหมด");
+      fillSelect("filterLevel", getUnique("Level"), "ทุก Level");
+    }
+
+    function fillSelect(id, items, defaultLabel) {
+      const select = document.getElementById(id);
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">${defaultLabel}</option>` + 
+        items.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("");
+      if (items.includes(currentVal)) select.value = currentVal;
+    }
+
+    function parseNum(val) {
+      const n = parseInt(String(val).replace(/[^0-9-]/g, ""), 10);
+      return isNaN(n) ? -1 : n;
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const fCardType = document.getElementById("filterCardType").value;
+      const fType = document.getElementById("filterType").value;
+      const fAlign = document.getElementById("filterAlignment").value;
+      const fLevel = document.getElementById("filterLevel").value;
+      const sortBy = document.getElementById("sortBy").value;
+
+      filteredCards = allCards.filter(c => {
+        const matchQuery = !q ||
+          (c.Card || "").toLowerCase().includes(q) ||
+          (c.No || "").toLowerCase().includes(q) ||
+          (c.Password || "").toLowerCase().includes(q);
+        const matchCardType = !fCardType || c["Card type"] === fCardType;
+        const matchType = !fType || c.Type === fType;
+        const matchAlign = !fAlign || c.Alignment === fAlign;
+        const matchLevel = !fLevel || c.Level === fLevel;
+
+        return matchQuery && matchCardType && matchType && matchAlign && matchLevel;
+      });
+
+      filteredCards.sort((a, b) => {
+        switch (sortBy) {
+          case "no_asc": return parseNum(a.No) - parseNum(b.No);
+          case "atk_desc": return parseNum(b.ATK) - parseNum(a.ATK);
+          case "def_desc": return parseNum(b.DEF) - parseNum(a.DEF);
+          case "dc_asc": return (parseNum(a.DC) === -1 ? 99999 : parseNum(a.DC)) - (parseNum(b.DC) === -1 ? 99999 : parseNum(b.DC));
+          case "dc_desc": return parseNum(b.DC) - parseNum(a.DC);
+          case "level_desc": return parseNum(b.Level) - parseNum(a.Level);
+          case "name_asc": return (a.Card || "").localeCompare(b.Card || "");
+          default: return 0;
+        }
+      });
+
+      renderResults();
+    }
+
+    function renderResults() {
+      document.getElementById("resultCount").textContent = `พบ ${filteredCards.length.toLocaleString()} / ${allCards.length.toLocaleString()} ใบ`;
+
+      const emptyState = document.getElementById("emptyState");
+      const grid = document.getElementById("cardGrid");
+      const table = document.getElementById("tableView");
+
+      if (filteredCards.length === 0) {
+        emptyState.classList.remove("hidden");
+        grid.classList.add("hidden");
+        table.classList.add("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      if (isTableView) {
+        grid.classList.add("hidden");
+        table.classList.remove("hidden");
+        renderTable();
+      } else {
+        table.classList.add("hidden");
+        grid.classList.remove("hidden");
+        renderCards();
+      }
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardGrid");
+      const displayList = filteredCards.slice(0, 300);
+
+      grid.innerHTML = displayList.map(c => {
+        const stars = parseNum(c.Level) > 0 && parseNum(c.Level) <= 12
+          ? `<span class="text-amber-400 text-xs" title="Level ${escapeHtml(c.Level)}">★ ${escapeHtml(c.Level)}</span>`
+          : `<span class="text-slate-500 text-xs">Lv -</span>`;
+
+        const hasPassword = c.Password && c.Password !== "-" && c.Password !== "";
+
+        return `
+          <article class="bg-slate-900/90 border border-slate-800 ${getCardTypeAccent(c["Card type"])} rounded-xl p-4 card-glow transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                <span class="font-mono bg-slate-950 px-2 py-0.5 rounded border border-slate-800">#${escapeHtml(c.No || "-")}</span>
+                <span class="font-medium text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded">DC: ${escapeHtml(c.DC || "-")}</span>
+              </div>
+
+              <h2 class="text-base font-bold text-slate-100 leading-snug mb-2">${escapeHtml(c.Card || "Unknown Card")}</h2>
+
+              <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                <span class="px-2 py-0.5 text-[11px] rounded-md bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(c["Card type"] || "-")}</span>
+                ${c.Type && c.Type !== c["Card type"] ? `<span class="px-2 py-0.5 text-[11px] rounded-md bg-slate-800/60 text-slate-300 border border-slate-700/70">${escapeHtml(c.Type)}</span>` : ""}
+                ${getAlignmentBadge(c.Alignment)}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+              <div class="flex items-center justify-between text-sm">
+                <div>${stars}</div>
+                <div class="font-mono text-xs sm:text-sm">
+                  <span class="text-rose-400 font-semibold">ATK ${escapeHtml(c.ATK || "-")}</span>
+                  <span class="text-slate-600 mx-1">/</span>
+                  <span class="text-blue-400 font-semibold">DEF ${escapeHtml(c.DEF || "-")}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <span class="text-[11px] text-slate-400">PW: <strong class="font-mono text-amber-300 tracking-wider ml-1">${escapeHtml(c.Password || "-")}</strong></span>
+                ${hasPassword ? `
+                  <button onclick="copyPassword('${escapeHtml(c.Password)}')" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-300 transition">
+                    คัดลอก
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      if (filteredCards.length > 300) {
+        grid.innerHTML += `<div class="col-span-full text-center py-4 text-xs text-slate-400">แสดงผล 300 ใบแรก กรุณาพิมพ์ค้นหาหรือใช้ตัวกรองเพื่อเจาะจงการ์ด</div>`;
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      const displayList = filteredCards.slice(0, 500);
+
+      tbody.innerHTML = displayList.map(c => `
+        <tr class="hover:bg-slate-800/50 transition">
+          <td class="py-2.5 px-3 font-mono text-xs text-slate-400">${escapeHtml(c.No)}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-100">${escapeHtml(c.Card)}</td>
+          <td class="py-2.5 px-3 text-sky-300 font-mono text-xs">${escapeHtml(c.DC)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-300">${escapeHtml(c["Card type"])}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-300">${escapeHtml(c.Type)}</td>
+          <td class="py-2.5 px-3">${getAlignmentBadge(c.Alignment)}</td>
+          <td class="py-2.5 px-3 text-center text-amber-400 text-xs">${escapeHtml(c.Level)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-rose-400">${escapeHtml(c.ATK)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-blue-400">${escapeHtml(c.DEF)}</td>
+          <td class="py-2.5 px-3 font-mono text-xs text-amber-300">
+            ${c.Password && c.Password !== "-" ? `<button onclick="copyPassword('${escapeHtml(c.Password)}')" class="hover:underline" title="คลิกเพื่อคัดลอก">${escapeHtml(c.Password)} 📋</button>` : "-"}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleView() {
+      isTableView = !isTableView;
+      document.getElementById("viewToggleBtn").textContent = isTableView ? "🃏 มุมมองการ์ด" : "📋 มุมมองตาราง";
+      renderResults();
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterCardType").value = "";
+      document.getElementById("filterType").value = "";
+      document.getElementById("filterAlignment").value = "";
+      document.getElementById("filterLevel").value = "";
+      document.getElementById("sortBy").value = "no_asc";
+      applyFilters();
+    }
+
+    function copyPassword(pw) {
+      navigator.clipboard.writeText(pw).then(() => {
+        const toast = document.getElementById("toast");
+        toast.textContent = `คัดลอกรหัส ${pw} แล้ว!`;
+        toast.classList.remove("translate-y-20", "opacity-0");
+        setTimeout(() => {
+          toast.classList.add("translate-y-20", "opacity-0");
+        }, 2000);
+      });
+    }
+
+    ["searchInput", "filterCardType", "filterType", "filterAlignment", "filterLevel", "sortBy"].forEach(id => {
+      const eventType = id === "searchInput" ? "input" : "change";
+      document.getElementById(id).addEventListener(eventType, applyFilters);
+    });
+
+    window.addEventListener("DOMContentLoaded", loadCsvData);
+    </script>
+</body>
+
+</html>
