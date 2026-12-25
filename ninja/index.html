@@ -64,19 +64,6 @@ interface Stats { hp: number; atk: number; def: number; spd: number; crit: numbe
 // ===== Skill =====
 type StatusKind = 'burn' | 'stun';
 interface Inflict { kind: StatusKind; chance: number; turns: number; power: number } // power ของ burn = % ของ maxHP ต่อเทิร์น
-interface Skill {
-  id: string;
-  name: string;
-  kind: 'active' | 'passive';
-  chance: number;          // active: โอกาสออกสกิลต่อเทิร์น
-  power: number;           // active: ตัวคูณดาเมจ
-  inflict?: Inflict;
-  bonus?: Partial<Stats>;  // passive: hp/atk/def/spd = +%, crit/dodge = +ค่าตรง
-  desc: string;
-}
-const MIN_LOADOUT = 4;
-const MAX_LOADOUT = 6;
-
 // ===== Look / Outfit =====
 type SpriteShape = 'round' | 'square' | 'diamond';
 interface OutfitBase { id: string; name: string; shape: SpriteShape; hue: number; bias: Partial<Stats> }
@@ -94,9 +81,10 @@ type EventBody =
   | { type: 'status'; target: Side; kind: StatusKind; turns: number }
   | { type: 'dot'; target: Side; dmg: number }
   | { type: 'stunned'; actor: Side }
+  | { type: 'proc'; side: Side; name: string; heal?: boolean }
   | { type: 'end'; winner: Side };
 // ทุก event พก snapshot HP ไว้ → Skip/ย้อนหลังแสดงผลได้ทันทีโดยไม่ต้องคำนวณใหม่
-type BattleEvent = EventBody & { hp: Record<Side, number> };
+type BattleEvent = EventBody & { hp: Record<Side, number>; ck: Record<Side, number>; fl: Record<Side, { burn: number; stun: number }> };
 
 interface BattleResult { seed: number; winner: Side; events: BattleEvent[]; fighters: Record<Side, Fighter> }
 
@@ -131,16 +119,31 @@ function makeRng(seed: number) {
 const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
 
 // ===== Data =====
-const SKILLS: Skill[] = [
-  { id: 'shuriken', name: 'ดาวกระจาย', kind: 'active', chance: 0.4, power: 1.4, desc: 'ขว้างดาวกระจาย 140%' },
-  { id: 'fire', name: 'คาถาไฟ', kind: 'active', chance: 0.3, power: 1.7, inflict: { kind: 'burn', chance: 0.6, turns: 3, power: 0.05 }, desc: '170% + ติดไฟ 3 เทิร์น' },
-  { id: 'thunder', name: 'พันปักษา', kind: 'active', chance: 0.2, power: 2.1, inflict: { kind: 'stun', chance: 0.45, turns: 1, power: 0 }, desc: '210% + มึนงง 1 เทิร์น' },
-  { id: 'rasen', name: 'เกลียวจักระ', kind: 'active', chance: 0.12, power: 3.2, desc: 'ท่าไม้ตาย 320%' },
-  { id: 'iron', name: 'กายเหล็ก', kind: 'passive', chance: 0, power: 0, bonus: { def: 0.3, hp: 0.1 }, desc: 'DEF +30%, HP +10%' },
-  { id: 'swift', name: 'ฝีเท้าเงา', kind: 'passive', chance: 0, power: 0, bonus: { spd: 0.2, dodge: 0.06 }, desc: 'SPD +20%, หลบ +6%' },
-  { id: 'focus', name: 'สมาธิ', kind: 'passive', chance: 0, power: 0, bonus: { atk: 0.12, crit: 0.1 }, desc: 'ATK +12%, คริ +10%' },
-  { id: 'vital', name: 'ชีพจรยาว', kind: 'passive', chance: 0, power: 0, bonus: { hp: 0.25 }, desc: 'HP +25%' },
+// ข้อมูลตามรายการสกิลภาษาไทย 10 สาย · 1 เทิร์น ≈ 4 วินาทีของต้นฉบับ
+type Timing = 'normal' | 'follow' | 'before' | 'start' | 'hurt' | 'foe' | 'death';
+const TIMING: Record<Timing, string> = { normal: 'สกิลปกติ', follow: 'โจมตีต่อเนื่อง', before: 'ก่อนโจมตี', start: 'เริ่มการต่อสู้', hurt: 'เมื่อถูกโจมตี', foe: 'ก่อนศัตรูโจมตี', death: 'เมื่อตาย' };
+const EL = ['คาถาไฟ', 'คาถาน้ำ', 'คาถาดิน', 'คาถาสายฟ้า', 'คาถาลม', 'วิชาท่าร่าง', 'วิชาอาวุธลับ', 'วิชาปิดผนึก', 'วิชาภาพลวงตา', 'วิชาแพทย์'];
+const FIVE = EL.slice(0, 5);
+const MIN_LOADOUT = 0, MAX_LOADOUT = 6;
+const CK_MAX = 100, CK_COST = 14;
+// [id, ชื่อ, ช่วงเวลา, โอกาส %, พลัง, เสียจักรา, ครั้งเดียว, คำอธิบาย]
+type Row = [string, string, Timing, number, number, 0 | 1, 0 | 1, string];
+const ROWS: Row[][] = [
+  [['fireball', 'ลูกบอลไฟยักษ์', 'normal', 33, 1.3, 1, 0, '130% เผาศัตรูที่เมาเหล้า'], ['firewall', 'ม่านแห่งไฟ', 'hurt', 38, 0.4, 1, 0, 'สวน 40% เผาศัตรูที่เมาเหล้า'], ['boil', 'คาถาเลือดระอุ', 'before', 32, 0, 1, 1, 'โอกาสออกสกิล +20% 5 เทิร์น แต่ใช้จักราแล้วเจ็บ'], ['sunset', 'วิชาอาทิตย์อัสดง', 'start', 100, 0, 1, 1, 'คาถาห้าธาตุมีโอกาสแรง 2 เท่า']],
+  [['mist', 'หมอกทมิฬ', 'start', 100, 0, 1, 1, 'มีโอกาสชิงโจมตีตัดหน้า กันติดไฟทั้งสองฝ่าย'], ['dragon', 'ระเบิดมังกรวารี', 'foe', 43, 0, 1, 0, 'เมื่อติดสถานะผิดปกติ: สกัดและทำให้มึนงง (3 ครั้ง)'], ['prison', 'คุกน้ำ', 'normal', 26, 0, 1, 0, 'แช่แข็งจนกว่าจะถูกตี ตีครั้งถัดไป x2'], ['prayer', 'คาถาภาวนาวารี', 'hurt', 28, 0, 1, 1, 'อมตะ 2 เทิร์น']],
+  [['mud', 'ดินโคลนทรายดูด', 'foe', 32, 0, 1, 1, 'ศัตรูช้าลง 50% 3 เทิร์น'], ['clay', 'ระเบิดดินเหนียว', 'before', 36, 0, 1, 1, '3 เทิร์นต่อมาระเบิดเท่าดาเมจที่ศัตรูโดน'], ['earthjail', 'คุกพสุธา', 'follow', 18, 0, 0, 0, 'ดูดจักรา 3% ลดเกราะ 50%'], ['sandwall', 'กำแพงทราย', 'hurt', 19, 0, 0, 0, 'สะท้อนดาเมจ 60% (ใช้คู่สลับร่างไม่ได้)']],
+  [['bolt', 'อัสนีบาต', 'follow', 24, 0.8, 1, 0, '80% ทำให้ช้าลง'], ['field', 'ม่านสายฟ้า', 'foe', 24, 0, 1, 1, 'โล่ดูดดาเมจ ฟื้นจากคาถาสายฟ้า กันกิเลน'], ['chidori', 'พันปักษา', 'normal', 17, 1.6, 1, 0, '160% ทำให้ช้าลง'], ['kirin', 'กิเลน', 'start', 100, 0, 1, 1, 'เมฆสายฟ้าสุ่มผ่าทั้งสองฝ่าย 7% HP']],
+  [['flicker', 'ก้าวพริบตา', 'before', 20, 0, 1, 0, 'โจมตีเพิ่ม 1 รอบ แรง 65%'], ['whirl', 'วังวนวาตะ', 'hurt', 22, 1.44, 1, 0, 'สวนกลับ 144%'], ['vacuum', 'คลื่นสูญญากาศ', 'follow', 27, 1.08, 1, 0, 'โจมตีต่อเนื่อง 108%'], ['rasen', 'กระสุนวงจักร', 'normal', 26, 1.8, 1, 0, '180% สะท้อนเข้าตัว 30%']],
+  [['lotus', 'บัวบานภายนอก', 'normal', 23, 2.5, 0, 0, '250% แล้วอ่อนแอ 2 เทิร์น'], ['elephant', 'วิชาพลังช้างสาร', 'normal', 15, 1, 0, 0, '100% + 7% HP ศัตรู มึนงง 2 เทิร์น'], ['palm', 'มวยอ่อนแปดทิศ', 'normal', 28, 1.5, 0, 0, '150% ศัตรูเสียจักรา 2 เท่า'], ['gates', 'แปดประตูด่านพลัง', 'hurt', 100, 0, 0, 0, 'โดนตีเร็วขึ้น 10% สูงสุด 8 ด่าน']],
+  [['puppet', 'หุ่นเชิดสังหาร', 'follow', 33, 0.48, 0, 1, '48% ติดพิษยาว'], ['bomb', 'ระเบิดสังหาร', 'normal', 33, 2.1, 0, 0, '210% อาจถูกปาคืน'], ['liquor', 'สุรามัวเมา', 'start', 100, 0, 0, 1, 'ศัตรูแม่นยำ -12% โดนคริ +3% ติดไฟได้'], ['web', 'พันธนาการแมงมุม', 'before', 37, 0, 0, 0, 'ศัตรูหลบ -6% 1 รอบ']],
+  [['heart', 'หัวใจสัตว์หาง', 'before', 50, 0, 0, 0, 'สุ่มลบสถานะผิดปกติ 1 อย่าง'], ['curse', 'อักขระฟ้า', 'start', 100, 0, 0, 1, 'HP หาย 1% พลังโจมตี +0.5%'], ['fiveseal', 'ผนึกห้าวิถี', 'normal', 27, 1, 1, 1, '100% ห้ามใช้คาถาห้าธาตุ 6 เทิร์น'], ['ghost', 'ผนึกวิญญาณซากอสูร', 'normal', 27, 1, 1, 1, '100% ดาเมจและการฟื้นฟูศัตรู -70%']],
+  [['vampire', 'สังหารลวงตา', 'normal', 28, 1, 1, 0, '100% ดูด 50% เป็น HP'], ['charm', 'คาถามหารัญจวญ', 'normal', 27, 0, 1, 1, 'ศัตรูที่มีบัฟหยุดโจมตี 4 เทิร์น'], ['swap', 'วิชาสลับร่าง', 'hurt', 17, 0, 0, 0, 'หลบการโจมตี 1 ครั้ง'], ['moon', 'อ่านจันทรา', 'follow', 28, 0, 1, 0, 'ศัตรูเสีย HP และจักรา 6%']],
+  [['mystic', 'วิชาแพทย์ลึกลับ', 'hurt', 22, 0, 1, 0, 'ฟื้น 11% ของ HP ที่เสีย'], ['prehealing', 'วิชาแพทย์ฟื้นพลัง', 'hurt', 31, 0, 1, 0, 'ฟื้น 3% สองรอบ (รวมกับแพทย์ลึกลับ 3 ครั้ง)'], ['blade', 'ดาบผลาญจักรา', 'normal', 24, 1, 1, 0, '100% เผาจักราศัตรู 15'], ['birth', 'แพทย์อักขระคืนชีพ', 'death', 100, 0, 1, 0, 'คืนชีพ 25% โอกาสลดตามเวลา']],
 ];
+interface Skill { id: string; name: string; el: string; timing: Timing; chance: number; power: number; cost: number; once: boolean; desc: string }
+const SKILLS: Skill[] = ROWS.flatMap((g, i) => g.map(([id, name, timing, c, power, ck, once, desc]) =>
+  ({ id, name, el: EL[i], timing, chance: c / 100, power, cost: ck * CK_COST, once: !!once, desc })));
+const EXCLUSIVE: [string, string][] = [['sunset', 'mist'], ['swap', 'sandwall']];
 const skillById = (id: string) => SKILLS.find(s => s.id === id)!;
 
 const OUTFIT_BASES: OutfitBase[] = [
@@ -177,7 +180,6 @@ function buildPlayer(save: SaveData): Fighter {
   st = { ...st, hp: st.hp * m, atk: st.atk * m, def: st.def * m };
   if (base) st = applyBonus(st, base.bias);
   const skills = save.loadout.map(skillById);
-  skills.filter(s => s.kind === 'passive').forEach(p => (st = applyBonus(st, p.bonus ?? {})));
   return {
     side: 'A', name: 'นินจาของคุณ', stats: round(st), skills,
     look: { kind: base?.id ?? 'leaf', shape: base?.shape ?? 'round', hue: base?.hue ?? 200, rarity, scale: 1 },
@@ -191,8 +193,8 @@ function buildEnemy(floor: number, mode: Mode, seed: number): Fighter {
   let st = baseStats(lv);
   const k = boss ? 1.6 : 0.85;
   st = { ...st, hp: st.hp * k * (boss ? 1.4 : 1), atk: st.atk * k, def: st.def * k, crit: st.crit + (boss ? 0.07 : 0) };
-  const actives = SKILLS.filter(s => s.kind === 'active');
-  const skills = boss ? actives.slice(1) : [actives[Math.floor(r() * actives.length)]];
+  const actives = SKILLS.filter(k => k.timing === 'normal' && k.power > 0);
+  const skills = boss ? ['fireball', 'chidori', 'bolt', 'sandwall'].map(skillById) : [actives[Math.floor(r() * actives.length)]];
   const base = OUTFIT_BASES[Math.floor(r() * OUTFIT_BASES.length)];
   const rarity: Rarity = boss ? (floor >= 20 ? 'orange' : 'purple') : RARITIES[Math.min(3, Math.floor(floor / 10))];
   return {
@@ -204,68 +206,188 @@ function buildEnemy(floor: number, mode: Mode, seed: number): Fighter {
 // ===== Deterministic battle (ATB gauge) =====
 const GAUGE_FULL = 1000;
 const MAX_ACTIONS = 200;
+// สถานะนับเป็นเทิร์นของผู้ที่ติด
+const DEBUFFS = ['burn', 'poison', 'slow', 'weak', 'drunk', 'armor', 'ckx2', 'seal', 'curse', 'stun', 'charm'] as const;
 
 function simulateBattle(a: Fighter, b: Fighter, seed: number): BattleResult {
   const rng = makeRng(seed);
   const F: Record<Side, Fighter> = { A: a, B: b };
-  const hp: Record<Side, number> = { A: a.stats.hp, B: b.stats.hp };
-  const gauge: Record<Side, number> = { A: 0, B: 0 };
-  const status: Record<Side, Partial<Record<StatusKind, { turns: number; power: number }>>> = { A: {}, B: {} };
+  const mk = (f: Fighter) => ({ hp: f.stats.hp, ck: CK_MAX, gauge: 0, t: {} as Record<string, number>, used: {} as Record<string, number>, shield: 0, gates: 0, burnDmg: 0, bombDmg: 0 });
+  const S = { A: mk(a), B: mk(b) };
   const events: BattleEvent[] = [];
-  const push = (e: Omit<BattleEvent, 'hp'> & Record<string, unknown>) => events.push({ ...(e as any), hp: { ...hp } });
   const other = (s: Side): Side => (s === 'A' ? 'B' : 'A');
-  let winner: Side | null = null;
+  let winner: Side | null = null, turn = 0;
 
-  for (let n = 0; n < MAX_ACTIONS && !winner; n++) {
-    // เติมเกจจนมีคนเต็ม (คำนวณเป็นก้าวเดียว ไม่วนทีละ tick)
-    const need = (s: Side) => (GAUGE_FULL - gauge[s]) / F[s].stats.spd;
-    const step = Math.max(0, Math.min(need('A'), need('B')));
-    gauge.A += F.A.stats.spd * step;
-    gauge.B += F.B.stats.spd * step;
-    const actor: Side = gauge.A >= gauge.B ? 'A' : 'B'; // เสมอ → ฝั่ง A ได้ก่อน
-    gauge[actor] -= GAUGE_FULL;
-    const target = other(actor);
-    const st = status[actor];
+  const push = (e: any) => events.push({ ...e, hp: { A: S.A.hp, B: S.B.hp }, ck: { A: S.A.ck, B: S.B.ck },
+    fl: { A: { burn: S.A.t.burn ?? 0, stun: (S.A.t.stun ?? 0) + (S.A.t.freeze ?? 0) + (S.A.t.charm ?? 0) }, B: { burn: S.B.t.burn ?? 0, stun: (S.B.t.stun ?? 0) + (S.B.t.freeze ?? 0) + (S.B.t.charm ?? 0) } } });
+  const note = (side: Side, name: string, heal = false) => push({ type: 'proc', side, name, heal });
+  const own = (s: Side, id: string) => F[s].skills.find(k => k.id === id);
+  const mist = () => !!(S.A.t.mist || S.B.t.mist);
 
-    // Burn ทำดาเมจตอนต้นเทิร์น
-    if (st.burn) {
-      const dmg = Math.max(1, Math.round(F[actor].stats.hp * st.burn.power));
-      hp[actor] = Math.max(0, hp[actor] - dmg);
-      push({ type: 'dot', target: actor, dmg });
-      if (--st.burn.turns <= 0) delete st.burn;
-      if (hp[actor] <= 0) { winner = target; break; }
+  const heal = (s: Side, v: number, name: string) => {
+    S[s].hp = Math.min(F[s].stats.hp, S[s].hp + Math.round(v * (S[s].t.curse ? 0.3 : 1)));
+    note(s, name, true);
+  };
+  const lose = (s: Side, v: number) => { const d = Math.max(1, Math.round(v)); S[s].hp = Math.max(0, S[s].hp - d); return d; };
+  const down = (s: Side) => {
+    if (S[s].hp > 0) return false;
+    const k = own(s, 'birth');
+    if (k && S[s].ck >= k.cost && rng() < Math.max(0.1, 1 - turn * 0.06)) {
+      S[s].ck -= k.cost; heal(s, F[s].stats.hp * 0.25, k.name); return S[s].hp <= 0;
     }
-    // Stun ข้ามเทิร์น
-    if (st.stun) {
-      push({ type: 'stunned', actor });
-      if (--st.stun.turns <= 0) delete st.stun;
-      continue;
+    return true;
+  };
+
+  // ลองใช้สกิล: ตรวจจักรา/ครั้งเดียว/ผนึก แล้วสุ่มตามโอกาส
+  const tryUse = (s: Side, id: string) => {
+    const k = own(s, id), me = S[s];
+    if (!k || (k.once && me.used[id]) || (me.t.seal && FIVE.includes(k.el))) return null;
+    const cost = k.cost * (me.t.ckx2 ? 2 : 1);
+    if (me.ck < cost || rng() >= k.chance + (me.t.boil && k.chance < 1 ? 0.2 : 0)) return null;
+    me.ck -= cost; me.used[id] = (me.used[id] ?? 0) + 1;
+    if (me.t.boil && cost) lose(s, F[s].stats.hp * 0.03);
+    return k;
+  };
+
+  // โจมตี 1 ครั้ง (counter = สวนกลับ ไม่เปิดปฏิกิริยาซ้ำ)
+  const strike = (s: Side, k: Skill | null, mult = 1, counter = false) => {
+    const o = other(s), me = S[s], foe = S[o], A = F[s].stats, T = F[o].stats;
+    const dodge = Math.min(0.6, Math.max(0, T.dodge - (foe.t.web ? 0.06 : 0) + (me.t.drunk ? 0.12 : 0)));
+    if (!foe.t.freeze && rng() < dodge) { push({ type: 'dodge', actor: s, target: o }); return; }
+    const frozen = !!foe.t.freeze;
+    if (!frozen) {
+      if (foe.t.immune) { note(o, 'อมตะ'); return; }
+      if (!counter && tryUse(o, 'prayer')) { foe.t.immune = 2; note(o, 'คาถาภาวนาวารี'); return; }
+      if (!counter && tryUse(o, 'swap')) { note(o, 'วิชาสลับร่าง'); return; }
     }
+    const crit = rng() < Math.min(0.8, A.crit + (foe.t.drunk ? 0.03 : 0));
+    const sun = !!(me.t.sun && k && FIVE.includes(k.el) && rng() < Math.min(0.5, 0.1 + turn * 0.02));
+    const cursed = own(s, 'curse') ? 1 + 0.5 * (1 - me.hp / A.hp) : 1;
+    let raw = (A.atk * (k ? k.power : 1) * cursed * (0.9 + rng() * 0.2) - T.def * (foe.t.armor ? 0.3 : 0.6)) * (crit ? 1.8 : 1) * (sun ? 2 : 1) * mult;
+    if (k?.id === 'elephant') raw += T.hp * 0.07;
+    raw = Math.max(1, raw) * (frozen ? 2 : 1) * (me.t.curse ? 0.3 : 1);
+    delete foe.t.freeze;
+    const soak = Math.min(foe.shield, raw); foe.shield -= soak;
+    if (soak) note(o, 'โล่สายฟ้า');
+    if (raw - soak <= 0) return;
+    const dmg = lose(o, raw - soak);
+    if (foe.t.bomb) foe.bombDmg += dmg;
+    if (k?.el === 'คาถาสายฟ้า' && me.used.field) me.shield += Math.floor(dmg / 3);
+    push({ type: 'hit', actor: s, target: o, dmg, crit });
 
-    // สุ่มออกสกิล active ตามลำดับช่อง
-    const skill = F[actor].skills.find(s => s.kind === 'active' && rng() < s.chance);
-    push({ type: 'act', actor, skill: skill?.name });
-
-    const T = F[target].stats;
-    if (rng() < Math.min(0.6, T.dodge)) { push({ type: 'dodge', actor, target }); continue; }
-
-    const A = F[actor].stats;
-    const crit = rng() < Math.min(0.8, A.crit);
-    const raw = A.atk * (skill?.power ?? 1) * (0.9 + rng() * 0.2);
-    const dmg = Math.max(1, Math.round((raw - T.def * 0.6) * (crit ? 1.8 : 1)));
-    hp[target] = Math.max(0, hp[target] - dmg);
-    push({ type: 'hit', actor, target, dmg, crit });
-
-    if (skill?.inflict && hp[target] > 0 && rng() < skill.inflict.chance) {
-      const { kind, turns, power } = skill.inflict;
-      status[target][kind] = { turns, power };
-      push({ type: 'status', target, kind, turns });
+    if (k) switch (k.id) {
+      case 'fireball': case 'firewall': if (foe.t.drunk && !mist()) { foe.t.burn = 3; foe.burnDmg = A.atk * k.power * 0.4; } break;
+      case 'bolt': case 'chidori': foe.t.slow = 1; break;
+      case 'rasen': lose(s, dmg * 0.3); note(s, 'แรงสะท้อน'); break;
+      case 'lotus': me.t.weak = 2; break;
+      case 'elephant': foe.t.stun = 2; delete foe.t.charm; break;
+      case 'palm': foe.t.ckx2 = 999; break;
+      case 'puppet': foe.t.poison = 15; break;
+      case 'fiveseal': foe.t.seal = 6; break;
+      case 'ghost': foe.t.curse = 6; break;
+      case 'vampire': heal(s, dmg * 0.5, k.name); break;
+      case 'blade': foe.ck = Math.max(0, foe.ck - CK_MAX * 0.15); note(o, 'จักราถูกเผา'); break;
     }
-    if (hp[target] <= 0) winner = actor;
+    if (counter || foe.hp <= 0) return;
+
+    // ปฏิกิริยาของผู้ถูกโจมตี
+    if (own(o, 'gates') && foe.gates < 8 && !foe.t.gateCd) { foe.gates++; foe.t.gateCd = 3; note(o, `เปิดด่านที่ ${foe.gates}`); }
+    if (tryUse(o, 'sandwall')) { note(o, 'กำแพงทราย'); lose(s, dmg * 0.6); }
+    if (tryUse(o, 'firewall')) { note(o, 'ม่านแห่งไฟ'); strike(o, skillById('firewall'), 1, true); }
+    if (tryUse(o, 'whirl')) { note(o, 'วังวนวาตะ'); strike(o, skillById('whirl'), 1, true); }
+    const medic = (foe.used.mystic ?? 0) + (foe.used.prehealing ?? 0);
+    if (medic < 3 && tryUse(o, 'mystic')) heal(o, (T.hp - foe.hp) * 0.11, 'วิชาแพทย์ลึกลับ');
+    else if (medic < 3 && !foe.t.regen && tryUse(o, 'prehealing')) { foe.t.regen = 2; note(o, 'เตรียมฟื้นพลัง'); }
+  };
+
+  const use = (s: Side, k: Skill) => {
+    const o = other(s), foe = S[o];
+    push({ type: 'act', actor: s, skill: k.name });
+    if (k.id === 'prison') { foe.t.freeze = 1; delete foe.t.burn; note(o, 'เยือกแข็ง'); }
+    else if (k.id === 'charm') { foe.t.charm = 4; note(o, 'เคลิบเคลิ้ม'); }
+    else if (k.id === 'moon') { lose(o, F[o].stats.hp * 0.06); foe.ck = Math.max(0, foe.ck - CK_MAX * 0.06); note(o, 'ภาพลวงตาฝันร้าย'); }
+    else if (k.id === 'earthjail') { foe.ck = Math.max(0, foe.ck - CK_MAX * 0.03); foe.t.armor = 999; note(o, 'เกราะลดลง'); }
+    else {
+      strike(s, k);
+      if (k.id === 'bomb' && rng() < Math.min(0.5, 0.1 + turn * 0.02)) { lose(s, F[s].stats.atk * 2.1); note(s, 'ระเบิดถูกปาคืน'); }
+    }
+  };
+  const over = () => {
+    for (const s of ['A', 'B'] as Side[]) if (!winner && down(s)) winner = other(s);
+    return !!winner;
+  };
+
+  // สกิลเริ่มการต่อสู้
+  for (const s of ['A', 'B'] as Side[]) for (const id of ['sunset', 'mist', 'kirin', 'liquor', 'curse']) {
+    if (id === 'curse' || !tryUse(s, id)) continue;
+    if (id === 'sunset') S[s].t.sun = 999;
+    if (id === 'mist') S[s].t.mist = 999;
+    if (id === 'liquor') S[other(s)].t.drunk = 999;
+    note(s, skillById(id).name);
   }
 
-  // หมดเวลา → ตัดสินจาก % HP ที่เหลือ
-  if (!winner) winner = hp.A / a.stats.hp >= hp.B / b.stats.hp ? 'A' : 'B';
+  for (let n = 0; n < MAX_ACTIONS && !winner; n++) {
+    const spd = (s: Side) => F[s].stats.spd * (1 + S[s].gates * 0.1) * (S[s].t.slow ? (S[s].t.slow > 1 ? 0.5 : 0.75) : 1);
+    const need = (s: Side) => (GAUGE_FULL - S[s].gauge) / spd(s);
+    const step = Math.max(0, Math.min(need('A'), need('B')));
+    S.A.gauge += spd('A') * step; S.B.gauge += spd('B') * step;
+    const s: Side = S.A.gauge >= S.B.gauge ? 'A' : 'B';
+    const o = other(s), me = S[s], foe = S[o];
+    me.gauge -= GAUGE_FULL; turn = Math.floor(n / 2);
+
+    if (me.t.burn && !mist()) push({ type: 'dot', target: s, dmg: lose(s, me.burnDmg) });
+    if (me.t.poison) push({ type: 'dot', target: s, dmg: lose(s, F[o].stats.atk * 0.2) });
+    if (me.t.regen) { me.t.regen--; heal(s, F[s].stats.hp * 0.03, 'วิชาแพทย์ฟื้นพลัง'); }
+    if (me.t.bomb === 1 && me.bombDmg) push({ type: 'dot', target: s, dmg: lose(s, me.bombDmg) });
+    if (me.used.kirin) {
+      const v = rng() < 0.5 ? s : o;
+      if (S[v].used.field && S[v].shield > 0) note(v, 'ม่านสายฟ้ากันกิเลน');
+      else { note(v, 'กิเลนฟาด'); lose(v, F[v].stats.hp * 0.07); }
+    }
+    if (over()) break;
+
+    const stuck = !!(me.t.stun || me.t.freeze || me.t.charm);
+    if (stuck) push({ type: 'stunned', actor: s });
+    else {
+      if (DEBUFFS.some(d => me.t[d]) && tryUse(s, 'heart')) {
+        const list = DEBUFFS.filter(d => me.t[d]);
+        delete me.t[list[Math.floor(rng() * list.length)]]; note(s, 'หัวใจสัตว์หาง');
+      }
+      if (tryUse(s, 'boil')) { me.t.boil = 5; note(s, 'คาถาเลือดระอุ'); }
+      if (tryUse(s, 'clay')) { foe.t.bomb = 4; foe.bombDmg = 0; note(s, 'ระเบิดดินเหนียว'); }
+      if (tryUse(s, 'web')) { foe.t.web = 1; note(s, 'พันธนาการแมงมุม'); }
+      const extra = !!tryUse(s, 'flicker');
+      if (extra) note(s, 'ก้าวพริบตา');
+
+      // ปฏิกิริยาก่อนศัตรูโจมตี
+      let stopped = false;
+      if (tryUse(o, 'field')) { foe.shield = F[o].stats.hp * 0.15; note(o, 'ม่านสายฟ้า'); }
+      if (tryUse(o, 'mud')) { me.t.slow = 3; note(o, 'ดินโคลนทรายดูด'); }
+      if (DEBUFFS.some(d => foe.t[d]) && (foe.used.dragon ?? 0) < 3 && tryUse(o, 'dragon')) { me.t.stun = 2; delete me.t.burn; stopped = true; note(o, 'ระเบิดมังกรวารี'); }
+      else if (foe.t.mist && !foe.t.stun && !foe.t.freeze && rng() < Math.min(0.5, 0.15 + turn * 0.02)) { stopped = true; note(o, 'ชิงโจมตีในหมอก'); strike(o, null, 1, true); }
+
+      for (let round = 0; round < (extra ? 2 : 1) && !stopped && !over(); round++) {
+        const mult = extra ? 0.65 : 1;
+        const buffed = !!(foe.shield || foe.t.sun || foe.t.mist || foe.t.boil || foe.gates || own(o, 'curse'));
+        let pick: Skill | null = null;
+        for (const k of F[s].skills) {
+          if (k.timing !== 'normal' || (k.id === 'charm' && !buffed)) continue;
+          if ((pick = tryUse(s, k.id))) break;
+        }
+        if (pick && !extra) use(s, pick);
+        else if (pick) { push({ type: 'act', actor: s, skill: pick.name }); if (pick.power) strike(s, pick, mult); else use(s, pick); }
+        else { push({ type: 'act', actor: s }); strike(s, null, mult); }
+        if (!me.t.weak) for (const k of F[s].skills) {
+          if (k.timing === 'follow' && !over() && tryUse(s, k.id)) use(s, k);
+        }
+      }
+    }
+    // นับถอยหลังสถานะของผู้ที่เพิ่งจบเทิร์น
+    for (const key of Object.keys(me.t)) if (key !== 'regen' && me.t[key] < 900 && --me.t[key] <= 0) delete me.t[key];
+    over();
+  }
+
+  if (!winner) winner = S.A.hp / a.stats.hp >= S.B.hp / b.stats.hp ? 'A' : 'B';
   push({ type: 'end', winner });
   return { seed, winner, events, fighters: F };
 }
@@ -325,12 +447,12 @@ function synthesize(save: SaveData, uids: string[], seed: number):
 const KEY = 'pockie-rpg-save-v1';
 function newSave(): SaveData {
   const starter: OwnedOutfit = { uid: 'starter0', baseId: 'leaf', rarity: 'common' };
-  return { version: 1, level: 1, exp: 0, gold: 100, scrolls: 3, outfits: [starter], equipped: starter.uid, loadout: ['shuriken', 'fire', 'iron', 'focus'], towerFloor: 1 };
+  return { version: 1, level: 1, exp: 0, gold: 100, scrolls: 3, outfits: [starter], equipped: starter.uid, loadout: ['fireball', 'puppet', 'swap', 'prehealing'], towerFloor: 1 };
 }
 function loadSave(): SaveData {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const d = JSON.parse(raw); if (d?.version === 1) return { ...newSave(), ...d }; }
+    if (raw) { const d = JSON.parse(raw); if (d?.version === 1) return { ...newSave(), ...d, loadout: (d.loadout ?? []).filter((id: string) => SKILLS.some(k => k.id === id)).slice(0, MAX_LOADOUT) }; }
   } catch { /* เซฟเสีย → เริ่มใหม่ */ }
   return newSave();
 }
@@ -550,15 +672,7 @@ function BattleView({ result, rewards, onClose }: { result: BattleResult; reward
   }, [idx, speed, done]);
 
   // สถานะที่ยังติดอยู่ ณ event ปัจจุบัน (คำนวณจาก log ย้อนหลัง)
-  const statusAt = useMemo(() => {
-    const s: Record<Side, { burn: number; stun: number }> = { A: { burn: 0, stun: 0 }, B: { burn: 0, stun: 0 } };
-    events.slice(0, idx).forEach(e => {
-      if (e.type === 'status') s[e.target][e.kind] = e.turns;
-      if (e.type === 'dot') s[e.target].burn--;
-      if (e.type === 'stunned') s[e.actor].stun--;
-    });
-    return s;
-  }, [events, idx]);
+  const statusAt: Record<Side, { burn: number; stun: number }> = cur?.fl ?? { A: { burn: 0, stun: 0 }, B: { burn: 0, stun: 0 } };
 
   // ----- เอฟเฟกต์ตามเหตุการณ์ในการต่อสู้ -----
   const [fxRef, stage] = usePixelStage(speed);
@@ -590,10 +704,17 @@ function BattleView({ result, rewards, onClose }: { result: BattleResult; reward
     if (cur.type === 'act' && cur.skill) {
       const me = at(cur.actor), foe = at(cur.actor === 'A' ? 'B' : 'A');
       const shot = { x: me.x, y: me.y - 18, toX: foe.x, life: 0.55, flip: cur.actor === 'B' };
-      if (cur.skill === skillById('shuriken').name) [0, 0.1, 0.2].forEach((delay, i) => stage.spawn('disc', { ...shot, y: me.y - 12 - i * 9, delay, life: 0.4, size: 5, palette: SILVER }));
-      else if (cur.skill === skillById('fire').name) stage.spawn('fireball', { ...shot, radius: 7 });
-      else if (cur.skill === skillById('thunder').name) stage.spawn('strike', { x: foe.x, y: foe.y, skip: 0.25 });
-      else if (cur.skill === skillById('rasen').name) { stage.spawn('burst', { x: me.x, y: me.y - 16 }); stage.spawn('disc', { ...shot, delay: 0.2, life: 0.42, size: 13 }); }
+      const k = SKILLS.find(x => x.name === cur.skill)!;
+      const E = EL.indexOf(k.el);
+      if (E === 0) stage.spawn('fireball', { ...shot, radius: 7 });
+      else if (E === 3) stage.spawn('strike', { x: foe.x, y: foe.y, skip: 0.25 });
+      else if (E === 4 || E === 5) { stage.spawn('burst', { x: me.x, y: me.y - 16 }); stage.spawn('disc', { ...shot, delay: 0.2, life: 0.42, size: 12 }); }
+      else [0, 0.1, 0.2].forEach((delay, i) => stage.spawn('disc', { ...shot, y: me.y - 12 - i * 9, delay, life: 0.4, size: 5, palette: E === 6 ? SILVER : RARITY_FX[E === 1 ? 'blue' : E === 2 ? 'orange' : 'purple'] }));
+    }
+    if (cur.type === 'proc') {
+      const t = at(cur.side);
+      if (cur.heal) stage.spawn('burst', { x: t.x, y: t.y - 16, palette: ['#062e16', '#0b6a30', '#15a04a', '#2dd86e', '#6effa0', '#b0ffcc', '#e0ffec', '#ffffff'] });
+      else stage.spawn('spark', { x: t.x, y: t.y });
     }
     if (cur.type === 'hit') {
       const t = at(cur.target), flip = cur.actor === 'B', dir = flip ? -1 : 1;
@@ -617,10 +738,11 @@ function BattleView({ result, rewards, onClose }: { result: BattleResult; reward
   const popup = (side: Side) => {
     if (!cur) return null;
     if (cur.type === 'hit' && cur.target === side) return <span className={cur.crit ? 'text-yellow-300 text-2xl' : 'text-white'}>{cur.crit ? 'คริ! ' : ''}-{cur.dmg}</span>;
-    if (cur.type === 'dot' && cur.target === side) return <span className="text-orange-400">ไฟไหม้ -{cur.dmg}</span>;
+    if (cur.type === 'dot' && cur.target === side) return <span className="text-orange-400">ต่อเนื่อง -{cur.dmg}</span>;
+    if (cur.type === 'proc' && cur.side === side) return <span className={cur.heal ? 'text-green-400' : 'text-sky-300'}>{cur.name}</span>;
     if (cur.type === 'dodge' && cur.target === side) return <span className="text-sky-300">หลบ!</span>;
     if (cur.type === 'act' && cur.actor === side && cur.skill) return <span className="text-[#f2c14e]">{cur.skill}</span>;
-    if (cur.type === 'stunned' && cur.actor === side) return <span className="text-yellow-300">มึนงง</span>;
+    if (cur.type === 'stunned' && cur.actor === side) return <span className="text-yellow-300">ขยับไม่ได้</span>;
     return null;
   };
   const describe = (e: BattleEvent) => {
@@ -629,8 +751,9 @@ function BattleView({ result, rewards, onClose }: { result: BattleResult; reward
       case 'act': return e.skill ? `${n(e.actor)} ใช้ ${e.skill}` : `${n(e.actor)} โจมตี`;
       case 'hit': return `${n(e.target)} เสีย ${e.dmg}${e.crit ? ' (คริติคอล)' : ''}`;
       case 'dodge': return `${n(e.target)} หลบได้`;
-      case 'status': return `${n(e.target)} ติด${e.kind === 'burn' ? 'ไฟ' : 'มึนงง'} ${e.turns} เทิร์น`;
-      case 'dot': return `${n(e.target)} โดนไฟเผา ${e.dmg}`;
+      case 'status': return `${n(e.target)} ติดสถานะ`;
+      case 'dot': return `${n(e.target)} โดนไฟ/พิษ ${e.dmg}`;
+      case 'proc': return `${n(e.side)}: ${e.name}`;
       case 'stunned': return `${n(e.actor)} ขยับไม่ได้`;
       case 'end': return `${n(e.winner)} ชนะ`;
     }
@@ -640,7 +763,10 @@ function BattleView({ result, rewards, onClose }: { result: BattleResult; reward
   return (
     <div className="fixed inset-0 z-50 bg-[#0f1122]/95 flex items-center justify-center p-4">
       <div className="w-full max-w-3xl bg-[#1c2040] rounded-2xl p-5 space-y-4 border border-white/10">
-        <div className="grid grid-cols-2 gap-6"><HpBar f={F.A} hp={hp.A} /><HpBar f={F.B} hp={hp.B} /></div>
+        <div className="grid grid-cols-2 gap-6">{(['A', 'B'] as Side[]).map(x => (
+            <div key={x}><HpBar f={F[x]} hp={hp[x]} />
+              <div className="mt-1 h-1.5 rounded bg-black/40" title="จักรา"><div className="h-full rounded bg-sky-400" style={{ width: `${cur ? cur.ck[x] : 100}%` }} /></div>
+            </div>))}</div>
         <div ref={arenaRef} className="relative h-56 rounded-xl bg-gradient-to-b from-[#2a2f5c] to-[#3b3324] flex items-end justify-between px-12 pb-6 overflow-hidden">
           {(['A', 'B'] as Side[]).map(s => (
             <div key={s} ref={el => { spots.current[s] = el; }} className="relative flex flex-col items-center">
@@ -724,8 +850,10 @@ function App() {
   };
 
   const toggleSkill = (id: string) => setSave(s => {
-    if (s.loadout.includes(id)) return s.loadout.length <= MIN_LOADOUT ? s : { ...s, loadout: s.loadout.filter(x => x !== id) };
-    return s.loadout.length >= MAX_LOADOUT ? s : { ...s, loadout: [...s.loadout, id] };
+    if (s.loadout.includes(id)) return { ...s, loadout: s.loadout.filter(x => x !== id) };
+    const clash = EXCLUSIVE.find(p => p.includes(id));
+    const keep = s.loadout.filter(x => !clash?.includes(x));
+    return keep.length >= MAX_LOADOUT ? s : { ...s, loadout: [...keep, id] };
   });
   const moveSkill = (i: number, d: number) => setSave(s => {
     const l = [...s.loadout]; const j = i + d; if (j < 0 || j >= l.length) return s;
@@ -772,7 +900,7 @@ function App() {
             <span>HP {s.hp}</span><span>ATK {s.atk}</span><span>DEF {s.def}</span><span>SPD {s.spd}</span>
             <span>คริ {(s.crit * 100).toFixed(0)}%</span><span>หลบ {(s.dodge * 100).toFixed(0)}%</span>
           </div>
-          <div className="text-xs opacity-60 w-full">สกิล: {save.loadout.map(id => skillById(id).name).join(', ')}</div>
+          <div className="text-xs opacity-60 w-full">สกิล: {save.loadout.map(id => skillById(id).name).join(', ') || 'ไม่มี'}</div>
         </aside>
 
         <section className="space-y-4">
@@ -807,24 +935,41 @@ function App() {
           {tab === 'skill' && (
             <div className="space-y-4">
               <div className="bg-[#1c2040] rounded-2xl p-4">
-                <h2 className="font-bold mb-2">ช่องสกิล {save.loadout.length}/{MAX_LOADOUT} <span className="text-xs opacity-60 font-normal">(ขั้นต่ำ {MIN_LOADOUT} · สกิล active ช่องบนสุดสุ่มก่อน)</span></h2>
+                <div className="flex items-center gap-2 mb-2">
+                  <h2 className="font-bold flex-1">ช่องสกิล {save.loadout.length}/{MAX_LOADOUT} <span className="text-xs opacity-60 font-normal">(ช่องบนสุ่มก่อน)</span></h2>
+                  <button className="btn" disabled={!save.loadout.length} onClick={() => setSave(s => ({ ...s, loadout: [] }))}>ถอดทั้งหมด</button>
+                </div>
                 <ol className="space-y-1">
-                  {save.loadout.map((id, i) => { const k = skillById(id); return (
-                    <li key={id} className="flex items-center gap-2 bg-[#22264a] rounded-lg px-3 py-2">
-                      <span className="w-5 opacity-50">{i + 1}</span>
-                      <span className="flex-1">{k.name} <span className="text-xs opacity-60">{k.kind === 'active' ? `${Math.round(k.chance * 100)}% · ` : 'ติดตัว · '}{k.desc}</span></span>
-                      <button className="px-2 opacity-70 hover:opacity-100" onClick={() => moveSkill(i, -1)} aria-label="เลื่อนขึ้น">▲</button>
-                      <button className="px-2 opacity-70 hover:opacity-100" onClick={() => moveSkill(i, 1)} aria-label="เลื่อนลง">▼</button>
-                    </li>); })}
+                  {Array.from({ length: MAX_LOADOUT }, (_, i) => {
+                    const k = save.loadout[i] ? skillById(save.loadout[i]) : null;
+                    if (!k) return <li key={'empty' + i} className="rounded-lg px-3 py-2 border border-dashed border-white/20 opacity-50">{i + 1} · ช่องว่าง</li>;
+                    return (
+                      <li key={k.id} className="flex items-center gap-2 bg-[#22264a] rounded-lg px-3 py-2">
+                        <span className="w-5 opacity-50">{i + 1}</span>
+                        <span className="flex-1">{k.name} <span className="text-xs opacity-60">{k.desc}</span></span>
+                        <button className="px-2 opacity-70 hover:opacity-100" onClick={() => moveSkill(i, -1)} aria-label="เลื่อนขึ้น">▲</button>
+                        <button className="px-2 opacity-70 hover:opacity-100" onClick={() => moveSkill(i, 1)} aria-label="เลื่อนลง">▼</button>
+                        <button className="px-2 text-red-400" onClick={() => toggleSkill(k.id)} aria-label={'ถอด ' + k.name}>✕</button>
+                      </li>);
+                  })}
                 </ol>
               </div>
+              {EL.map(el => {
+                const picked = SKILLS.filter(k => k.el === el && save.loadout.includes(k.id)).length;
+                return (
+                  <section key={el} aria-label={el}>
+                    <h3 className="font-bold mb-2 pb-1 border-b border-white/10">{el}
+                      {picked > 0 && <span className="ml-2 text-xs font-normal text-[#f2c14e]">ใส่อยู่ {picked}</span>}
+                    </h3>
               <div className="grid sm:grid-cols-2 gap-2">
-                {SKILLS.map(k => { const on = save.loadout.includes(k.id); return (
+                {SKILLS.filter(x => x.el === el).map(k => { const on = save.loadout.includes(k.id); return (
                   <button key={k.id} onClick={() => toggleSkill(k.id)} className={`text-left p-3 rounded-xl border-2 ${on ? 'border-[#e2483d] bg-[#2a1f33]' : 'border-transparent bg-[#22264a] hover:border-white/20'}`}>
-                    <div className="font-semibold">{k.name} <span className="text-xs opacity-60">{k.kind === 'active' ? 'กดใช้' : 'ติดตัว'}</span></div>
+                    <div className="font-semibold">{k.name} <span className="text-xs opacity-60">{TIMING[k.timing]} {Math.round(k.chance * 100)}%{k.cost > 0 && ` · จักรา ${k.cost}`}{k.once && ' · 1 ครั้ง'}</span></div>
                     <div className="text-xs opacity-70">{k.desc}</div>
                   </button>); })}
               </div>
+                  </section>);
+              })}
             </div>
           )}
 
