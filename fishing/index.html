@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Abyssal Helm Online - เกมตกปลา Top-Down P2P</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- PeerJS สำหรับเชื่อมต่อ P2P WebRTC โดยไม่ต้องมี Server เอง -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #050b14;
+            --panel: rgba(12, 22, 42, 0.9);
+            --panel-solid: #0f1c36;
+            --panel-light: #1a2d52;
+            --accent: #4ecdc4;
+            --gold: #ffd166;
+            --danger: #ef476f;
+            --success: #06d6a0;
+            --text: #eef4ed;
+            --muted: #8d99ae;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-dark);
+            color: var(--text);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* Floating HUD */
+        .hud-top {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .stats-cluster {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: var(--panel);
+            backdrop-filter: blur(8px);
+            padding: 8px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            pointer-events: auto;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            padding: 0 8px;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-label {
+            font-size: 0.68rem;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .val-gold {
+            color: var(--gold);
+        }
+
+        .val-quota {
+            color: var(--danger);
+        }
+
+        .val-quota.met {
+            color: var(--success);
+        }
+
+        .val-casts {
+            color: var(--accent);
+        }
+
+        .right-cluster {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            pointer-events: auto;
+            margin-right: 146px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-mini {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 6px 11px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: 0.15s;
+        }
+
+        .btn-mini:hover {
+            background: var(--panel-light);
+            border-color: var(--accent);
+        }
+
+        .btn-online-active {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .relic-bar {
+            position: fixed;
+            top: 76px;
+            left: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-width: 55vw;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .relic-pill {
+            pointer-events: auto;
+            position: relative;
+            background: var(--panel);
+            border: 1px solid rgba(78, 205, 196, 0.35);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            cursor: help;
+        }
+
+        .relic-pill:hover::after {
+            content: attr(data-desc);
+            position: absolute;
+            top: 115%;
+            left: 0;
+            background: #000;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            border: 1px solid var(--accent);
+            z-index: 60;
+        }
+
+        .bottom-hud {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 92%;
+            max-width: 480px;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .log-toast {
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text);
+            text-align: center;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .minigame-hud {
+            width: 100%;
+            background: rgba(8, 16, 32, 0.94);
+            border: 2px solid var(--accent);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+            pointer-events: auto;
+        }
+
+        .minigame-hud.active {
+            display: flex;
+        }
+
+        .fish-state-banner {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .state-calm {
+            background: rgba(6, 214, 160, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .state-thrash {
+            background: rgba(239, 71, 111, 0.25);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            animation: pulseWarn 0.3s infinite alternate;
+        }
+
+        @keyframes pulseWarn {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.03);
+            }
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        .bar-track {
+            height: 13px;
+            background: #050a14;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.05s linear;
+        }
+
+        .fill-progress {
+            background: linear-gradient(90deg, #4ecdc4, #06d6a0);
+        }
+
+        .fill-tension {
+            background: linear-gradient(90deg, #ffd166, #ef476f);
+        }
+
+        .action-btn {
+            pointer-events: auto;
+            padding: 12px 24px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #050b14;
+            background: linear-gradient(135deg, #4ecdc4, #2ec4b6);
+            box-shadow: 0 5px 0 #1b8a80, 0 8px 20px rgba(0, 0, 0, 0.5);
+            transition: 0.08s;
+            touch-action: manipulation;
+        }
+
+        .action-btn:active,
+        .action-btn.pressed {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1b8a80;
+        }
+
+        .action-btn.btn-bite {
+            background: linear-gradient(135deg, #ffd166, #f77f00);
+            box-shadow: 0 5px 0 #b85d00;
+            animation: shakeBtn 0.25s infinite;
+        }
+
+        .action-btn.btn-reel {
+            background: linear-gradient(135deg, #06d6a0, #118ab2);
+            color: #fff;
+            box-shadow: 0 5px 0 #0a5873;
+        }
+
+        .action-btn.btn-endday {
+            background: linear-gradient(135deg, #ffd166, #e9c46a);
+            box-shadow: 0 5px 0 #b58d33;
+        }
+
+        @keyframes shakeBtn {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            25% {
+                transform: rotate(-2deg);
+            }
+
+            75% {
+                transform: rotate(2deg);
+            }
+        }
+
+        .dpad {
+            position: fixed;
+            bottom: 20px;
+            left: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, 44px);
+            grid-template-rows: repeat(3, 44px);
+            gap: 4px;
+            z-index: 25;
+            opacity: 0.75;
+        }
+
+        .dpad-btn {
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .dpad-btn:active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 8, 16, 0.85);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--panel-solid);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--gold);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .choice-card {
+            background: var(--panel-light);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.18s;
+            text-align: center;
+        }
+
+        .choice-card:hover:not(.disabled) {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            background: #223866;
+        }
+
+        .choice-card.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .choice-icon {
+            font-size: 2.1rem;
+        }
+
+        .choice-name {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: #fff;
+        }
+
+        .choice-desc {
+            font-size: 0.78rem;
+            color: var(--muted);
+            flex: 1;
+        }
+
+        .choice-price {
+            font-weight: 700;
+            color: var(--gold);
+            background: rgba(0, 0, 0, 0.25);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .rarity-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .rar-common {
+            background: #4a5568;
+            color: #fff;
+        }
+
+        .rar-rare {
+            background: #2b6cb0;
+            color: #bee3f8;
+        }
+
+        .rar-legendary {
+            background: #b7791f;
+            color: #fefcbf;
+        }
+
+        .rar-cursed {
+            background: #702459;
+            color: #fbb6ce;
+            border: 1px solid #ed64a6;
+        }
+
+        .codex-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+            gap: 10px;
+        }
+
+        .codex-item {
+            background: var(--panel-light);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .codex-item.locked {
+            opacity: 0.35;
+            filter: grayscale(1);
+        }
+
+        .input-field {
+            background: #070e1c;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #050b14;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            background: var(--panel-light);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 720px) {
+            .right-cluster {
+                margin-right: 0;
+                align-items: flex-start;
+            }
+
+            .dpad {
+                grid-template-columns: repeat(3, 38px);
+                grid-template-rows: repeat(3, 38px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD -->
+    <div class="hud-top">
+        <div class="stats-cluster">
+            <div class="stat-item">
+                <span class="stat-label">โซน / วัน</span>
+                <span class="stat-val" id="ui-day">วันที่ 1</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">ทอง (Gold)</span>
+                <span class="stat-val val-gold" id="ui-gold">0 G</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">ค่าเช่าเรือ (Quota)</span>
+                <span class="stat-val val-quota" id="ui-quota">70 G</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">เบ็ดคงเหลือ</span>
+                <span class="stat-val val-casts" id="ui-casts">6 / 6</span>
+            </div>
+        </div>
+
+        <div class="right-cluster">
+            <div class="btn-row">
+                <button class="btn-mini" id="btn-online" onclick="openOnlineModal()">🌐 ออนไลน์ (P2P)</button>
+                <button class="btn-mini" onclick="openCodex()">📖 สมุดปลา</button>
+                <button class="btn-mini" id="btn-sound" onclick="toggleSound()">🔊 เสียง</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="relic-bar" id="ui-relics"></div>
+
+    <!-- Mobile D-Pad -->
+    <div class="dpad">
+        <div></div>
+        <div class="dpad-btn" data-key="up">▲</div>
+        <div></div>
+        <div class="dpad-btn" data-key="left">◀</div>
+        <div class="dpad-btn" style="font-size:0.7rem; opacity:0.6;">เรือ</div>
+        <div class="dpad-btn" data-key="right">▶</div>
+        <div></div>
+        <div class="dpad-btn" data-key="down">▼</div>
+        <div></div>
+    </div>
+
+    <!-- Bottom HUD & Minigame -->
+    <div class="bottom-hud">
+        <div class="minigame-hud" id="minigame-hud">
+            <div class="fish-state-banner state-calm" id="fish-state-banner">
+                🔵 ปลาสงบ — กดค้างเพื่อดึง! (Space / คลิกค้าง)
+            </div>
+            <div class="bar-group">
+                <div class="bar-label"><span>ความคืบหน้าการดึง</span><span id="txt-progress">0%</span></div>
+                <div class="bar-track">
+                    <div class="bar-fill fill-progress" id="bar-progress"></div>
+                </div>
+            </div>
+            <div class="bar-group">
+                <div class="bar-label"><span>ความตึงสายเบ็ด (100% = ขาด!)</span><span id="txt-tension">0%</span></div>
+                <div class="bar-track">
+                    <div class="bar-fill fill-tension" id="bar-tension"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="log-toast" id="ui-log">🧭 ใช้ WASD / ลูกศร ขับเรือไปหาเงาปลา แล้วคลิกน้ำหรือกด Space เพื่อโยนเบ็ด!
+        </div>
+        <button class="action-btn" id="main-action-btn" style="display:none;">🎣 เหวี่ยงเบ็ด</button>
+    </div>
+
+    <!-- Online P2P Modal -->
+    <div class="modal-backdrop" id="modal-online">
+        <div class="modal-card" style="max-width: 460px;">
+            <div class="modal-header">
+                <h2 class="modal-title">🌐 เล่นออนไลน์แบบไร้เซิร์ฟเวอร์ (P2P)</h2>
+                <button class="btn-secondary" onclick="closeOnlineModal()">ปิด</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <label style="font-size:0.85rem; color:var(--muted);">ชื่อเรือ / ชื่อของคุณ:</label>
+                <input type="text" id="mp-name" class="input-field" value="กัปตันเรือ" maxlength="14" />
+
+                <div id="mp-lobby-controls" style="display:flex; flex-direction:column; gap:12px; margin-top:6px;">
+                    <button class="btn-primary" onclick="hostOnlineRoom()">⚓ สร้างห้องใหม่ (Host)</button>
+                    <div style="text-align:center; color:var(--muted); font-size:0.8rem;">— หรือเข้าร่วมห้องเพื่อน —
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="mp-room-input" class="input-field" placeholder="กรอกรหัส 4 หลัก (เช่น A7K2)" style="flex:1; text-transform:uppercase;" maxlength="6" />
+                        <button class="btn-primary" onclick="joinOnlineRoom()">เข้าร่วม</button>
+                    </div>
+                </div>
+
+                <div id="mp-connected-info"
+                    style="display:none; background:var(--panel-light); padding:14px; border-radius:12px; flex-direction:column; gap:8px;">
+                    <div style="font-size:0.95rem;">สถานะ:
+                        <b id="mp-status-text" style="color:var(--success);">เชื่อมต่อแล้ว</b></div>
+                    <div style="font-size:1.2rem;">รหัสห้อง:
+                        <b id="mp-room-code-display" style="color:var(--gold); letter-spacing:2px;">----</b></div>
+                    <div style="font-size:0.85rem; color:var(--muted);" id="mp-player-count">ผู้เล่นในห้อง: 1 คน</div>
+                    <button class="btn-secondary" style="border-color:var(--danger); color:var(--danger);" onclick="disconnectOnline()">ตัดการเชื่อมต่อ</button>
+                </div>
+
+                <div id="mp-msg" style="font-size:0.82rem; color:var(--accent); min-height:18px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Catch Modal -->
+    <div class="modal-backdrop" id="modal-catch">
+        <div class="modal-card" style="max-width: 400px; text-align:center;">
+            <div id="catch-content"></div>
+            <button class="btn-primary" onclick="closeCatchModal()">เก็บลงเรือ (Space / Enter)</button>
+        </div>
+    </div>
+
+    <!-- Shop / Draft Modal -->
+    <div class="modal-backdrop" id="modal-shop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title" id="shop-title">⚓ เทียบท่าเรือ - ผ่านวันที่ 1!</h2>
+                <span class="val-gold" style="font-weight: 700;" id="shop-gold">ทอง: 0 G</span>
+            </div>
+            <div id="draft-section">
+                <p style="margin: 0 0 10px 0; color: var(--accent); font-weight: 600;">✨ เลือกพรเครื่องรางฟรี 1 ชิ้น
+                    (Relic Draft):</p>
+                <div class="cards-grid" id="draft-cards"></div>
+            </div>
+            <div id="shop-section" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <p style="margin: 0; color: var(--gold); font-weight: 600;">🛠️ อู่ต่อเรือ & อุปกรณ์ตกปลา</p>
+                    <button class="btn-mini" id="btn-reroll" onclick="rerollShop()">🎲 สุ่มใหม่ (20G)</button>
+                </div>
+                <div class="cards-grid" id="shop-cards"></div>
+                <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+                    <button class="btn-primary" onclick="startNextDay()">⛵ ออกเรือสู่วันถัดไป →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal-backdrop" id="modal-gameover">
+        <div class="modal-card" style="max-width: 450px; text-align: center;">
+            <h2 class="modal-title" style="color: var(--danger); font-size: 1.6rem;">💀 จบการเดินทาง (Game Over)</h2>
+            <p id="gameover-reason" style="color: var(--muted); margin: 0;"></p>
+            <div style="background: var(--panel-light); padding: 14px; border-radius: 12px; text-align: left; display: flex; flex-direction: column; gap: 6px;"
+                id="gameover-stats"></div>
+            <button class="btn-primary" onclick="startNewRun()">🔄 ออกเรือรอบใหม่ (New Run)</button>
+        </div>
+    </div>
+
+    <!-- Codex Modal -->
+    <div class="modal-backdrop" id="modal-codex">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">📖 สมุดบันทึกปลาแห่งห้วงลึก</h2>
+                <button class="btn-secondary" onclick="closeCodex()">ปิด</button>
+            </div>
+            <div class="codex-grid" id="codex-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        // ================= AUDIO =================
+const AudioSys = {
+  ctx: null, enabled: true,
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  playTone(freq, type, duration, vol = 0.14, slideTo = null) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(); osc.stop(this.ctx.currentTime + duration);
+    } catch(e) {}
+  },
+  splash() { this.playTone(260, 'sine', 0.25, 0.12, 85); },
+  bite() { this.playTone(680, 'triangle', 0.1, 0.2, 920); setTimeout(() => this.playTone(1040, 'triangle', 0.16, 0.2), 80); },
+  hook() { this.playTone(440, 'square', 0.1, 0.1, 720); },
+  catchSuccess() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.18, 0.14), i * 65)); },
+  snap() { this.playTone(170, 'sawtooth', 0.35, 0.2, 50); },
+  coin() { this.playTone(987, 'sine', 0.08, 0.12); setTimeout(() => this.playTone(1318, 'sine', 0.15, 0.12), 65); }
+};
+function toggleSound() {
+  AudioSys.enabled = !AudioSys.enabled;
+  document.getElementById('btn-sound').textContent = AudioSys.enabled ? '🔊 เสียง' : '🔇 ปิดเสียง';
+}
+
+// ================= DATA =================
+const FISH_DB = [
+  { id: 'sardine', name: 'ปลาซาร์ดีนสีเงิน', icon: '🐟', rarity: 'common', minZone: 1, minVal: 14, maxVal: 20, speed: 1.05, aggr: 22, thrashChance: 0.25, desc: 'ว่ายรวมฝูงตามแนวปะการังน้ำตื้น' },
+  { id: 'mackerel', name: 'ปลาทูลายจุด', icon: '🐠', rarity: 'common', minZone: 1, minVal: 18, maxVal: 26, speed: 1.1, aggr: 26, thrashChance: 0.3, desc: 'ปลาเศรษฐกิจที่พบได้ทั่วไป' },
+  { id: 'crab', name: 'ปูหินก้ามโต', icon: '🦀', rarity: 'common', minZone: 1, minVal: 20, maxVal: 30, speed: 0.9, aggr: 30, thrashChance: 0.32, desc: 'ชอบซ่อนตัวใกล้โขดหิน' },
+  { id: 'boot', name: 'รองเท้าบูทเก่า', icon: '🥾', rarity: 'common', minZone: 1, minVal: 5, maxVal: 9, speed: 1.4, aggr: 10, thrashChance: 0.1, isTrash: true, desc: 'ขยะลอยน้ำ... เศษเงินเล็กน้อย' },
+  { id: 'puffer', name: 'ปลาปักเป้าหนาม', icon: '🐡', rarity: 'rare', minZone: 1, minVal: 32, maxVal: 46, speed: 0.85, aggr: 36, thrashChance: 0.4, desc: 'พองตัวต้านแรงดึงเมื่อตกใจ' },
+  { id: 'squid', name: 'หมึกกระดองเรืองแสง', icon: '🦑', rarity: 'rare', minZone: 1, minVal: 36, maxVal: 52, speed: 1.0, aggr: 35, thrashChance: 0.42, desc: 'เรืองแสงสลัว ๆ ใต้ผิวน้ำ' },
+  { id: 'eel', name: 'ปลาไหลไฟฟ้า', icon: '🐍', rarity: 'rare', minZone: 2, minVal: 48, maxVal: 65, speed: 0.8, aggr: 44, thrashChance: 0.48, desc: 'ดุร้ายและสะบัดตัวแรงมาก' },
+  { id: 'lobster', name: 'กุ้งมังกรหุ้มเกราะ', icon: '🦞', rarity: 'rare', minZone: 2, minVal: 50, maxVal: 68, speed: 0.78, aggr: 42, thrashChance: 0.45, desc: 'ราชาอาหารทะเลแห่งร่องน้ำลึก' },
+  { id: 'swordfish', name: 'ปลากระโทงแทงดาบ', icon: '🐬', rarity: 'legendary', minZone: 2, minVal: 72, maxVal: 100, speed: 0.7, aggr: 50, thrashChance: 0.5, desc: 'ความเร็วสูงมาก ดึงสู้สุดกำลัง' },
+  { id: 'shark', name: 'ฉลามขาวหางยาว', icon: '🦈', rarity: 'legendary', minZone: 2, minVal: 90, maxVal: 125, speed: 0.65, aggr: 56, thrashChance: 0.55, desc: 'นักล่าผู้หิวกระหายแห่งท้องทะเล' },
+  { id: 'whale', name: 'วาฬเผือกโบราณ', icon: '🐋', rarity: 'legendary', minZone: 3, minVal: 135, maxVal: 185, speed: 0.55, aggr: 58, thrashChance: 0.5, desc: 'ยักษ์ใหญ่สีขาวในตำนาน' },
+  { id: 'angler', name: 'ปลาแองเกลอร์ตาบอด', icon: '🏮', rarity: 'cursed', minZone: 1, minVal: 62, maxVal: 92, speed: 0.75, aggr: 52, thrashChance: 0.52, desc: 'มีแสงไฟหลอกล่อนักเดินเรือ' },
+  { id: 'eye_squid', name: 'หมึกพันเนตร', icon: '👁️', rarity: 'cursed', minZone: 2, minVal: 105, maxVal: 145, speed: 0.65, aggr: 60, thrashChance: 0.58, desc: 'ดวงตาจำนวนมากจ้องมองเรือของคุณ' },
+  { id: 'leviathan', name: 'ลูกอสูรเลวีอาธาน', icon: '🐉', rarity: 'cursed', minZone: 3, minVal: 185, maxVal: 260, speed: 0.5, aggr: 68, thrashChance: 0.62, desc: 'สิ่งมีชีวิตต้องห้ามจากก้นเหว' },
+  { id: 'chest', name: 'หีบสมบัติจมทะเล', icon: '🧰', rarity: 'rare', minZone: 1, minVal: 50, maxVal: 80, speed: 0.75, aggr: 18, thrashChance: 0.15, desc: 'สมบัติโจรสลัดที่จมอยู่ใต้เรือ' }
+];
+
+const RELICS_DB = [
+  { id: 'golden_hook', name: 'เบ็ดทองคำ', icon: '🪝', desc: 'ปลาทุกตัวขายได้ราคา +30%' },
+  { id: 'titanium_line', name: 'สายเอ็นไทเทเนียม', icon: '🧵', desc: 'ความตึงสายลดไวขึ้น 50% และเพิ่มช้าลง 25%' },
+  { id: 'sonar', name: 'โซนาร์ห้วงลึก', icon: '📡', desc: 'แสดงจุดน้ำวนบน Minimap และเพิ่มระยะโยนเบ็ด +40%' },
+  { id: 'turbo_prop', name: 'ใบพัดเทอร์โบ', icon: '⚙️', desc: 'เพิ่มความเร็วเรือ +35%' },
+  { id: 'cursed_bait', name: 'เหยื่อต้องสาป', icon: '🩸', desc: 'โอกาสเจอปลาหายาก/ต้องสาป x2.2 แต่สายตึงเร็วขึ้น 20%' },
+  { id: 'deep_tackle', name: 'กล่องเหยื่อขยาย', icon: '🎒', desc: 'เพิ่มจำนวนครั้งเหวี่ยงเบ็ด +1 ครั้งต่อวัน' },
+  { id: 'storm_rider', name: 'นักสู้คลื่นคลั่ง', icon: '⚡', desc: 'ดึงสายตอนปลาอาละวาด (แดง) ได้ความคืบหน้า x2' },
+  { id: 'spirit_lantern', name: 'โคมไฟวิญญาณ', icon: '🏮', desc: 'จับปลาหายากขึ้นไป รับทองโบนัส +18 G' },
+  { id: 'lucky_charm', name: 'เครื่องรางนำโชค', icon: '🍀', desc: 'โอกาส 25% ที่จะตกได้ปลาซ้ำ 2 ตัวในครั้งเดียว!' },
+  { id: 'sea_magnet', name: 'แม่เหล็กก้นสมุทร', icon: '🧲', desc: 'หากตกได้ขยะ จะเปลี่ยนเป็นหีบสมบัติทันที!' },
+  { id: 'rich_chum', name: 'เหยื่อหมักสูตรลับ', icon: '🥩', desc: 'ปลาตัวแรกของแต่ละวันจะมีขนาดยักษ์ (ราคา x1.8)' },
+  { id: 'leviathan_bane', name: 'ฉมวกปราบอสูร', icon: '🔱', desc: 'ปลาระดับตำนานและต้องสาป ดึงเข้าฝั่งไวขึ้น +45%' }
+];
+
+// ================= WORLD & STATE =================
+const WORLD_SIZE = 1600;
+let state = {
+  day: 1, gold: 0, quota: 70, castsLeft: 6, maxCasts: 6,
+  engineLevel: 1, rodLevel: 1, lineLevel: 1, relics: [],
+  phase: 'IDLE', currentFish: null, currentHotspot: null,
+  fishState: 'CALM', stateTimer: 0, progress: 0, tension: 0,
+  isHolding: false, waitTimer: 0, biteTimer: 0,
+  totalGoldEarned: 0, totalCaught: 0, bestCatch: { name: '-', val: 0 },
+  discovered: JSON.parse(localStorage.getItem('abyssal_codex') || '[]'),
+  shopItems: [], draftPicked: false
+};
+
+const boat = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, vx: 0, vy: 0, angle: -Math.PI / 2, radius: 20 };
+const bobber = { active: false, x: 0, y: 0 };
+
+let islands = [], hotspots = [], ambientFish = [], wakes = [], particles = [];
+const keys = { up: false, down: false, left: false, right: false };
+const mouse = { x: 0, y: 0, inside: false };
+
+// ================= P2P ONLINE MULTIPLAYER (PeerJS) =================
+const MP = {
+  peer: null,
+  role: 'OFFLINE', // OFFLINE, HOST, CLIENT
+  roomCode: '',
+  myName: 'กัปตันเรือ',
+  hostConn: null,
+  clients: {}, // host stores { peerId: { conn, state } }
+  remotePlayers: {}, // { peerId: { x, y, tx, ty, angle, tAngle, bobber, name, gold, color } }
+  syncTimer: 0
+};
+
+const BOAT_COLORS = ['#4ecdc4', '#ffd166', '#ef476f', '#a8dadc', '#c77dff'];
+
+function openOnlineModal() { document.getElementById('modal-online').classList.add('open'); }
+function closeOnlineModal() { document.getElementById('modal-online').classList.remove('open'); }
+function setMpMsg(msg) { document.getElementById('mp-msg').textContent = msg; }
+
+function updateMpUI() {
+  const btn = document.getElementById('btn-online');
+  const lobby = document.getElementById('mp-lobby-controls');
+  const info = document.getElementById('mp-connected-info');
+
+  if (MP.role === 'OFFLINE') {
+    btn.classList.remove('btn-online-active');
+    btn.textContent = '🌐 ออนไลน์ (P2P)';
+    lobby.style.display = 'flex';
+    info.style.display = 'none';
+  } else {
+    btn.classList.add('btn-online-active');
+    const count = 1 + Object.keys(MP.remotePlayers).length;
+    btn.textContent = `🟢 ห้อง ${MP.roomCode} (${count} คน)`;
+    lobby.style.display = 'none';
+    info.style.display = 'flex';
+    document.getElementById('mp-room-code-display').textContent = MP.roomCode;
+    document.getElementById('mp-status-text').textContent = MP.role === 'HOST' ? 'หัวห้อง (Host)' : 'ผู้ร่วมห้อง (Client)';
+    document.getElementById('mp-player-count').textContent = `ผู้เล่นออนไลน์ในห้อง: ${count} คน`;
+  }
+}
+
+function hostOnlineRoom() {
+  if (typeof Peer === 'undefined') { setMpMsg('❌ ไม่สามารถโหลด PeerJS CDN ได้ (ตรวจสอบเน็ต)'); return; }
+  MP.myName = document.getElementById('mp-name').value.trim() || 'กัปตัน';
+  const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+  setMpMsg('⏳ กำลังสร้างห้อง...');
+
+  MP.peer = new Peer('abyssal-helm-' + code);
+  MP.peer.on('open', () => {
+    MP.role = 'HOST';
+    MP.roomCode = code;
+    MP.clients = {};
+    MP.remotePlayers = {};
+    setMpMsg('');
+    updateMpUI();
+    setLog(`🌐 สร้างห้องออนไลน์แล้ว! แชร์รหัส [ ${code} ] ให้เพื่อนเข้าร่วม`);
+  });
+
+  MP.peer.on('connection', (conn) => {
+    conn.on('open', () => {
+      MP.clients[conn.peer] = { conn, state: null };
+      // Send current world to new player
+      conn.send({ type: 'WORLD_SYNC', islands, hotspots });
+      updateMpUI();
+    });
+
+    conn.on('data', (data) => handleMpData(conn.peer, data));
+
+    conn.on('close', () => {
+      delete MP.clients[conn.peer];
+      delete MP.remotePlayers[conn.peer];
+      updateMpUI();
+      setLog('👋 ผู้เล่นคนหนึ่งออกจากห้องไปแล้ว');
+    });
+  });
+
+  MP.peer.on('error', (err) => setMpMsg('❌ เกิดข้อผิดพลาด: ' + err.type));
+}
+
+function joinOnlineRoom() {
+  if (typeof Peer === 'undefined') { setMpMsg('❌ ไม่สามารถโหลด PeerJS CDN ได้'); return; }
+  const code = document.getElementById('mp-room-input').value.trim().toUpperCase();
+  if (code.length < 3) { setMpMsg('⚠️ กรุณากรอกรหัสห้องให้ถูกต้อง'); return; }
+
+  MP.myName = document.getElementById('mp-name').value.trim() || 'ลูกเรือ';
+  setMpMsg(`⏳ กำลังเชื่อมต่อห้อง ${code}...`);
+
+  MP.peer = new Peer();
+  MP.peer.on('open', () => {
+    const conn = MP.peer.connect('abyssal-helm-' + code);
+    MP.hostConn = conn;
+
+    conn.on('open', () => {
+      MP.role = 'CLIENT';
+      MP.roomCode = code;
+      MP.remotePlayers = {};
+      setMpMsg('');
+      updateMpUI();
+      closeOnlineModal();
+      setLog(`🌐 เชื่อมต่อห้อง [ ${code} ] สำเร็จ! ล่องเรือไปกับเพื่อนได้เลย`);
+    });
+
+    conn.on('data', (data) => handleMpData('HOST', data));
+
+    conn.on('close', () => {
+      disconnectOnline();
+      setLog('⚠️ หัวห้องปิดการเชื่อมต่อแล้ว กลับสู่โหมดเล่นคนเดียว');
+    });
+  });
+
+  MP.peer.on('error', () => setMpMsg('❌ ไม่พบห้องนี้ หรือรหัสผิด'));
+}
+
+function disconnectOnline() {
+  if (MP.peer) MP.peer.destroy();
+  MP.peer = null;
+  MP.hostConn = null;
+  MP.role = 'OFFLINE';
+  MP.roomCode = '';
+  MP.clients = {};
+  MP.remotePlayers = {};
+  setMpMsg('');
+  updateMpUI();
+}
+
+function handleMpData(senderId, data) {
+  if (data.type === 'WORLD_SYNC') {
+    islands = data.islands;
+    hotspots = data.hotspots;
+  } else if (data.type === 'HOTSPOTS_SYNC') {
+    hotspots = data.hotspots;
+  } else if (data.type === 'CONSUME_HOTSPOT' && MP.role === 'HOST') {
+    hotspots = hotspots.filter(h => h.id !== data.id);
+    setTimeout(() => { spawnHotspot(); broadcastToClients({ type: 'HOTSPOTS_SYNC', hotspots }); }, 4000);
+    broadcastToClients({ type: 'HOTSPOTS_SYNC', hotspots });
+  } else if (data.type === 'CATCH_EVENT') {
+    setLog(`🌐 ${data.playerName} ตกได้ ${data.icon} ${data.fishName} (+${data.val}G)!`);
+    if (MP.role === 'HOST' && senderId !== 'HOST') broadcastToClients(data, senderId);
+  } else if (data.type === 'PLAYER_STATE' && MP.role === 'HOST') {
+    MP.clients[senderId].state = data.state;
+    applyRemotePlayer(senderId, data.state);
+  } else if (data.type === 'ALL_PLAYERS' && MP.role === 'CLIENT') {
+    const myId = MP.peer.id;
+    const activeIds = new Set();
+    Object.entries(data.players).forEach(([pid, pState]) => {
+      if (pid === myId) return;
+      activeIds.add(pid);
+      applyRemotePlayer(pid, pState);
+    });
+    Object.keys(MP.remotePlayers).forEach(pid => {
+      if (!activeIds.has(pid)) delete MP.remotePlayers[pid];
+    });
+    updateMpUI();
+  }
+}
+
+function applyRemotePlayer(pid, pState) {
+  if (!MP.remotePlayers[pid]) {
+    const colorIdx = Object.keys(MP.remotePlayers).length % BOAT_COLORS.length;
+    MP.remotePlayers[pid] = {
+      x: pState.x, y: pState.y, tx: pState.x, ty: pState.y,
+      angle: pState.angle, tAngle: pState.angle,
+      bobber: pState.bobber, name: pState.name, gold: pState.gold,
+      color: BOAT_COLORS[colorIdx]
+    };
+    updateMpUI();
+  } else {
+    const rp = MP.remotePlayers[pid];
+    rp.tx = pState.x; rp.ty = pState.y; rp.tAngle = pState.angle;
+    rp.bobber = pState.bobber; rp.name = pState.name; rp.gold = pState.gold;
+  }
+}
+
+function broadcastToClients(msg, excludePeerId = null) {
+  Object.values(MP.clients).forEach(c => {
+    if (c.conn.open && c.conn.peer !== excludePeerId) c.conn.send(msg);
+  });
+}
+
+function syncMultiplayer(dt) {
+  if (MP.role === 'OFFLINE') return;
+
+  // Smooth interpolation for remote boats
+  Object.values(MP.remotePlayers).forEach(rp => {
+    rp.x += (rp.tx - rp.x) * Math.min(1, dt * 12);
+    rp.y += (rp.ty - rp.y) * Math.min(1, dt * 12);
+    rp.angle = rp.tAngle;
+  });
+
+  MP.syncTimer -= dt;
+  if (MP.syncTimer > 0) return;
+  MP.syncTimer = 0.05; // 20 updates/sec
+
+  const myState = {
+    x: Math.round(boat.x), y: Math.round(boat.y), angle: Number(boat.angle.toFixed(2)),
+    bobber: bobber.active ? { x: Math.round(bobber.x), y: Math.round(bobber.y) } : null,
+    name: MP.myName, gold: state.gold
+  };
+
+  if (MP.role === 'CLIENT' && MP.hostConn?.open) {
+    MP.hostConn.send({ type: 'PLAYER_STATE', state: myState });
+  } else if (MP.role === 'HOST') {
+    const all = { [MP.peer.id]: myState };
+    Object.entries(MP.clients).forEach(([pid, c]) => {
+      if (c.state) all[pid] = c.state;
+    });
+    broadcastToClients({ type: 'ALL_PLAYERS', players: all });
+  }
+}
+
+// ================= CANVAS & WORLD =================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function hasRelic(id) { return state.relics.some(r => r.id === id); }
+function getCastRange() { const base = 175 + (state.rodLevel - 1) * 20; return hasRelic('sonar') ? base * 1.4 : base; }
+function getZoneTheme() {
+  if (state.day <= 2) return { id: 1, name: '🌊 อ่าวปะการัง', bg1: '#0e344f', bg2: '#071d30', grid: 'rgba(78,205,196,0.06)', island: '#3d5a45', sand: '#c2b280' };
+  if (state.day <= 4) return { id: 2, name: '🌑 ร่องน้ำลึก', bg1: '#0a1931', bg2: '#040b18', grid: 'rgba(100,150,255,0.05)', island: '#2b3445', sand: '#5c6678' };
+  return { id: 3, name: '👁️ ทะเลอาถรรพ์', bg1: '#1a0a24', bg2: '#07020c', grid: 'rgba(239,71,111,0.07)', island: '#2d142c', sand: '#510a32' };
+}
+
+function generateWorld() {
+  islands = []; hotspots = []; ambientFish = []; wakes = [];
+  boat.x = WORLD_SIZE / 2; boat.y = WORLD_SIZE / 2; boat.vx = 0; boat.vy = 0;
+
+  for (let i = 0; i < 16; i++) {
+    const r = 35 + Math.random() * 55;
+    const x = 140 + Math.random() * (WORLD_SIZE - 280);
+    const y = 140 + Math.random() * (WORLD_SIZE - 280);
+    if (Math.hypot(x - boat.x, y - boat.y) < r + 130) continue;
+    if (islands.some(isl => Math.hypot(x - isl.x, y - isl.y) < r + isl.r + 60)) continue;
+    islands.push({ x, y, r, hasTree: Math.random() > 0.35 });
+  }
+  for (let i = 0; i < 18; i++) spawnHotspot();
+  for (let i = 0; i < 28; i++) {
+    ambientFish.push({
+      x: 100 + Math.random() * (WORLD_SIZE - 200), y: 100 + Math.random() * (WORLD_SIZE - 200),
+      angle: Math.random() * Math.PI * 2, speed: 22 + Math.random() * 25, size: 10 + Math.random() * 10, turnTimer: 1 + Math.random() * 3
+    });
+  }
+}
+
+function spawnHotspot() {
+  const zoneId = getZoneTheme().id;
+  for (let tries = 0; tries < 20; tries++) {
+    const x = 120 + Math.random() * (WORLD_SIZE - 240);
+    const y = 120 + Math.random() * (WORLD_SIZE - 240);
+    if (islands.some(isl => Math.hypot(x - isl.x, y - isl.y) < isl.r + 50)) continue;
+    const roll = Math.random();
+    let tier = 'rare';
+    if (roll > 0.82 && zoneId >= 2) tier = 'cursed';
+    else if (roll > 0.62) tier = 'legendary';
+    else if (zoneId === 1 && roll > 0.78) tier = 'cursed';
+    hotspots.push({ id: Math.random().toString(36).slice(2, 9), x, y, radius: 36, tier, pulse: Math.random() * Math.PI * 2 });
+    break;
+  }
+}
+
+function spawnParticles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2, spd = 20 + Math.random() * 60;
+    particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color, size: 2 + Math.random() * 3.5 });
+  }
+}
+
+// ================= GAME LOOP =================
+let lastTime = performance.now(), animTime = 0;
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now; animTime += dt;
+  update(dt);
+  syncMultiplayer(dt);
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+function update(dt) {
+  if (state.phase === 'IDLE') {
+    let ax = 0, ay = 0;
+    if (keys.up) ay -= 1; if (keys.down) ay += 1; if (keys.left) ax -= 1; if (keys.right) ax += 1;
+    if (ax !== 0 || ay !== 0) {
+      const len = Math.hypot(ax, ay); ax /= len; ay /= len;
+      let maxSpeed = 195 + (state.engineLevel - 1) * 35;
+      if (hasRelic('turbo_prop')) maxSpeed *= 1.35;
+      boat.vx += (ax * maxSpeed - boat.vx) * Math.min(1, dt * 6);
+      boat.vy += (ay * maxSpeed - boat.vy) * Math.min(1, dt * 6);
+
+      const targetAngle = Math.atan2(boat.vy, boat.vx);
+      let diff = targetAngle - boat.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      boat.angle += diff * Math.min(1, dt * 9);
+
+      if (Math.random() < 0.45) wakes.push({ x: boat.x - Math.cos(boat.angle) * 24, y: boat.y - Math.sin(boat.angle) * 24, r: 5, alpha: 0.5 });
+    } else {
+      boat.vx *= Math.pow(0.04, dt); boat.vy *= Math.pow(0.04, dt);
+    }
+    boat.x = Math.max(40, Math.min(WORLD_SIZE - 40, boat.x + boat.vx * dt));
+    boat.y = Math.max(40, Math.min(WORLD_SIZE - 40, boat.y + boat.vy * dt));
+
+    islands.forEach(isl => {
+      const dx = boat.x - isl.x, dy = boat.y - isl.y, dist = Math.hypot(dx, dy), minD = isl.r + boat.radius;
+      if (dist < minD && dist > 0.001) { boat.x = isl.x + (dx / dist) * minD; boat.y = isl.y + (dy / dist) * minD; }
+    });
+  } else { boat.vx *= 0.85; boat.vy *= 0.85; }
+
+  ambientFish.forEach(f => {
+    f.turnTimer -= dt;
+    if (f.turnTimer <= 0) { f.angle += (Math.random() - 0.5) * 1.8; f.turnTimer = 1.5 + Math.random() * 2.5; }
+    f.x += Math.cos(f.angle) * f.speed * dt; f.y += Math.sin(f.angle) * f.speed * dt;
+    if (f.x < 60 || f.x > WORLD_SIZE - 60) f.angle = Math.PI - f.angle;
+    if (f.y < 60 || f.y > WORLD_SIZE - 60) f.angle = -f.angle;
+  });
+
+  wakes = wakes.filter(w => w.alpha > 0.02); wakes.forEach(w => { w.r += dt * 18; w.alpha -= dt * 0.5; });
+  particles = particles.filter(p => p.life > 0); particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt * 1.8; });
+
+  if (state.phase === 'WAITING') { state.waitTimer -= dt; if (state.waitTimer <= 0) triggerBite(); }
+  else if (state.phase === 'BITE') {
+    state.biteTimer -= dt;
+    if (state.biteTimer <= 0) { bobber.active = false; state.castsLeft--; AudioSys.splash(); setLog('💨 ช้าไปนิด! ปลาคาบเหยื่อหนีไปแล้ว...'); finishCastTurn(); }
+  } else if (state.phase === 'REELING') updateReeling(dt);
+}
+
+function updateReeling(dt) {
+  const fish = state.currentFish;
+  state.stateTimer -= dt;
+  if (state.stateTimer <= 0) {
+    state.fishState = state.fishState === 'CALM' ? (Math.random() < fish.thrashChance ? 'THRASH' : 'CALM') : 'CALM';
+    state.stateTimer = 0.9 + Math.random() * 1.1;
+    updateMinigameBanner();
+  }
+  let reelSpeed = (24 + (state.rodLevel - 1) * 6) * fish.speed;
+  if (hasRelic('leviathan_bane') && (fish.rarity === 'legendary' || fish.rarity === 'cursed')) reelSpeed *= 1.45;
+  let coolRate = 28 + (state.lineLevel - 1) * 7, tensionMult = 1.0;
+  if (hasRelic('titanium_line')) { coolRate *= 1.5; tensionMult *= 0.75; }
+  if (hasRelic('cursed_bait')) tensionMult *= 1.2;
+
+  if (state.isHolding) {
+    if (state.fishState === 'CALM') { state.progress += reelSpeed * dt; state.tension += 6 * tensionMult * dt; }
+    else {
+      state.progress += reelSpeed * (hasRelic('storm_rider') ? 2.0 : 0.25) * dt;
+      state.tension += fish.aggr * tensionMult * dt;
+      if (Math.random() < 0.3) spawnParticles(bobber.x, bobber.y, '#ef476f', 2);
+    }
+  } else {
+    state.tension -= coolRate * (state.fishState === 'THRASH' ? 0.75 : 1.1) * dt;
+    state.progress -= (state.fishState === 'THRASH' ? 5.5 : 2.5) * dt;
+  }
+  state.tension = Math.max(0, Math.min(100, state.tension));
+  state.progress = Math.max(0, Math.min(100, state.progress));
+
+  document.getElementById('bar-progress').style.width = state.progress + '%';
+  document.getElementById('txt-progress').textContent = Math.floor(state.progress) + '%';
+  document.getElementById('bar-tension').style.width = state.tension + '%';
+  document.getElementById('txt-tension').textContent = Math.floor(state.tension) + '%';
+
+  if (state.tension >= 100) { AudioSys.snap(); endReeling(false, '💥 สายเบ็ดขาด! แรงดึงมากเกินไป'); }
+  else if (state.progress <= 0) { AudioSys.splash(); endReeling(false, '🐟 ปลาดิ้นหลุดออกจากเบ็ด!'); }
+  else if (state.progress >= 100) { AudioSys.catchSuccess(); endReeling(true); }
+}
+
+// ================= RENDER =================
+function drawBoatTopDown(x, y, angle, hullColor, labelText = null) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(3, 5, 28, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = hullColor;
+  ctx.beginPath(); ctx.moveTo(28, 0); ctx.quadraticCurveTo(10, 15, -24, 12); ctx.lineTo(-24, -12); ctx.quadraticCurveTo(10, -15, 28, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#fff3'; ctx.lineWidth = 1.8; ctx.stroke();
+
+  ctx.fillStyle = '#ddb892'; ctx.fillRect(-14, -7, 16, 14);
+  ctx.fillStyle = '#e09f3e'; ctx.beginPath(); ctx.arc(6, 0, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(24, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  if (labelText) {
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px Prompt';
+    ctx.textAlign = 'center';
+    ctx.fillText(labelText, x, y - 28);
+  }
+}
+
+function render() {
+  const w = canvas.width, h = canvas.height, theme = getZoneTheme();
+  const camX = boat.x - w / 2, camY = boat.y - h / 2;
+
+  const grad = ctx.createRadialGradient(w/2, h/2, 60, w/2, h/2, Math.max(w, h) * 0.75);
+  grad.addColorStop(0, theme.bg1); grad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  ctx.strokeStyle = theme.grid; ctx.lineWidth = 1;
+  const startGx = Math.floor(camX / 100) * 100, startGy = Math.floor(camY / 100) * 100;
+  ctx.beginPath();
+  for (let gx = startGx; gx < camX + w + 100; gx += 100) { ctx.moveTo(gx, camY); ctx.lineTo(gx, camY + h); }
+  for (let gy = startGy; gy < camY + h + 100; gy += 100) { ctx.moveTo(camX, gy); ctx.lineTo(camX + w, gy); }
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(239, 71, 111, 0.5)'; ctx.lineWidth = 6; ctx.strokeRect(20, 20, WORLD_SIZE - 40, WORLD_SIZE - 40);
+
+  ambientFish.forEach(f => {
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.angle);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 0, f.size, f.size * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  hotspots.forEach(hp => {
+    const pulse = Math.sin(animTime * 3 + hp.pulse) * 5;
+    let color = 'rgba(78, 205, 196, 0.45)', ring = '#4ecdc4';
+    if (hp.tier === 'legendary') { color = 'rgba(255, 209, 102, 0.45)'; ring = '#ffd166'; }
+    if (hp.tier === 'cursed') { color = 'rgba(239, 71, 111, 0.5)'; ring = '#e85d9e'; }
+    ctx.strokeStyle = ring; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(hp.x, hp.y, hp.radius + pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(hp.x, hp.y, hp.radius * 0.55, 0, Math.PI * 2); ctx.fill();
+  });
+
+  wakes.forEach(wk => {
+    ctx.strokeStyle = `rgba(255,255,255,${wk.alpha})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(wk.x, wk.y, wk.r, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  islands.forEach(isl => {
+    ctx.fillStyle = 'rgba(78, 205, 196, 0.14)'; ctx.beginPath(); ctx.arc(isl.x, isl.y, isl.r + 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = theme.sand; ctx.beginPath(); ctx.arc(isl.x, isl.y, isl.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = theme.island; ctx.beginPath(); ctx.arc(isl.x, isl.y, isl.r * 0.72, 0, Math.PI * 2); ctx.fill();
+  });
+
+  if (state.phase === 'IDLE' && state.castsLeft > 0) {
+    const range = getCastRange();
+    ctx.strokeStyle = 'rgba(78, 205, 196, 0.22)'; ctx.setLineDash([8, 8]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(boat.x, boat.y, range, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    if (mouse.inside) {
+      const mx = mouse.x + camX, my = mouse.y + camY, dist = Math.hypot(mx - boat.x, my - boat.y);
+      const ang = Math.atan2(my - boat.y, mx - boat.x), clamp = Math.min(dist, range);
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.7)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(boat.x + Math.cos(ang) * clamp, boat.y + Math.sin(ang) * clamp, 12, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  // Draw Remote Players (Online P2P)
+  Object.values(MP.remotePlayers).forEach(rp => {
+    drawBoatTopDown(rp.x, rp.y, rp.angle, rp.color, `${rp.name} (${rp.gold}G)`);
+    if (rp.bobber) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(rp.x + Math.cos(rp.angle) * 22, rp.y + Math.sin(rp.angle) * 22);
+      ctx.lineTo(rp.bobber.x, rp.bobber.y); ctx.stroke();
+      ctx.fillStyle = rp.color; ctx.beginPath(); ctx.arc(rp.bobber.x, rp.bobber.y, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  // Draw My Boat
+  drawBoatTopDown(boat.x, boat.y, boat.angle, '#6b4226', MP.role !== 'OFFLINE' ? `${MP.myName} (คุณ)` : null);
+
+  if (bobber.active) {
+    const rodX = boat.x + Math.cos(boat.angle) * 22, rodY = boat.y + Math.sin(boat.angle) * 22;
+    let bx = bobber.x, by = bobber.y;
+    if (state.phase === 'BITE') { bx += Math.sin(animTime * 35) * 4; by += Math.cos(animTime * 35) * 4; }
+    else if (state.phase === 'REELING') { const sh = state.fishState === 'THRASH' ? 9 : 3; bx += Math.sin(animTime * 25) * sh; by += Math.cos(animTime * 22) * sh; }
+
+    ctx.strokeStyle = state.phase === 'REELING' && state.tension > 70 ? '#ef476f' : 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(rodX, rodY); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.fillStyle = '#ef476f'; ctx.beginPath(); ctx.arc(bx, by, 5.5, 0, Math.PI * 2); ctx.fill();
+    if (state.phase === 'BITE') {
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 26px Prompt'; ctx.textAlign = 'center'; ctx.fillText('❗ กดดึง!', bx, by - 20);
+    }
+  }
+
+  particles.forEach(p => {
+    ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life);
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  renderMinimap(w);
+}
+
+function renderMinimap(screenW) {
+  const mapSize = 130, pad = 12, mx = screenW - mapSize - pad, my = pad, scale = mapSize / WORLD_SIZE;
+  ctx.save();
+  ctx.fillStyle = 'rgba(6, 12, 24, 0.82)'; ctx.strokeStyle = 'rgba(78, 205, 196, 0.45)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(mx, my, mapSize, mapSize, 10); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#4a6b53';
+  islands.forEach(isl => { ctx.beginPath(); ctx.arc(mx + isl.x * scale, my + isl.y * scale, Math.max(2, isl.r * scale), 0, Math.PI * 2); ctx.fill(); });
+
+  hotspots.forEach(hp => {
+    if (hp.tier === 'rare' && !hasRelic('sonar')) return;
+    ctx.fillStyle = hp.tier === 'cursed' ? '#e85d9e' : hp.tier === 'legendary' ? '#ffd166' : '#4ecdc4';
+    ctx.beginPath(); ctx.arc(mx + hp.x * scale, my + hp.y * scale, hasRelic('sonar') ? 3.2 : 2.3, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Remote boats on minimap
+  Object.values(MP.remotePlayers).forEach(rp => {
+    ctx.fillStyle = rp.color;
+    ctx.beginPath(); ctx.arc(mx + rp.x * scale, my + rp.y * scale, 3.2, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(mx + boat.x * scale, my + boat.y * scale, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// ================= FISHING ACTIONS =================
+function castLineTo(targetX, targetY) {
+  if (state.phase !== 'IDLE') return;
+  if (state.castsLeft <= 0) { endDay(); return; }
+  const range = getCastRange(), dx = targetX - boat.x, dy = targetY - boat.y, clamped = Math.min(Math.hypot(dx, dy), range), ang = Math.atan2(dy, dx);
+  bobber.x = Math.max(30, Math.min(WORLD_SIZE - 30, boat.x + Math.cos(ang) * clamped));
+  bobber.y = Math.max(30, Math.min(WORLD_SIZE - 30, boat.y + Math.sin(ang) * clamped));
+  bobber.active = true; boat.angle = ang;
+
+  state.currentHotspot = hotspots.find(hp => Math.hypot(hp.x - bobber.x, hp.y - bobber.y) <= hp.radius + 14) || null;
+  AudioSys.splash(); spawnParticles(bobber.x, bobber.y, '#a8dadc', 10);
+  state.phase = 'WAITING';
+  state.waitTimer = state.currentHotspot ? (0.8 + Math.random() * 0.9) : (1.3 + Math.random() * 1.5);
+  setLog(state.currentHotspot ? '✨ โยนเบ็ดเข้ากลางฝูงปลาหายาก! กำลังรอกินเหยื่อ...' : '🌊 โยนเบ็ดลงน้ำแล้ว กำลังรอปลากินเหยื่อ...');
+  updateActionButton();
+}
+
+function triggerBite() {
+  AudioSys.bite(); state.phase = 'BITE'; state.biteTimer = 1.35;
+  spawnParticles(bobber.x, bobber.y, '#ffd166', 12);
+  setLog('❗ ปลากินเหยื่อแล้ว! รีบกด "ดึงเบ็ด!" หรือ Space!');
+  updateActionButton();
+}
+
+function hookFish() {
+  if (state.phase !== 'BITE') return;
+  AudioSys.hook();
+  const zoneId = getZoneTheme().id, pool = FISH_DB.filter(f => f.minZone <= zoneId), cursedMult = hasRelic('cursed_bait') ? 2.2 : 1.0;
+  const weights = pool.map(f => {
+    if (f.rarity === 'common') return state.currentHotspot ? 10 : 60;
+    if (f.rarity === 'rare') return (state.currentHotspot?.tier === 'rare' ? 75 : 22) * cursedMult;
+    if (f.rarity === 'legendary') return (state.currentHotspot?.tier === 'legendary' ? 85 : 9) * cursedMult;
+    return (state.currentHotspot?.tier === 'cursed' ? 85 : 7) * cursedMult;
+  });
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0), chosen = pool[0];
+  for (let i = 0; i < pool.length; i++) { r -= weights[i]; if (r <= 0) { chosen = pool[i]; break; } }
+  if (chosen.isTrash && hasRelic('sea_magnet')) chosen = FISH_DB.find(f => f.id === 'chest');
+
+  if (state.currentHotspot) {
+    const hid = state.currentHotspot.id;
+    hotspots = hotspots.filter(h => h.id !== hid);
+    if (MP.role === 'HOST') {
+      broadcastToClients({ type: 'HOTSPOTS_SYNC', hotspots });
+      setTimeout(() => { spawnHotspot(); broadcastToClients({ type: 'HOTSPOTS_SYNC', hotspots }); }, 4000);
+    } else if (MP.role === 'CLIENT' && MP.hostConn?.open) {
+      MP.hostConn.send({ type: 'CONSUME_HOTSPOT', id: hid });
+    } else {
+      setTimeout(spawnHotspot, 4000);
+    }
+  }
+
+  state.currentFish = chosen; state.phase = 'REELING'; state.fishState = 'CALM';
+  state.stateTimer = 1.1; state.progress = 20; state.tension = 10; state.isHolding = false;
+  document.getElementById('minigame-hud').classList.add('active');
+  updateMinigameBanner();
+  setLog('🎣 ติดเบ็ดแล้ว! กดค้างเพื่อดึง ปล่อยเมื่อขึ้นสีแดง!');
+  updateActionButton();
+}
+
+function updateMinigameBanner() {
+  const b = document.getElementById('fish-state-banner');
+  if (state.fishState === 'CALM') { b.className = 'fish-state-banner state-calm'; b.textContent = '🔵 ปลาสงบ — กดค้างเพื่อดึง! (Space / คลิกค้าง)'; }
+  else { b.className = 'fish-state-banner state-thrash'; b.textContent = hasRelic('storm_rider') ? '⚡ ปลาอาละวาด! (ดึงได้เร็ว x2!)' : '🔴 ปลาอาละวาด! — ปล่อยมือ! อย่าเพิ่งดึง!'; }
+}
+
+function endReeling(success, failMsg = '') {
+  document.getElementById('minigame-hud').classList.remove('active');
+  bobber.active = false; state.isHolding = false; state.castsLeft--;
+  if (!success) { setLog(failMsg); finishCastTurn(); return; }
+
+  const fish = state.currentFish;
+  let baseVal = Math.floor(fish.minVal + Math.random() * (fish.maxVal - fish.minVal + 1)), tags = [];
+  if (hasRelic('rich_chum') && state.castsLeft === state.maxCasts - 1) { baseVal = Math.floor(baseVal * 1.8); tags.push('🥩 ขนาดยักษ์ (x1.8)'); }
+  let finalVal = Math.floor(baseVal * (hasRelic('golden_hook') ? 1.3 : 1.0));
+  let spiritBonus = (hasRelic('spirit_lantern') && fish.rarity !== 'common') ? 18 : 0;
+  if (spiritBonus) tags.push('🏮 โบนัสวิญญาณ +18G');
+  let count = (hasRelic('lucky_charm') && Math.random() < 0.25) ? 2 : 1;
+  if (count === 2) tags.push('🍀 โชคสองชั้น (x2)');
+
+  const totalGain = (finalVal * count) + spiritBonus;
+  state.gold += totalGain; state.totalGoldEarned += totalGain; state.totalCaught += count;
+  if (totalGain > state.bestCatch.val) state.bestCatch = { name: fish.name, val: totalGain };
+
+  if (!state.discovered.includes(fish.id)) {
+    state.discovered.push(fish.id); localStorage.setItem('abyssal_codex', JSON.stringify(state.discovered));
+    tags.unshift('✨ สายพันธุ์ใหม่!');
+  }
+
+  // Broadcast catch to online room
+  if (MP.role !== 'OFFLINE') {
+    const evt = { type: 'CATCH_EVENT', playerName: MP.myName, icon: fish.icon, fishName: fish.name, val: totalGain };
+    if (MP.role === 'HOST') broadcastToClients(evt);
+    else if (MP.hostConn?.open) MP.hostConn.send(evt);
+  }
+
+  showCatchModal(fish, totalGain, tags);
+}
+
+function showCatchModal(fish, totalGain, tags) {
+  state.phase = 'MODAL';
+  const rarMap = { common: ['ทั่วไป', 'rar-common'], rare: ['หายาก', 'rar-rare'], legendary: ['ตำนาน', 'rar-legendary'], cursed: ['ต้องสาป', 'rar-cursed'] };
+  const [rarText, rarCls] = rarMap[fish.rarity];
+  document.getElementById('catch-content').innerHTML = `
+    <div style="font-size: 3.8rem; line-height: 1.1;">${fish.icon}</div>
+    <span class="rarity-badge ${rarCls}">${rarText}</span>
+    <h3 style="margin: 4px 0; font-size: 1.35rem;">${fish.name}</h3>
+    <p style="color: var(--muted); font-size: 0.85rem; margin: 0 0 10px 0;">${fish.desc}</p>
+    ${tags.length ? `<div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px;">
+      ${tags.map(t => `<span style="background:rgba(78,205,196,0.18); color:var(--accent); padding:3px 8px; border-radius:8px; font-size:0.78rem;">${t}</span>`).join('')}
+    </div>` : ''}
+    <div style="font-size: 1.5rem; font-weight: 700; color: var(--gold);">+ ${totalGain} G</div>`;
+  document.getElementById('modal-catch').classList.add('open');
+  updateHUD();
+}
+
+function closeCatchModal() { document.getElementById('modal-catch').classList.remove('open'); AudioSys.coin(); setLog(`💰 เก็บ ${state.currentFish.name} ลงเรือแล้ว!`); finishCastTurn(); }
+function finishCastTurn() { state.phase = 'IDLE'; updateHUD(); updateActionButton(); if (state.castsLeft <= 0) setLog('🌙 หมดเบ็ดสำหรับวันนี้แล้ว! กดปุ่มด้านล่างเพื่อเทียบท่าเรือ'); }
+
+// ================= DAY END / SHOP =================
+function endDay() {
+  if (state.gold < state.quota) { showGameOver(); return; }
+  state.gold -= state.quota; state.phase = 'MODAL'; state.draftPicked = false;
+  document.getElementById('shop-title').textContent = `⚓ เทียบท่าเรือ - ผ่านวันที่ ${state.day}!`;
+  document.getElementById('shop-gold').textContent = `ทองคงเหลือ: ${state.gold} G`;
+  document.getElementById('draft-section').style.display = 'block';
+  document.getElementById('shop-section').style.display = 'none';
+  renderDraftChoices(); document.getElementById('modal-shop').classList.add('open'); updateHUD();
+}
+
+function renderDraftChoices() {
+  const picks = RELICS_DB.filter(r => !hasRelic(r.id)).sort(() => Math.random() - 0.5).slice(0, 3);
+  const c = document.getElementById('draft-cards');
+  if (!picks.length) { c.innerHTML = `<p style="color:var(--muted)">สะสมเครื่องรางครบแล้ว! รับโบนัส +50G</p>`; state.gold += 50; setTimeout(openShopSection, 1100); return; }
+  c.innerHTML = picks.map(r => `<div class="choice-card" onclick="pickRelic('${r.id}')"><div class="choice-icon">${r.icon}</div><div class="choice-name">${r.name}</div><div class="choice-desc">${r.desc}</div><div class="choice-price" style="color:var(--success);">เลือกฟรี!</div></div>`).join('');
+}
+
+function pickRelic(id) {
+  if (state.draftPicked) return;
+  const relic = RELICS_DB.find(r => r.id === id);
+  if (!relic) return;
+  state.draftPicked = true; state.relics.push(relic); AudioSys.catchSuccess();
+  if (id === 'deep_tackle') state.maxCasts += 1;
+  updateHUD(); openShopSection();
+}
+
+function openShopSection() { document.getElementById('draft-section').style.display = 'none'; document.getElementById('shop-section').style.display = 'block'; generateShopItems(); renderShopItems(); }
+function generateShopItems() {
+  state.shopItems = [
+    { icon: '🚤', name: `เครื่องยนต์เรือ (Lv.${state.engineLevel + 1})`, desc: 'เพิ่มความเร็วเรือ', price: 30 + state.engineLevel * 22, bought: false, action: () => state.engineLevel++ },
+    { icon: '🎣', name: `รอก & คันเบ็ด (Lv.${state.rodLevel + 1})`, desc: 'ดึงปลาไว + โยนไกลขึ้น', price: 35 + state.rodLevel * 25, bought: false, action: () => state.rodLevel++ },
+    { icon: '🪢', name: `สายเอ็น (Lv.${state.lineLevel + 1})`, desc: 'ลดความตึงสายไวขึ้น', price: 30 + state.lineLevel * 25, bought: false, action: () => state.lineLevel++ }
+  ];
+}
+function renderShopItems() {
+  document.getElementById('shop-gold').textContent = `ทองคงเหลือ: ${state.gold} G`;
+  document.getElementById('shop-cards').innerHTML = state.shopItems.map((item, idx) => {
+    const ok = state.gold >= item.price && !item.bought;
+    return `<div class="choice-card ${ok ? '' : 'disabled'}" onclick="buyShopItem(${idx})"><div class="choice-icon">${item.icon}</div><div class="choice-name">${item.name}</div><div class="choice-desc">${item.desc}</div><div class="choice-price">${item.bought ? '✅ ซื้อแล้ว' : item.price + ' G'}</div></div>`;
+  }).join('');
+  document.getElementById('btn-reroll').disabled = state.gold < 20;
+}
+function buyShopItem(idx) {
+  const item = state.shopItems[idx]; if (!item || item.bought || state.gold < item.price) return;
+  state.gold -= item.price; item.bought = true; item.action(); AudioSys.coin(); renderShopItems(); updateHUD();
+}
+function rerollShop() {
+  if (state.gold < 20) return; state.gold -= 20; AudioSys.coin();
+  const avail = RELICS_DB.filter(r => !hasRelic(r.id));
+  if (avail.length) {
+    const r = avail[Math.floor(Math.random() * avail.length)];
+    state.shopItems[2] = { icon: r.icon, name: r.name, desc: r.desc, price: 70, bought: false, action: () => { state.relics.push(r); if (r.id === 'deep_tackle') state.maxCasts++; } };
+  }
+  renderShopItems(); updateHUD();
+}
+
+function startNextDay() {
+  document.getElementById('modal-shop').classList.remove('open');
+  state.day++; state.quota = Math.floor(70 + (state.day - 1) * 50 + Math.pow(state.day - 1, 1.55) * 14);
+  state.castsLeft = state.maxCasts; state.phase = 'IDLE';
+  if (MP.role !== 'CLIENT') {
+    generateWorld();
+    if (MP.role === 'HOST') broadcastToClients({ type: 'WORLD_SYNC', islands, hotspots });
+  }
+  setLog(`🌅 วันที่ ${state.day} (${getZoneTheme().name}) — เป้าหมาย ${state.quota} G`);
+  updateHUD(); updateActionButton();
+}
+
+function showGameOver() {
+  state.phase = 'MODAL';
+  document.getElementById('gameover-reason').textContent = `คุณมีทอง ${state.gold} G จากเป้าหมาย ${state.quota} G ในวันที่ ${state.day}`;
+  document.getElementById('gameover-stats').innerHTML = `<div>📅 รอดชีวิตถึง: <b>วันที่ ${state.day}</b></div><div>🐟 ตกปลาได้: <b>${state.totalCaught} ตัว</b></div><div>💰 รายได้รวม: <b>${state.totalGoldEarned} G</b></div><div>🏆 ปลาแพงสุด: <b>${state.bestCatch.name} (${state.bestCatch.val} G)</b></div>`;
+  document.getElementById('modal-gameover').classList.add('open');
+}
+
+function startNewRun() {
+  document.getElementById('modal-gameover').classList.remove('open');
+  state.day = 1; state.gold = 0; state.quota = 70; state.maxCasts = 6; state.castsLeft = 6;
+  state.engineLevel = 1; state.rodLevel = 1; state.lineLevel = 1; state.relics = []; state.phase = 'IDLE';
+  state.totalGoldEarned = 0; state.totalCaught = 0; state.bestCatch = { name: '-', val: 0 };
+  bobber.active = false; document.getElementById('minigame-hud').classList.remove('active');
+  if (MP.role !== 'CLIENT') generateWorld();
+  setLog('🧭 ขับเรือด้วย WASD/ลูกศร แล้วคลิกน้ำเพื่อโยนเบ็ด!'); updateHUD(); updateActionButton();
+}
+
+// ================= UI & INPUTS =================
+function openCodex() {
+  document.getElementById('codex-grid').innerHTML = FISH_DB.map(f => {
+    const ok = state.discovered.includes(f.id);
+    return `<div class="codex-item ${ok ? '' : 'locked'}"><div style="font-size:2rem;">${ok ? f.icon : '❓'}</div><div style="font-weight:700; margin:4px 0;">${ok ? f.name : 'ยังไม่ค้นพบ'}</div><div style="color:var(--gold); font-size:0.75rem;">${ok ? `${f.minVal}-${f.maxVal} G` : '???'}</div></div>`;
+  }).join('');
+  document.getElementById('modal-codex').classList.add('open');
+}
+function closeCodex() { document.getElementById('modal-codex').classList.remove('open'); }
+function setLog(msg) { document.getElementById('ui-log').textContent = msg; }
+
+function updateHUD() {
+  document.getElementById('ui-day').textContent = `${getZoneTheme().name} (วัน ${state.day})`;
+  document.getElementById('ui-gold').textContent = `${state.gold} G`;
+  const qEl = document.getElementById('ui-quota'); qEl.textContent = `${state.quota} G`;
+  qEl.className = 'stat-val val-quota ' + (state.gold >= state.quota ? 'met' : '');
+  document.getElementById('ui-casts').textContent = `${state.castsLeft} / ${state.maxCasts}`;
+  document.getElementById('ui-relics').innerHTML = state.relics.map(r => `<div class="relic-pill" data-desc="${r.name}: ${r.desc}">${r.icon} ${r.name}</div>`).join('');
+}
+
+function updateActionButton() {
+  const btn = document.getElementById('main-action-btn'); btn.className = 'action-btn';
+  if (state.phase === 'IDLE') {
+    if (state.castsLeft <= 0) {
+      btn.style.display = 'block'; btn.classList.add('btn-endday');
+      btn.textContent = state.gold >= state.quota ? `⚓ เทียบท่าเรือ & จ่ายค่าเช่า (${state.quota} G)` : `💀 จบวัน (ทองไม่พอจ่าย ${state.quota} G)`;
+    } else btn.style.display = 'none';
+  } else if (state.phase === 'WAITING') btn.style.display = 'none';
+  else if (state.phase === 'BITE') { btn.style.display = 'block'; btn.classList.add('btn-bite'); btn.textContent = '❗ ดึงเบ็ดเดี๋ยวนี้! (Space / คลิก)'; }
+  else if (state.phase === 'REELING') { btn.style.display = 'block'; btn.classList.add('btn-reel'); btn.textContent = '✊ กดค้างเพื่อดึงปลา!'; }
+}
+
+canvas.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.inside = true; });
+canvas.addEventListener('mouseleave', () => { mouse.inside = false; });
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  AudioSys.init();
+  if (state.phase === 'IDLE') {
+    if (state.castsLeft <= 0) { endDay(); return; }
+    castLineTo(e.clientX + (boat.x - canvas.width / 2), e.clientY + (boat.y - canvas.height / 2));
+  } else if (state.phase === 'BITE') hookFish();
+  else if (state.phase === 'REELING') { state.isHolding = true; document.getElementById('main-action-btn').classList.add('pressed'); }
+});
+
+const actionBtn = document.getElementById('main-action-btn');
+actionBtn.addEventListener('pointerdown', (e) => {
+  e.stopPropagation(); AudioSys.init();
+  if (state.phase === 'IDLE' && state.castsLeft <= 0) endDay();
+  else if (state.phase === 'BITE') hookFish();
+  else if (state.phase === 'REELING') { state.isHolding = true; actionBtn.classList.add('pressed'); }
+});
+window.addEventListener('pointerup', () => { if (state.isHolding) { state.isHolding = false; actionBtn.classList.remove('pressed'); } });
+
+window.addEventListener('keydown', (e) => {
+  if (document.activeElement.tagName === 'INPUT') return;
+  const k = e.code;
+  if (k === 'KeyW' || k === 'ArrowUp') keys.up = true;
+  if (k === 'KeyS' || k === 'ArrowDown') keys.down = true;
+  if (k === 'KeyA' || k === 'ArrowLeft') keys.left = true;
+  if (k === 'KeyD' || k === 'ArrowRight') keys.right = true;
+  if ((k === 'Space' || k === 'Enter') && document.getElementById('modal-catch').classList.contains('open')) { e.preventDefault(); closeCatchModal(); return; }
+  if (k === 'Space' && !e.repeat && state.phase !== 'MODAL') {
+    e.preventDefault(); AudioSys.init();
+    if (state.phase === 'IDLE') {
+      if (state.castsLeft <= 0) endDay();
+      else castLineTo(boat.x + Math.cos(boat.angle) * (getCastRange() * 0.75), boat.y + Math.sin(boat.angle) * (getCastRange() * 0.75));
+    } else if (state.phase === 'BITE') hookFish();
+    else if (state.phase === 'REELING') { state.isHolding = true; actionBtn.classList.add('pressed'); }
+  }
+});
+window.addEventListener('keyup', (e) => {
+  const k = e.code;
+  if (k === 'KeyW' || k === 'ArrowUp') keys.up = false;
+  if (k === 'KeyS' || k === 'ArrowDown') keys.down = false;
+  if (k === 'KeyA' || k === 'ArrowLeft') keys.left = false;
+  if (k === 'KeyD' || k === 'ArrowRight') keys.right = false;
+  if (k === 'Space') { state.isHolding = false; actionBtn.classList.remove('pressed'); }
+});
+
+document.querySelectorAll('.dpad-btn[data-key]').forEach(btn => {
+  const dir = btn.dataset.key;
+  btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); keys[dir] = true; });
+  btn.addEventListener('pointerup', () => keys[dir] = false);
+  btn.addEventListener('pointerleave', () => keys[dir] = false);
+  btn.addEventListener('pointercancel', () => keys[dir] = false);
+});
+
+generateWorld(); updateHUD(); updateActionButton(); requestAnimationFrame(gameLoop);
+    </script>
+</body>
+
+</html>
