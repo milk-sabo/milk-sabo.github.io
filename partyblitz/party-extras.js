@@ -18,7 +18,17 @@
     quiz:  { step: 0.30, root: [50, 46, 48, 45], arp: [12, 0, 19, 0, 15, 0, 19, 0], drum: false },
     win:   { step: 0.19, root: [48, 53, 55, 48], arp: [12, 16, 19, 24, 19, 16, 19, 24], drum: true }
   };
-  let mode = 'lobby', beat = 0, nextAt = 0, musicOn = true;
+  // สไตล์เพลง: speed = ตัวคูณความยาวโน้ต, lead/bass = รูปคลื่น, drum = บังคับเปิด/ปิดกลอง, arp = ทำนองแทน
+  const STYLES = {
+    real:  { name: '🎧 เพลงจริง (MP3)', file: true, speed: 1, lead: 'triangle', bass: 'sine', vol: 0.035 },
+    party: { name: '🎉 ปาร์ตี้', speed: 1, lead: 'triangle', bass: 'sine', vol: 0.035 },
+    chip:  { name: '👾 8-bit', speed: 0.85, lead: 'square', bass: 'triangle', vol: 0.018 },
+    chill: { name: '🌙 ชิลๆ', speed: 1.5, lead: 'sine', bass: 'sine', vol: 0.05, drum: false },
+    dance: { name: '⚡ แดนซ์มันส์', speed: 0.8, lead: 'sawtooth', bass: 'square', vol: 0.015, drum: true },
+    thai:  { name: '🪘 สนุกแบบไทย', speed: 1, lead: 'triangle', bass: 'sine', vol: 0.045, drum: true,
+             arp: [12, 14, 16, 19, 21, 19, 16, 14] }
+  };
+  let mode = 'lobby', beat = 0, nextAt = 0, musicOn = true, style = STYLES.real;
 
   const freq = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -33,17 +43,35 @@
     o.stop(at + dur);
   }
 
+  // ไฟล์เพลงจริงในโฟลเดอร์ bgm/ (ถ้าไม่มีไฟล์ จะใช้เสียงสังเคราะห์แทน)
+  const files = {};
+  Object.keys(TRACKS).forEach(k => {
+    const a = new Audio(`bgm/${k}.mp3`);
+    a.loop = true;
+    a.volume = 0.5;
+    files[k] = a;
+  });
+
   setInterval(() => {
+    const song = files[mode];
+    const useFile = style.file && song && !song.error && musicOn && soundEnabled;
+    Object.values(files).forEach(a => { if (!a.paused && !(useFile && a === song)) a.pause(); });
+    if (useFile) {
+      if (song.paused) song.play().catch(() => {});
+      return;
+    }
     const t = TRACKS[mode];
     if (!audioCtx || !t || !musicOn || !soundEnabled) return;
     if (nextAt < audioCtx.currentTime) nextAt = audioCtx.currentTime + 0.05;
     while (nextAt < audioCtx.currentTime + 0.2) {
       const i = beat % 8;
+      const step = t.step * style.speed;
+      const arp = (style.arp || t.arp)[i];
       const root = t.root[Math.floor(beat / 8) % t.root.length];
-      if (t.arp[i]) note(freq(root + 12 + t.arp[i]), nextAt, t.step * 0.9, 'triangle', 0.035);
-      if (i % 4 === 0) note(freq(root), nextAt, t.step * 3, 'sine', 0.09);
-      if (t.drum && i % 2 === 0) note(i % 4 ? 180 : 80, nextAt, 0.09, 'square', 0.025);
-      nextAt += t.step;
+      if (arp) note(freq(root + 12 + arp), nextAt, step * 0.9, style.lead, style.vol);
+      if (i % 4 === 0) note(freq(root), nextAt, step * 3, style.bass, style.bass === 'square' ? 0.03 : 0.09);
+      if ((style.drum ?? t.drum) && i % 2 === 0) note(i % 4 ? 180 : 80, nextAt, 0.09, 'square', 0.025);
+      nextAt += step;
       beat++;
     }
   }, 50);
@@ -76,6 +104,17 @@
     bgmBtn.textContent = musicOn ? '🎵 เพลง: เปิด' : '🎵 เพลง: ปิด';
   };
   document.getElementById('btn-sound').before(bgmBtn);
+
+  const styleSel = document.createElement('select');
+  styleSel.className = 'btn btn-ghost';
+  styleSel.style.cssText = 'padding:8px 14px;font-size:.9rem';
+  Object.entries(STYLES).forEach(([key, v]) => {
+    const o = new Option(v.name, key);
+    o.style.color = '#000';
+    styleSel.add(o);
+  });
+  styleSel.onchange = () => { style = STYLES[styleSel.value]; beat = 0; };
+  bgmBtn.before(styleSel);
 
   /* ---------- เลือกด่าน ---------- */
   let queue = GAMES.map((_, i) => i);
