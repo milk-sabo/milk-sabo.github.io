@@ -1,976 +1,1159 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>เซียนเบ็ดเมืองไทย - เกมตกปลา</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #0b192c;
-      --panel-bg: rgba(13, 27, 46, 0.9);
-      --panel-border: rgba(100, 200, 255, 0.22);
-      --accent: #38bdf8;
-      --gold: #fbbf24;
-      --green: #22c55e;
-      --red: #ef4444;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-    }
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>เซียนเบ็ดเมืองไทย - เกมตกปลา</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/7297/7297632.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b192c;
+            --panel-bg: rgba(13, 27, 46, 0.9);
+            --panel-border: rgba(100, 200, 255, 0.22);
+            --accent: #38bdf8;
+            --gold: #fbbf24;
+            --green: #22c55e;
+            --red: #ef4444;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Prompt', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+        * {
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    body {
-      margin: 0;
-      padding: 0;
-      background: #06101e;
-      color: var(--text);
-      height: 100dvh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #06101e;
+            color: var(--text);
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-user-select: none;
+        }
 
-    /* Top Bar */
-    .top-hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px;
-      padding-top: max(8px, env(safe-area-inset-top));
-      background: linear-gradient(180deg, rgba(8,18,34,0.98), rgba(11,25,44,0.88));
-      border-bottom: 1px solid var(--panel-border);
-      z-index: 20;
-      gap: 6px;
-    }
+        /* Top Bar */
+        .top-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            padding-top: max(8px, env(safe-area-inset-top));
+            background: linear-gradient(180deg, rgba(8, 18, 34, 0.98), rgba(11, 25, 44, 0.88));
+            border-bottom: 1px solid var(--panel-border);
+            z-index: 20;
+            gap: 6px;
+        }
 
-    .brand-info {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
+        .brand-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
 
-    .location-pill {
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 150px;
-    }
-    .location-pill:hover { background: rgba(56, 189, 248, 0.28); }
+        .location-pill {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
 
-    .money-pill {
-      background: rgba(251, 191, 36, 0.15);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: var(--gold);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
+        .location-pill:hover {
+            background: rgba(56, 189, 248, 0.28);
+        }
 
-    .nav-buttons {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-      flex-shrink: 0;
-    }
+        .money-pill {
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: var(--gold);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
 
-    .btn-nav {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      transition: 0.15s;
-    }
-    .btn-nav:active { transform: scale(0.95); }
+        .nav-buttons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            flex-shrink: 0;
+        }
 
-    /* Main Canvas Stage */
-    .stage-container {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-      background: #0c223d;
-    }
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: var(--text);
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.15s;
+        }
 
-    canvas#gameCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+        .btn-nav:active {
+            transform: scale(0.95);
+        }
 
-    /* Overlay Gear Info */
-    .gear-mini {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.74rem;
-      color: var(--muted);
-      backdrop-filter: blur(6px);
-      pointer-events: none;
-      line-height: 1.45;
-      z-index: 10;
-    }
-    .gear-mini span.val { color: var(--text); font-weight: 500; }
+        /* Main Canvas Stage */
+        .stage-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            background: #0c223d;
+        }
 
-    /* Alert Toast */
-    .status-banner {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid var(--accent);
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      z-index: 15;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
-      max-width: 92%;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-      transition: all 0.25s;
-    }
-    .status-banner.bite {
-      border-color: var(--gold);
-      background: rgba(120, 53, 15, 0.96);
-      color: #fef08a;
-      animation: pulse 0.55s infinite alternate;
-    }
-    .status-banner.danger {
-      border-color: var(--red);
-      background: rgba(127, 29, 29, 0.96);
-      color: #fecaca;
-    }
+        canvas#gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
 
-    @keyframes pulse {
-      from { transform: translateX(-50%) scale(1); }
-      to { transform: translateX(-50%) scale(1.05); }
-    }
+        /* Overlay Gear Info */
+        .gear-mini {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.74rem;
+            color: var(--muted);
+            backdrop-filter: blur(6px);
+            pointer-events: none;
+            line-height: 1.45;
+            z-index: 10;
+        }
 
-    /* Fight Bars */
-    .fight-hud {
-      position: absolute;
-      top: 56px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(92%, 440px);
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 10px 14px;
-      backdrop-filter: blur(8px);
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-      z-index: 15;
-    }
-    .fight-hud.active { display: flex; }
+        .gear-mini span.val {
+            color: var(--text);
+            font-weight: 500;
+        }
 
-    .bar-row {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      font-weight: 500;
-    }
-    .progress-track {
-      width: 100%;
-      height: 12px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      transition: width 0.06s linear;
-    }
-    #tensionBar { background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); }
-    #distanceBar { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+        /* Alert Toast */
+        .status-banner {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid var(--accent);
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            z-index: 15;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            max-width: 92%;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+            transition: all 0.25s;
+        }
 
-    .fish-mood {
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-    .mood-calm { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .mood-thrash { background: rgba(239, 68, 68, 0.25); color: #fca5a5; animation: shake 0.2s infinite; }
+        .status-banner.bite {
+            border-color: var(--gold);
+            background: rgba(120, 53, 15, 0.96);
+            color: #fef08a;
+            animation: pulse 0.55s infinite alternate;
+        }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-2px); }
-      75% { transform: translateX(2px); }
-    }
+        .status-banner.danger {
+            border-color: var(--red);
+            background: rgba(127, 29, 29, 0.96);
+            color: #fecaca;
+        }
 
-    /* Bottom Control Dock */
-    .bottom-controls {
-      background: linear-gradient(0deg, rgba(8,18,34,0.98), rgba(11,25,44,0.94));
-      border-top: 1px solid var(--panel-border);
-      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+        @keyframes pulse {
+            from {
+                transform: translateX(-50%) scale(1);
+            }
 
-    .prep-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      max-width: 960px;
-      margin: 0 auto;
-      width: 100%;
-    }
+            to {
+                transform: translateX(-50%) scale(1.05);
+            }
+        }
 
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-      min-width: 145px;
-    }
-    .control-group label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
+        /* Fight Bars */
+        .fight-hud {
+            position: absolute;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(92%, 440px);
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 10px 14px;
+            backdrop-filter: blur(8px);
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            z-index: 15;
+        }
 
-    select.bait-select {
-      background: rgba(15, 34, 58, 0.95);
-      color: var(--text);
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 0.85rem;
-      outline: none;
-      cursor: pointer;
-    }
+        .fight-hud.active {
+            display: flex;
+        }
 
-    input[type="range"].depth-slider {
-      width: 100%;
-      height: 28px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
+        .bar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
 
-    .action-area {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      max-width: 960px;
-      margin: 0 auto;
-      width: 100%;
-    }
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            font-weight: 500;
+        }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: white;
-      border: none;
-      padding: 13px 24px;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
-      transition: transform 0.12s;
-      flex: 1;
-      max-width: 380px;
-    }
-    .btn-primary:active { transform: scale(0.97); }
-    .btn-primary.cancel {
-      background: linear-gradient(135deg, #475569, #334155);
-      box-shadow: none;
-    }
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
 
-    .btn-reel {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: white;
-      border: 2px solid #fde047;
-      padding: 16px 24px;
-      border-radius: 16px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 22px rgba(234, 88, 12, 0.5);
-      flex: 1;
-      max-width: 440px;
-      touch-action: none;
-      transition: transform 0.08s;
-    }
-    .btn-reel.reeling {
-      transform: scale(0.97);
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
-      box-shadow: 0 2px 12px rgba(220, 38, 38, 0.7);
-    }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.06s linear;
+        }
 
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 10, 20, 0.84);
-      backdrop-filter: blur(5px);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 50;
-      padding: 10px;
-    }
-    .modal-backdrop.open { display: flex; }
+        #tensionBar {
+            background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+        }
 
-    .modal-box {
-      background: #0f1f36;
-      border: 1px solid var(--panel-border);
-      border-radius: 18px;
-      width: min(100%, 760px);
-      max-height: 90dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
-    }
+        #distanceBar {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+        }
 
-    .modal-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--panel-border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(255,255,255,0.03);
-      flex-shrink: 0;
-    }
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-close {
-      background: rgba(255,255,255,0.12);
-      border: none;
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 1.1rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+        .fish-mood {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
 
-    .modal-body {
-      padding: 14px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+        .mood-calm {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
 
-    /* Thailand Map Modal Layout */
-    .thailand-map-layout {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-    }
-    .map-svg-wrap {
-      flex: 0 0 auto;
-      background: #162436;
-      border: 1px solid #3a506b;
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    svg.thailand-map {
-      width: 240px;
-      max-width: 100%;
-      height: auto;
-      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
-    }
-    .region {
-      cursor: pointer;
-      stroke: #1a2634;
-      stroke-width: 1.8;
-      stroke-linejoin: round;
-      transition: filter 0.2s, opacity 0.2s;
-    }
-    .north { fill: #4ecdc4; }
-    .northeast { fill: #ff6b6b; }
-    .central { fill: #ffe66d; }
-    .west { fill: #a8dadc; }
-    .east { fill: #f4a261; }
-    .south { fill: #52b788; }
-    .region.locked { opacity: 0.55; }
-    .region:hover { filter: brightness(1.12); }
-    .region.active {
-      opacity: 1;
-      stroke: #ffffff;
-      stroke-width: 3.2;
-      filter: brightness(1.18) drop-shadow(0 0 8px rgba(255,255,255,0.65));
-    }
-    .map-label {
-      font-size: 15px;
-      font-weight: 700;
-      fill: #141e29;
-      stroke: none;
-      pointer-events: none;
-      text-anchor: middle;
-    }
+        .mood-thrash {
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            animation: shake 0.2s infinite;
+        }
 
-    .map-detail-panel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-    }
-    .status-box {
-      padding: 14px;
-      background: #141e29;
-      border-radius: 14px;
-      border: 1px solid #3a506b;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .region-quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .chip-btn {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.14);
-      color: var(--text);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      cursor: pointer;
-    }
-    .chip-btn.selected {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.22);
-      color: #7dd3fc;
-    }
+        @keyframes shake {
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      padding: 0 14px;
-      margin-top: 10px;
-      flex-shrink: 0;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid var(--panel-border);
-      background: rgba(255,255,255,0.05);
-      color: var(--muted);
-      cursor: pointer;
-      font-weight: 500;
-      font-size: 0.82rem;
-    }
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.2);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
+            0%,
+            100% {
+                transform: translateX(0);
+            }
 
-    /* Shop Cards */
-    .card {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .card-info h3 { margin: 0 0 4px; font-size: 0.95rem; }
-    .card-info p { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
-    .tag {
-      display: inline-block;
-      background: rgba(255,255,255,0.08);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      margin: 2px 4px 0 0;
-      color: #cbd5e1;
-    }
+            25% {
+                transform: translateX(-2px);
+            }
 
-    .btn-action {
-      background: var(--accent);
-      color: #061325;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.82rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-action.gold { background: var(--gold); }
-    .btn-action:disabled {
-      background: #334155;
-      color: #64748b;
-      cursor: not-allowed;
-    }
+            75% {
+                transform: translateX(2px);
+            }
+        }
 
-    /* Fishopedia Grid */
-    .fish-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-      gap: 10px;
-    }
-    .fish-card {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .fish-card.caught {
-      border-color: rgba(34, 197, 94, 0.4);
-      background: rgba(34, 197, 94, 0.06);
-      cursor: pointer;
-    }
-    .fish-card.caught:hover {
-      transform: translateY(-2px);
-      border-color: var(--gold);
-      background: rgba(251, 191, 36, 0.08);
-    }
-    .fish-card-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .fish-thumb {
-      width: 66px;
-      height: 46px;
-      background: rgba(0,0,0,0.28);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+        /* Bottom Control Dock */
+        .bottom-controls {
+            background: linear-gradient(0deg, rgba(8, 18, 34, 0.98), rgba(11, 25, 44, 0.94));
+            border-top: 1px solid var(--panel-border);
+            padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
 
-    /* Catch Result & Trophy Showcase Modal */
-    .catch-popup {
-      text-align: center;
-      align-items: center;
-      padding: 20px;
-      max-width: 390px;
-    }
-    .badge-new {
-      background: linear-gradient(90deg, #f59e0b, #ef4444);
-      color: white;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      display: inline-block;
-      margin-bottom: 6px;
-    }
-    .catch-stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      width: 100%;
-      margin: 10px 0;
-    }
-    .stat-box {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.08);
-      padding: 8px;
-      border-radius: 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .stat-box strong {
-      display: block;
-      font-size: 1rem;
-      color: var(--text);
-    }
+        .prep-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 960px;
+            margin: 0 auto;
+            width: 100%;
+        }
 
-    /* Trophy Card */
-    .trophy-card {
-      max-width: 380px;
-      background: radial-gradient(circle at top, #1b365d, #091526 75%);
-      border: 2px solid rgba(251, 191, 36, 0.8);
-      box-shadow: 0 0 35px rgba(251, 191, 36, 0.25);
-      padding: 20px 18px 16px;
-      position: relative;
-      text-align: center;
-      align-items: center;
-    }
-    .trophy-ribbon {
-      background: linear-gradient(90deg, #b45309, #fbbf24, #b45309);
-      color: #0f172a;
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 4px 16px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-    .trophy-spotlight {
-      width: 210px;
-      height: 125px;
-      margin: 6px auto 10px;
-      border-radius: 16px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.22), rgba(0, 0, 0, 0.35));
-      border: 1px solid rgba(255,255,255,0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .trophy-rank {
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 8px;
-      display: inline-block;
-      margin-bottom: 8px;
-    }
-    .rank-sss { background: rgba(251, 191, 36, 0.22); color: #fde047; border: 1px solid #fbbf24; }
-    .rank-s   { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #38bdf8; }
-    .rank-a   { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 145px;
+        }
 
-    .trophy-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      width: 100%;
-      margin: 10px 0;
-    }
-    .trophy-stats-grid .stat-box strong { color: var(--gold); }
+        .control-group label {
+            font-size: 0.74rem;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+        }
 
-    @media (max-width: 640px) {
-      .btn-nav span.label { display: none; }
-      .btn-nav { padding: 6px 9px; font-size: 0.85rem; }
-      .location-pill { max-width: 112px; font-size: 0.76rem; padding: 4px 8px; }
-      .money-pill { font-size: 0.8rem; padding: 4px 8px; }
+        select.bait-select {
+            background: rgba(15, 34, 58, 0.95);
+            color: var(--text);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            padding: 9px 10px;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
 
-      .gear-mini {
-        top: 6px;
-        left: 8px;
-        right: 8px;
-        padding: 5px 10px;
-        font-size: 0.68rem;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 4px 10px;
-      }
-      .gear-mini br { display: none; }
+        input[type="range"].depth-slider {
+            width: 100%;
+            height: 28px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
 
-      .status-banner {
-        top: 48px;
-        font-size: 0.78rem;
-        padding: 6px 12px;
-      }
-      .fight-hud {
-        top: 86px;
-        padding: 8px 12px;
-      }
+        .action-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            max-width: 960px;
+            margin: 0 auto;
+            width: 100%;
+        }
 
-      .thailand-map-layout {
-        flex-direction: column;
-        gap: 10px;
-      }
-      .map-svg-wrap {
-        width: 100%;
-        padding: 6px;
-      }
-      svg.thailand-map {
-        width: 165px;
-      }
-      .card {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .card .btn-action {
-        width: 100%;
-      }
-      .fish-grid {
-        grid-template-columns: 1fr;
-      }
-      .btn-primary, .btn-reel {
-        max-width: 100%;
-      }
-    }
-  </style>
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+            transition: transform 0.12s;
+            flex: 1;
+            max-width: 380px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary.cancel {
+            background: linear-gradient(135deg, #475569, #334155);
+            box-shadow: none;
+        }
+
+        .btn-reel {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: white;
+            border: 2px solid #fde047;
+            padding: 16px 24px;
+            border-radius: 16px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 22px rgba(234, 88, 12, 0.5);
+            flex: 1;
+            max-width: 440px;
+            touch-action: none;
+            transition: transform 0.08s;
+        }
+
+        .btn-reel.reeling {
+            transform: scale(0.97);
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 2px 12px rgba(220, 38, 38, 0.7);
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 10, 20, 0.84);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            padding: 10px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #0f1f36;
+            border: 1px solid var(--panel-border);
+            border-radius: 18px;
+            width: min(100%, 760px);
+            max-height: 90dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .modal-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            flex-shrink: 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-close {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: var(--text);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            padding: 14px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Thailand Map Modal Layout */
+        .thailand-map-layout {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .map-svg-wrap {
+            flex: 0 0 auto;
+            background: #162436;
+            border: 1px solid #3a506b;
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        svg.thailand-map {
+            width: 240px;
+            max-width: 100%;
+            height: auto;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+        }
+
+        .region {
+            cursor: pointer;
+            stroke: #1a2634;
+            stroke-width: 1.8;
+            stroke-linejoin: round;
+            transition: filter 0.2s, opacity 0.2s;
+        }
+
+        .north {
+            fill: #4ecdc4;
+        }
+
+        .northeast {
+            fill: #ff6b6b;
+        }
+
+        .central {
+            fill: #ffe66d;
+        }
+
+        .west {
+            fill: #a8dadc;
+        }
+
+        .east {
+            fill: #f4a261;
+        }
+
+        .south {
+            fill: #52b788;
+        }
+
+        .region.locked {
+            opacity: 0.55;
+        }
+
+        .region:hover {
+            filter: brightness(1.12);
+        }
+
+        .region.active {
+            opacity: 1;
+            stroke: #ffffff;
+            stroke-width: 3.2;
+            filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
+        }
+
+        .map-label {
+            font-size: 15px;
+            font-weight: 700;
+            fill: #141e29;
+            stroke: none;
+            pointer-events: none;
+            text-anchor: middle;
+        }
+
+        .map-detail-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .status-box {
+            padding: 14px;
+            background: #141e29;
+            border-radius: 14px;
+            border: 1px solid #3a506b;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .region-quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            cursor: pointer;
+        }
+
+        .chip-btn.selected {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.22);
+            color: #7dd3fc;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 14px;
+            margin-top: 10px;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid var(--panel-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.82rem;
+        }
+
+        .tab-btn.active {
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Shop Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-info h3 {
+            margin: 0 0 4px;
+            font-size: 0.95rem;
+        }
+
+        .card-info p {
+            margin: 0;
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            margin: 2px 4px 0 0;
+            color: #cbd5e1;
+        }
+
+        .btn-action {
+            background: var(--accent);
+            color: #061325;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-action.gold {
+            background: var(--gold);
+        }
+
+        .btn-action:disabled {
+            background: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* Fishopedia Grid */
+        .fish-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+            gap: 10px;
+        }
+
+        .fish-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .fish-card.caught {
+            border-color: rgba(34, 197, 94, 0.4);
+            background: rgba(34, 197, 94, 0.06);
+            cursor: pointer;
+        }
+
+        .fish-card.caught:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold);
+            background: rgba(251, 191, 36, 0.08);
+        }
+
+        .fish-card-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .fish-thumb {
+            width: 66px;
+            height: 46px;
+            background: rgba(0, 0, 0, 0.28);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Catch Result & Trophy Showcase Modal */
+        .catch-popup {
+            text-align: center;
+            align-items: center;
+            padding: 20px;
+            max-width: 390px;
+        }
+
+        .badge-new {
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .catch-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        /* Trophy Card */
+        .trophy-card {
+            max-width: 380px;
+            background: radial-gradient(circle at top, #1b365d, #091526 75%);
+            border: 2px solid rgba(251, 191, 36, 0.8);
+            box-shadow: 0 0 35px rgba(251, 191, 36, 0.25);
+            padding: 20px 18px 16px;
+            position: relative;
+            text-align: center;
+            align-items: center;
+        }
+
+        .trophy-ribbon {
+            background: linear-gradient(90deg, #b45309, #fbbf24, #b45309);
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 4px 16px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .trophy-spotlight {
+            width: 210px;
+            height: 125px;
+            margin: 6px auto 10px;
+            border-radius: 16px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.22), rgba(0, 0, 0, 0.35));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .trophy-rank {
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .rank-sss {
+            background: rgba(251, 191, 36, 0.22);
+            color: #fde047;
+            border: 1px solid #fbbf24;
+        }
+
+        .rank-s {
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid #38bdf8;
+        }
+
+        .rank-a {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+            border: 1px solid #22c55e;
+        }
+
+        .trophy-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .trophy-stats-grid .stat-box strong {
+            color: var(--gold);
+        }
+
+        @media (max-width: 640px) {
+            .btn-nav span.label {
+                display: none;
+            }
+
+            .btn-nav {
+                padding: 6px 9px;
+                font-size: 0.85rem;
+            }
+
+            .location-pill {
+                max-width: 112px;
+                font-size: 0.76rem;
+                padding: 4px 8px;
+            }
+
+            .money-pill {
+                font-size: 0.8rem;
+                padding: 4px 8px;
+            }
+
+            .gear-mini {
+                top: 6px;
+                left: 8px;
+                right: 8px;
+                padding: 5px 10px;
+                font-size: 0.68rem;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 4px 10px;
+            }
+
+            .gear-mini br {
+                display: none;
+            }
+
+            .status-banner {
+                top: 48px;
+                font-size: 0.78rem;
+                padding: 6px 12px;
+            }
+
+            .fight-hud {
+                top: 86px;
+                padding: 8px 12px;
+            }
+
+            .thailand-map-layout {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .map-svg-wrap {
+                width: 100%;
+                padding: 6px;
+            }
+
+            svg.thailand-map {
+                width: 165px;
+            }
+
+            .card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .card .btn-action {
+                width: 100%;
+            }
+
+            .fish-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-primary,
+            .btn-reel {
+                max-width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body oncontextmenu="return false;">
 
-  <!-- Top HUD -->
-  <header class="top-hud">
-    <div class="brand-info">
-      <div class="location-pill" onclick="openModal('mapModal')" title="คลิกเพื่อเปิดแผนที่ประเทศไทย">
-        📍 <span id="hudMapName">ภาคกลาง</span> ▾
-      </div>
-      <div class="money-pill">
-        🪙 <span id="hudMoney">150</span> ฿
-      </div>
-    </div>
-    <div class="nav-buttons">
-      <button class="btn-nav" onclick="openModal('mapModal')">🗺️ <span class="label">แผนที่</span></button>
-      <button class="btn-nav" onclick="openModal('shopModal')">🛒 <span class="label">ร้านค้า</span></button>
-      <button class="btn-nav" onclick="openModal('fishModal')">📖 <span class="label">สมุดสะสม</span> <small>(<span id="hudDexCount">0</span>/<span id="hudDexTotal">62</span>)</small></button>
-      <button class="btn-nav" id="btnMute" onclick="toggleMute()">🔊</button>
-    </div>
-  </header>
-
-  <!-- Main Stage -->
-  <main class="stage-container">
-    <canvas id="gameCanvas"></canvas>
-
-    <div class="gear-mini">
-      <div>🎣 <span class="val" id="hudRod">Lv.1</span></div><br>
-      <div>⚙️ รอก: <span class="val" id="hudReel">Lv.1</span></div><br>
-      <div>🧵 สาย: <span class="val" id="hudLine">Lv.1 (6 กก.)</span></div><br>
-      <div>🪱 เหยื่อ: <span class="val" id="hudBait">ขนมปัง</span></div>
-    </div>
-
-    <div class="status-banner" id="statusBanner">เลือกเหยื่อและความลึก แล้วกด "เหวี่ยงเบ็ด"</div>
-
-    <!-- Fighting HUD -->
-    <div class="fight-hud" id="fightHud">
-      <div class="fish-mood mood-calm" id="fishMood">🐟 กำลังว่ายปกติ - กดค้างเพื่อม้วนสาย!</div>
-      <div class="bar-row">
-        <div class="bar-label">
-          <span>⚠️ แรงตึงสายเอ็น</span>
-          <span id="tensionText">0%</span>
+    <!-- Top HUD -->
+    <header class="top-hud">
+        <div class="brand-info">
+            <div class="location-pill" onclick="openModal('mapModal')" title="คลิกเพื่อเปิดแผนที่ประเทศไทย">
+                📍 <span id="hudMapName">ภาคกลาง</span> ▾
+            </div>
+            <div class="money-pill">
+                🪙 <span id="hudMoney">150</span> ฿
+            </div>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="tensionBar"></div>
+        <div class="nav-buttons">
+            <button class="btn-nav" onclick="openModal('mapModal')">🗺️ <span class="label">แผนที่</span></button>
+            <button class="btn-nav" onclick="openModal('shopModal')">🛒 <span class="label">ร้านค้า</span></button>
+            <button class="btn-nav" onclick="openModal('fishModal')">📖 <span class="label">สมุดสะสม</span> <small>(<span id="hudDexCount">0</span>/<span id="hudDexTotal">62</span>)</small></button>
+            <button class="btn-nav" id="btnMute" onclick="toggleMute()">🔊</button>
         </div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-label">
-          <span>📏 ระยะห่างเป้าหมาย</span>
-          <span id="distanceText">20.0 ม.</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="distanceBar"></div>
-        </div>
-      </div>
-    </div>
-  </main>
+    </header>
 
-  <!-- Bottom Controls -->
-  <footer class="bottom-controls">
-    <div class="prep-controls" id="prepControls">
-      <div class="control-group">
-        <label>
+    <!-- Main Stage -->
+    <main class="stage-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="gear-mini">
+            <div>🎣 <span class="val" id="hudRod">Lv.1</span></div><br>
+            <div>⚙️ รอก: <span class="val" id="hudReel">Lv.1</span></div><br>
+            <div>🧵 สาย: <span class="val" id="hudLine">Lv.1 (6 กก.)</span></div><br>
+            <div>🪱 เหยื่อ: <span class="val" id="hudBait">ขนมปัง</span></div>
+        </div>
+
+        <div class="status-banner" id="statusBanner">เลือกเหยื่อและความลึก แล้วกด "เหวี่ยงเบ็ด"</div>
+
+        <!-- Fighting HUD -->
+        <div class="fight-hud" id="fightHud">
+            <div class="fish-mood mood-calm" id="fishMood">🌊 เริ่มหมดแรง - กดค้างเพื่อม้วนสาย!</div>
+            <div class="bar-row">
+                <div class="bar-label">
+                    <span>⚠️ แรงตึงสายเอ็น</span>
+                    <span id="tensionText">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="tensionBar"></div>
+                </div>
+            </div>
+            <div class="bar-row">
+                <div class="bar-label">
+                    <span>📏 ระยะห่างเป้าหมาย</span>
+                    <span id="distanceText">20.0 ม.</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="distanceBar"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="bottom-controls">
+        <div class="prep-controls" id="prepControls">
+            <div class="control-group">
+                <label>
           <span>🪱 เลือกเหยื่อ</span>
           <span id="baitStockLabel" style="color:var(--accent)">ไม่จำกัด</span>
         </label>
-        <select class="bait-select" id="baitSelect" onchange="onBaitChange()"></select>
-      </div>
-      <div class="control-group">
-        <label>
+                <select class="bait-select" id="baitSelect" onchange="onBaitChange()"></select>
+            </div>
+            <div class="control-group">
+                <label>
           <span>🌊 ความลึก: <strong id="depthValueText" style="color:var(--accent)">1.5 ม.</strong></span>
           <span id="depthZoneText" style="color:#7dd3fc">ผิวน้ำ</span>
         </label>
-        <input type="range" class="depth-slider" id="depthSlider" min="0.5" max="12" step="0.5" value="1.5" oninput="onDepthChange()" />
-      </div>
-    </div>
-
-    <div class="action-area">
-      <button class="btn-primary" id="btnCast" onclick="handleCastBtn()">🎣 เหวี่ยงเบ็ด</button>
-      <button class="btn-reel" id="btnReel" style="display:none;">✊ กดค้างเพื่อม้วนสาย (HOLD)</button>
-    </div>
-  </footer>
-
-  <!-- Thailand SVG Map Modal -->
-  <div class="modal-backdrop" id="mapModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2>🗺️ แผนที่หมายตกปลาประเทศไทย (6 ภูมิภาค)</h2>
-        <button class="btn-close" onclick="closeModal('mapModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="thailand-map-layout">
-          <div class="map-svg-wrap">
-            <svg class="thailand-map" viewBox="0 0 405 720" xmlns="http://www.w3.org/2000/svg">
-              <g class="region north" data-region="north" data-name="ภาคเหนือ" onclick="selectRegion(this)">
-                <path d="M38.9,149.5 L45.6,124.2 L27.7,112.7 L32.2,87.4 L47.9,65.8 L68.0,59.8 L97.2,57.5 L106.1,41.4 L124.1,29.9 L142.0,25.3 L150.9,29.9 L168.9,37.7 L164.4,57.5 L166.6,69.0 L182.3,66.7 L202.5,65.3 L203.8,87.4 L193.5,117.3 L200.2,135.7 L191.3,156.4 L191.3,156.4 L171.1,149.5 L150.9,161.0 L128.5,154.1 L110.6,163.3 L92.7,147.2 L70.3,154.1 L38.9,149.5 Z" />
-                <text x="119.6" y="101.2" class="map-label">เหนือ</text>
-              </g>
-
-              <g class="region northeast" data-region="northeast" data-name="ภาคตะวันออกเฉียงเหนือ (อีสาน)" onclick="selectRegion(this)">
-                <path d="M195.8,163.3 L198.0,161.0 L215.9,144.9 L240.6,128.8 L263.0,144.9 L280.9,138.0 L292.1,119.6 L310.1,119.6 L323.5,122.8 L341.4,142.6 L359.4,163.3 L361.6,188.6 L358.5,204.7 L370.6,225.4 L390.7,241.5 L398.8,260.8 L393.0,278.3 L379.5,305.9 L357.1,303.6 L325.7,305.9 L294.4,303.6 L276.4,312.8 L260.8,317.4 L260.8,317.4 L245.1,308.2 L224.9,312.8 L207.0,303.6 L207.0,303.6 L198.0,292.1 L211.5,276.0 L207.0,248.4 L215.9,225.4 L211.5,197.8 L191.3,181.7 L195.8,163.3 Z" />
-                <text x="289.9" y="225.4" class="map-label">อีสาน</text>
-              </g>
-
-              <g class="region central" data-region="central" data-name="ภาคกลาง" onclick="selectRegion(this)">
-                <path d="M110.6,163.3 L128.5,154.1 L150.9,161.0 L171.1,149.5 L191.3,156.4 L195.8,163.3 L191.3,181.7 L211.5,197.8 L215.9,225.4 L207.0,248.4 L211.5,276.0 L198.0,292.1 L207.0,303.6 L202.5,312.8 L191.3,322.0 L189.0,333.5 L186.8,343.6 L186.8,343.6 L173.4,344.1 L159.9,345.0 L148.7,350.5 L148.7,350.5 L139.7,331.2 L142.0,308.2 L135.3,285.2 L117.3,259.9 L103.9,234.6 L108.4,211.6 L106.1,188.6 L110.6,163.3 Z" />
-                <text x="159.9" y="248.4" class="map-label">กลาง</text>
-              </g>
-
-              <g class="region west" data-region="west" data-name="ภาคตะวันตก" onclick="selectRegion(this)">
-                <path d="M38.9,149.5 L70.3,154.1 L92.7,147.2 L110.6,163.3 L110.6,163.3 L106.1,188.6 L108.4,211.6 L103.9,234.6 L117.3,259.9 L135.3,285.2 L142.0,308.2 L139.7,331.2 L148.7,350.5 L148.7,350.5 L145.1,363.4 L150.9,364.3 L145.1,384.1 L145.6,404.8 L138.8,423.2 L133.0,441.6 L124.1,462.3 L124.1,462.3 L110.6,462.3 L99.4,466.9 L99.4,466.9 L108.4,453.1 L121.8,427.8 L120.5,395.6 L110.6,379.5 L110.6,358.8 L99.4,335.8 L81.5,305.9 L65.8,271.4 L81.5,259.9 L83.7,227.7 L97.2,213.9 L81.5,195.5 L65.8,177.1 L45.6,156.4 L38.9,149.5 Z" />
-                <text x="103.9" y="289.8" class="map-label">ตก</text>
-              </g>
-
-              <g class="region east" data-region="east" data-name="ภาคตะวันออก" onclick="selectRegion(this)">
-                <path d="M260.8,317.4 L260.8,338.1 L251.8,342.7 L258.5,368.0 L258.5,381.8 L269.7,395.6 L277.3,430.1 L267.5,414.0 L251.8,404.8 L240.6,391.0 L224.9,381.8 L202.5,386.4 L184.6,385.0 L189.0,370.3 L185.5,363.4 L189.0,349.6 L186.8,343.6 L186.8,343.6 L189.0,333.5 L191.3,322.0 L202.5,312.8 L207.0,303.6 L207.0,303.6 L224.9,312.8 L245.1,308.2 L260.8,317.4 Z M247.3,407.1 L254.0,409.4 L253.1,416.3 L248.2,414.9 Z" />
-                <text x="224.9" y="354.2" class="map-label">ออก</text>
-              </g>
-
-              <g class="region south" data-region="south" data-name="ภาคใต้" onclick="selectRegion(this)">
-                <path d="M124.1,462.3 L112.8,487.6 L109.7,519.8 L115.1,540.5 L139.7,538.2 L144.2,568.1 L153.2,577.3 L159.9,588.8 L165.3,618.7 L173.4,634.8 L191.3,648.6 L204.7,647.2 L220.4,662.4 L240.6,679.4 L233.9,699.2 L218.2,694.6 L202.5,706.1 L195.8,701.5 L195.8,680.8 L182.3,669.3 L155.4,657.8 L151.8,670.2 L133.0,650.9 L126.3,634.8 L117.3,627.9 L103.9,609.5 L92.7,595.7 L81.5,581.9 L70.3,588.8 L68.0,563.5 L74.7,538.2 L79.2,519.8 L81.5,508.3 L90.4,492.2 L91.8,478.4 L99.4,466.9 L110.6,462.3 L124.1,462.3 Z M68.9,589.7 L76.1,593.4 L73.9,607.2 L69.4,608.1 Z M143.3,525.8 L149.6,526.7 L148.7,532.7 L143.3,531.3 Z M145.6,515.2 L150.0,516.1 L148.7,520.7 L145.1,519.8 Z M128.5,657.8 L133.0,660.1 L130.8,666.1 L127.6,662.4 Z M102.5,609.5 L106.1,611.8 L105.2,621.9 L103.0,618.7 Z" />
-                <text x="117.3" y="570.4" class="map-label">ใต้</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="map-detail-panel">
-            <div class="region-quick-chips" id="regionChips"></div>
-            <div class="status-box" id="mapStatusBox"></div>
-          </div>
+                <input type="range" class="depth-slider" id="depthSlider" min="0.5" max="12" step="0.5" value="1.5" oninput="onDepthChange()" />
+            </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Shop Modal -->
-  <div class="modal-backdrop" id="shopModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2>🛒 ร้านค้า & อัพเกรดอุปกรณ์</h2>
-        <button class="btn-close" onclick="closeModal('shopModal')">✕</button>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchShopTab('gear', this)">🛠️ อัพเกรดอุปกรณ์</button>
-        <button class="tab-btn" onclick="switchShopTab('bait', this)">🪱 ซื้อเหยื่อตกปลา</button>
-      </div>
-      <div class="modal-body" id="shopContent"></div>
-    </div>
-  </div>
-
-  <!-- Fishopedia Modal -->
-  <div class="modal-backdrop" id="fishModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2>📖 สมุดสะสม (<span id="modalDexCount">0</span>/<span id="modalDexTotal">62</span>)</h2>
-        <button class="btn-close" onclick="closeModal('fishModal')">✕</button>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchDexFilter('all', this)">ทั้งหมด</button>
-        <button class="tab-btn" onclick="switchDexFilter('caught', this)">จับได้แล้ว</button>
-        <button class="tab-btn" onclick="switchDexFilter('unknown', this)">ยังไม่ค้นพบ</button>
-      </div>
-      <div class="modal-body">
-        <div style="font-size:0.78rem; color:var(--accent); text-align:center; background:rgba(56,189,248,0.1); padding:7px 10px; border-radius:10px;">
-          🔍 ข้อมูลปลาที่ยังไม่เคยจับได้จะถูกซ่อนไว้! เมื่อจับได้แล้วกดที่การ์ดเพื่อเปิด <strong>การ์ดสถิติอวดเพื่อน</strong> ได้เลย
+        <div class="action-area">
+            <button class="btn-primary" id="btnCast" onclick="handleCastBtn()">🎣 เหวี่ยงเบ็ด</button>
+            <button class="btn-reel" id="btnReel" style="display:none;">✊ กดค้างเพื่อม้วนสาย (HOLD)</button>
         </div>
-        <div class="fish-grid" id="fishGrid"></div>
-        <div style="text-align:center; margin-top:10px;">
-          <button class="btn-nav" style="margin:0 auto; color:#fca5a5;" onclick="resetGame()">🗑️ รีเซ็ตข้อมูลเกมทั้งหมด</button>
+    </footer>
+
+    <!-- Thailand SVG Map Modal -->
+    <div class="modal-backdrop" id="mapModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>🗺️ แผนที่หมายตกปลาประเทศไทย (6 ภูมิภาค)</h2>
+                <button class="btn-close" onclick="closeModal('mapModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="thailand-map-layout">
+                    <div class="map-svg-wrap">
+                        <svg class="thailand-map" viewBox="0 0 405 720" xmlns="http://www.w3.org/2000/svg">
+                            <g class="region north" data-region="north" data-name="ภาคเหนือ"
+                                onclick="selectRegion(this)">
+                                <path
+                                    d="M38.9,149.5 L45.6,124.2 L27.7,112.7 L32.2,87.4 L47.9,65.8 L68.0,59.8 L97.2,57.5 L106.1,41.4 L124.1,29.9 L142.0,25.3 L150.9,29.9 L168.9,37.7 L164.4,57.5 L166.6,69.0 L182.3,66.7 L202.5,65.3 L203.8,87.4 L193.5,117.3 L200.2,135.7 L191.3,156.4 L191.3,156.4 L171.1,149.5 L150.9,161.0 L128.5,154.1 L110.6,163.3 L92.7,147.2 L70.3,154.1 L38.9,149.5 Z" />
+                                <text x="119.6" y="101.2" class="map-label">เหนือ</text>
+                            </g>
+
+                            <g class="region northeast" data-region="northeast"
+                                data-name="ภาคตะวันออกเฉียงเหนือ (อีสาน)" onclick="selectRegion(this)">
+                                <path
+                                    d="M195.8,163.3 L198.0,161.0 L215.9,144.9 L240.6,128.8 L263.0,144.9 L280.9,138.0 L292.1,119.6 L310.1,119.6 L323.5,122.8 L341.4,142.6 L359.4,163.3 L361.6,188.6 L358.5,204.7 L370.6,225.4 L390.7,241.5 L398.8,260.8 L393.0,278.3 L379.5,305.9 L357.1,303.6 L325.7,305.9 L294.4,303.6 L276.4,312.8 L260.8,317.4 L260.8,317.4 L245.1,308.2 L224.9,312.8 L207.0,303.6 L207.0,303.6 L198.0,292.1 L211.5,276.0 L207.0,248.4 L215.9,225.4 L211.5,197.8 L191.3,181.7 L195.8,163.3 Z" />
+                                <text x="289.9" y="225.4" class="map-label">อีสาน</text>
+                            </g>
+
+                            <g class="region central" data-region="central" data-name="ภาคกลาง"
+                                onclick="selectRegion(this)">
+                                <path
+                                    d="M110.6,163.3 L128.5,154.1 L150.9,161.0 L171.1,149.5 L191.3,156.4 L195.8,163.3 L191.3,181.7 L211.5,197.8 L215.9,225.4 L207.0,248.4 L211.5,276.0 L198.0,292.1 L207.0,303.6 L202.5,312.8 L191.3,322.0 L189.0,333.5 L186.8,343.6 L186.8,343.6 L173.4,344.1 L159.9,345.0 L148.7,350.5 L148.7,350.5 L139.7,331.2 L142.0,308.2 L135.3,285.2 L117.3,259.9 L103.9,234.6 L108.4,211.6 L106.1,188.6 L110.6,163.3 Z" />
+                                <text x="159.9" y="248.4" class="map-label">กลาง</text>
+                            </g>
+
+                            <g class="region west" data-region="west" data-name="ภาคตะวันตก"
+                                onclick="selectRegion(this)">
+                                <path
+                                    d="M38.9,149.5 L70.3,154.1 L92.7,147.2 L110.6,163.3 L110.6,163.3 L106.1,188.6 L108.4,211.6 L103.9,234.6 L117.3,259.9 L135.3,285.2 L142.0,308.2 L139.7,331.2 L148.7,350.5 L148.7,350.5 L145.1,363.4 L150.9,364.3 L145.1,384.1 L145.6,404.8 L138.8,423.2 L133.0,441.6 L124.1,462.3 L124.1,462.3 L110.6,462.3 L99.4,466.9 L99.4,466.9 L108.4,453.1 L121.8,427.8 L120.5,395.6 L110.6,379.5 L110.6,358.8 L99.4,335.8 L81.5,305.9 L65.8,271.4 L81.5,259.9 L83.7,227.7 L97.2,213.9 L81.5,195.5 L65.8,177.1 L45.6,156.4 L38.9,149.5 Z" />
+                                <text x="103.9" y="289.8" class="map-label">ตก</text>
+                            </g>
+
+                            <g class="region east" data-region="east" data-name="ภาคตะวันออก"
+                                onclick="selectRegion(this)">
+                                <path
+                                    d="M260.8,317.4 L260.8,338.1 L251.8,342.7 L258.5,368.0 L258.5,381.8 L269.7,395.6 L277.3,430.1 L267.5,414.0 L251.8,404.8 L240.6,391.0 L224.9,381.8 L202.5,386.4 L184.6,385.0 L189.0,370.3 L185.5,363.4 L189.0,349.6 L186.8,343.6 L186.8,343.6 L189.0,333.5 L191.3,322.0 L202.5,312.8 L207.0,303.6 L207.0,303.6 L224.9,312.8 L245.1,308.2 L260.8,317.4 Z M247.3,407.1 L254.0,409.4 L253.1,416.3 L248.2,414.9 Z" />
+                                <text x="224.9" y="354.2" class="map-label">ออก</text>
+                            </g>
+
+                            <g class="region south" data-region="south" data-name="ภาคใต้" onclick="selectRegion(this)">
+                                <path
+                                    d="M124.1,462.3 L112.8,487.6 L109.7,519.8 L115.1,540.5 L139.7,538.2 L144.2,568.1 L153.2,577.3 L159.9,588.8 L165.3,618.7 L173.4,634.8 L191.3,648.6 L204.7,647.2 L220.4,662.4 L240.6,679.4 L233.9,699.2 L218.2,694.6 L202.5,706.1 L195.8,701.5 L195.8,680.8 L182.3,669.3 L155.4,657.8 L151.8,670.2 L133.0,650.9 L126.3,634.8 L117.3,627.9 L103.9,609.5 L92.7,595.7 L81.5,581.9 L70.3,588.8 L68.0,563.5 L74.7,538.2 L79.2,519.8 L81.5,508.3 L90.4,492.2 L91.8,478.4 L99.4,466.9 L110.6,462.3 L124.1,462.3 Z M68.9,589.7 L76.1,593.4 L73.9,607.2 L69.4,608.1 Z M143.3,525.8 L149.6,526.7 L148.7,532.7 L143.3,531.3 Z M145.6,515.2 L150.0,516.1 L148.7,520.7 L145.1,519.8 Z M128.5,657.8 L133.0,660.1 L130.8,666.1 L127.6,662.4 Z M102.5,609.5 L106.1,611.8 L105.2,621.9 L103.0,618.7 Z" />
+                                <text x="117.3" y="570.4" class="map-label">ใต้</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="map-detail-panel">
+                        <div class="region-quick-chips" id="regionChips"></div>
+                        <div class="status-box" id="mapStatusBox"></div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <!-- Catch Popup Modal -->
-  <div class="modal-backdrop" id="catchModal">
-    <div class="modal-box catch-popup">
-      <div id="catchBadges"></div>
-      <h2 id="catchFishName" style="margin:4px 0;">ปลากระพงขาว</h2>
-      <div id="catchFishCanvasWrap" style="margin:10px 0;"></div>
-      <p id="catchFishDesc" style="font-size:0.8rem; color:var(--muted); margin:0 0 8px;"></p>
-      <div class="catch-stats">
-        <div class="stat-box">น้ำหนัก<strong id="catchWeight">0 กก.</strong></div>
-        <div class="stat-box">ความยาว<strong id="catchLength">0 ซม.</strong></div>
-      </div>
-      <div style="font-size:1.1rem; color:var(--gold); font-weight:700; margin-bottom:12px;">
-        ขายได้เงิน +<span id="catchPrice">0</span> ฿
-      </div>
-      <button class="btn-primary" style="width:100%;" onclick="closeModal('catchModal')">ตกลง (เก็บลงสมุดสะสม)</button>
+    <!-- Shop Modal -->
+    <div class="modal-backdrop" id="shopModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>🛒 ร้านค้า & อัพเกรดอุปกรณ์</h2>
+                <button class="btn-close" onclick="closeModal('shopModal')">✕</button>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchShopTab('gear', this)">🛠️ อัพเกรดอุปกรณ์</button>
+                <button class="tab-btn" onclick="switchShopTab('bait', this)">🪱 ซื้อเหยื่อตกปลา</button>
+            </div>
+            <div class="modal-body" id="shopContent"></div>
+        </div>
     </div>
-  </div>
 
-  <!-- Trophy Showcase Modal -->
-  <div class="modal-backdrop" id="trophyModal" onclick="if(event.target===this) closeModal('trophyModal')">
-    <div class="modal-box trophy-card">
-      <button class="btn-close" style="position:absolute; top:10px; right:10px;" onclick="closeModal('trophyModal')">✕</button>
-      <div class="trophy-ribbon">🏆 สถิติเซียนเบ็ดเมืองไทย</div>
-      <h2 id="trophyName" style="margin:4px 0 2px; font-size:1.3rem; color:#fff;">ชื่อปลา</h2>
-      <div id="trophyLocation" style="font-size:0.78rem; color:#7dd3fc; margin-bottom:6px;">📍 แหล่งที่พบ</div>
-      <div class="trophy-spotlight" id="trophySvgWrap"></div>
-      <div id="trophyRank" class="trophy-rank rank-sss">👑 ขนาดระดับตำนาน</div>
-      <div class="trophy-stats-grid">
-        <div class="stat-box">ใหญ่สุด<strong id="trophyMaxW">0 กก.</strong></div>
-        <div class="stat-box">ยาวสุด<strong id="trophyMaxL">0 ซม.</strong></div>
-        <div class="stat-box">จับได้แล้ว<strong id="trophyCount">0 ตัว</strong></div>
-      </div>
-      <p id="trophyDesc" style="font-size:0.76rem; color:#cbd5e1; margin:4px 0 10px; line-height:1.45;"></p>
-      <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;">📸 แคปหน้าจอนี้เพื่ออวดสถิติให้เพื่อนดูได้เลย!</div>
-      <button class="btn-nav" style="width:100%; justify-content:center; padding:9px;" onclick="closeModal('trophyModal')">ปิดหน้าต่าง</button>
+    <!-- Fishopedia Modal -->
+    <div class="modal-backdrop" id="fishModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>📖 สมุดสะสม (<span id="modalDexCount">0</span>/<span id="modalDexTotal">62</span>)</h2>
+                <button class="btn-close" onclick="closeModal('fishModal')">✕</button>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchDexFilter('all', this)">ทั้งหมด</button>
+                <button class="tab-btn" onclick="switchDexFilter('caught', this)">จับได้แล้ว</button>
+                <button class="tab-btn" onclick="switchDexFilter('unknown', this)">ยังไม่ค้นพบ</button>
+            </div>
+            <div class="modal-body">
+                <div
+                    style="font-size:0.78rem; color:var(--accent); text-align:center; background:rgba(56,189,248,0.1); padding:7px 10px; border-radius:10px;">
+                    🔍 ข้อมูลปลาที่ยังไม่เคยจับได้จะถูกซ่อนไว้! เมื่อจับได้แล้วกดที่การ์ดเพื่อเปิด
+                    <strong>การ์ดสถิติอวดเพื่อน</strong> ได้เลย
+                </div>
+                <div class="fish-grid" id="fishGrid"></div>
+                <div style="text-align:center; margin-top:10px;">
+                    <button class="btn-nav" style="margin:0 auto; color:#fca5a5;" onclick="resetGame()">🗑️ รีเซ็ตข้อมูลเกมทั้งหมด</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <script>
-    // ==========================================
+    <!-- Catch Popup Modal -->
+    <div class="modal-backdrop" id="catchModal">
+        <div class="modal-box catch-popup">
+            <div id="catchBadges"></div>
+            <h2 id="catchFishName" style="margin:4px 0;">ปลากระพงขาว</h2>
+            <div id="catchFishCanvasWrap" style="margin:10px 0;"></div>
+            <p id="catchFishDesc" style="font-size:0.8rem; color:var(--muted); margin:0 0 8px;"></p>
+            <div class="catch-stats">
+                <div class="stat-box">น้ำหนัก<strong id="catchWeight">0 กก.</strong></div>
+                <div class="stat-box">ความยาว<strong id="catchLength">0 ซม.</strong></div>
+            </div>
+            <div style="font-size:1.1rem; color:var(--gold); font-weight:700; margin-bottom:12px;">
+                ขายได้เงิน +<span id="catchPrice">0</span> ฿
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="closeModal('catchModal')">ตกลง (เก็บลงสมุดสะสม)</button>
+        </div>
+    </div>
+
+    <!-- Trophy Showcase Modal -->
+    <div class="modal-backdrop" id="trophyModal" onclick="if(event.target===this) closeModal('trophyModal')">
+        <div class="modal-box trophy-card">
+            <button class="btn-close" style="position:absolute; top:10px; right:10px;" onclick="closeModal('trophyModal')">✕</button>
+            <div class="trophy-ribbon">🏆 สถิติเซียนเบ็ดเมืองไทย</div>
+            <h2 id="trophyName" style="margin:4px 0 2px; font-size:1.3rem; color:#fff;">ชื่อปลา</h2>
+            <div id="trophyLocation" style="font-size:0.78rem; color:#7dd3fc; margin-bottom:6px;">📍 แหล่งที่พบ</div>
+            <div class="trophy-spotlight" id="trophySvgWrap"></div>
+            <div id="trophyRank" class="trophy-rank rank-sss">👑 ขนาดระดับตำนาน</div>
+            <div class="trophy-stats-grid">
+                <div class="stat-box">ใหญ่สุด<strong id="trophyMaxW">0 กก.</strong></div>
+                <div class="stat-box">ยาวสุด<strong id="trophyMaxL">0 ซม.</strong></div>
+                <div class="stat-box">จับได้แล้ว<strong id="trophyCount">0 ตัว</strong></div>
+            </div>
+            <p id="trophyDesc" style="font-size:0.76rem; color:#cbd5e1; margin:4px 0 10px; line-height:1.45;"></p>
+            <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;">📸
+                แคปหน้าจอนี้เพื่ออวดสถิติให้เพื่อนดูได้เลย!</div>
+            <button class="btn-nav" style="width:100%; justify-content:center; padding:9px;" onclick="closeModal('trophyModal')">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
     // 1. GAME DATA & CONFIGURATION (6 REGIONS - 62 SPECIES)
     // ==========================================
     const BAITS = {
@@ -2011,12 +2194,13 @@
         const fishPowerRatio = activeFish.strength / line.maxLoad;
         const moodEl = document.getElementById('fishMood');
 
+        // ไม่เปิดเผยชื่อปลา/ชนิดสัตว์น้ำก่อนตกขึ้นมาได้
         if (isFishThrashing) {
           moodEl.className = 'fish-mood mood-thrash';
-          moodEl.textContent = `💢 ${activeFish.name} กำลังสะบัดแรง! ผ่อนมือระวังสายขาด!`;
+          moodEl.textContent = '💢 กำลังสะบัดแรง! ผ่อนมือระวังสายขาด!';
         } else {
           moodEl.className = 'fish-mood mood-calm';
-          moodEl.textContent = `🐟 ${activeFish.name} เริ่มหมดแรง - กดค้างม้วนสายเลย!`;
+          moodEl.textContent = '🌊 เริ่มหมดแรง - กดค้างม้วนสายเลย!';
         }
 
         if (isReeling) {
@@ -2051,7 +2235,7 @@
           setStatus('💥 สายเอ็นขาด! หลุดไปแล้ว', 'danger');
         } else if (fishDistance >= maxFishDistance) {
           playSound('snap');
-          resetToIdle('💨 สัตว์น้ำว่ายหนีสุดสายหลุดไปแล้ว!');
+          resetToIdle('💨 ลากสายหนีหลุดไปแล้ว!');
           setStatus('💨 ลากสายหนีหลุดไปแล้ว!', 'danger');
         } else if (fishDistance <= 0) {
           catchSuccess();
@@ -2182,21 +2366,16 @@
           ctx.stroke();
         }
 
+        // วาดเป็นเงาดำปริศนาใต้น้ำ ไม่บอกชนิดหรือสีจนกว่าจะตกขึ้นมาได้
         ctx.save();
         ctx.translate(fx, fy);
-        ctx.fillStyle = activeFish.color1;
-        if (activeFish.shape === 'prawn') {
-          ctx.beginPath(); ctx.ellipse(0, 0, 18, 8, isFishThrashing ? -0.3 : 0.1, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(14, 2); ctx.lineTo(28, -4); ctx.stroke();
-        } else if (activeFish.shape === 'crab') {
-          ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
-        } else if (activeFish.shape === 'eel') {
-          ctx.beginPath(); ctx.ellipse(0, 0, 34, 6, isFishThrashing ? -0.2 : 0.1, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.beginPath(); ctx.ellipse(0, 0, 26, 11, isFishThrashing ? -0.2 : 0.1, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-34, -10); ctx.lineTo(-34, 10); ctx.closePath(); ctx.fill();
-        }
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.58)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 10, isFishThrashing ? -0.22 : 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-20, 0); ctx.lineTo(-32, -9); ctx.lineTo(-32, 9); ctx.closePath();
+        ctx.fill();
         ctx.restore();
       }
     }
@@ -2616,6 +2795,7 @@
     resizeCanvas();
     updateHUD();
     requestAnimationFrame(loop);
-  </script>
+    </script>
 </body>
+
 </html>
