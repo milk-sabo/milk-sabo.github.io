@@ -1,9 +1,10 @@
+html
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Party Blitz! — มินิเกมปาร์ตี้สแกน QR</title>
+  <title>Party Blitz! — มินิเกมปาร์ตี้สแกน QR (5 ด่าน)</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -358,6 +359,129 @@
       box-shadow: 0 0 40px rgba(56, 189, 248, 0.2);
     }
 
+    /* Game 4: Arrow Sequence Blitz */
+    .arrow-seq-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 24px 30px;
+      border-radius: 24px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      margin: 10px 0;
+    }
+
+    .arrow-tile {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .g4-player-grid {
+      width: 100%;
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .g4-player-card {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .g4-pips {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .g4-pip {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      transition: background 0.15s;
+    }
+    .g4-pip.done { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.6); }
+
+    /* Game 5: Trivia Quiz */
+    .quiz-card {
+      width: 100%;
+      max-width: 860px;
+      padding: 26px 30px;
+      border-radius: 26px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .quiz-question {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 12px 0 22px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+
+    .quiz-opt {
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      font-size: 1.15rem;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.25s;
+    }
+
+    .quiz-opt.correct {
+      background: rgba(34, 197, 94, 0.35);
+      border-color: #22c55e;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.45);
+      transform: scale(1.02);
+    }
+
+    .quiz-opt.dimmed {
+      opacity: 0.4;
+    }
+
+    .quiz-letter {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
     /* Summary & Leaderboard */
     .leaderboard {
       width: 100%;
@@ -522,6 +646,110 @@
     .stop-btn:active { transform: scale(0.93); }
     .stop-btn:disabled { background: #475569; box-shadow: none; }
 
+    /* Mobile Game 4: D-Pad */
+    .m-arrow-seq {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.16);
+      transition: background 0.15s;
+    }
+    .m-arrow-seq.error-flash {
+      background: rgba(239, 68, 68, 0.45);
+      animation: shakeX 0.3s;
+    }
+
+    .m-arrow-chip {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .m-arrow-chip.done {
+      background: rgba(34, 197, 94, 0.35);
+      border-color: #22c55e;
+    }
+    .m-arrow-chip.current {
+      border-color: var(--yellow);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.6);
+      transform: scale(1.08);
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 310px;
+      width: 100%;
+      margin: 8px auto 0;
+    }
+
+    .dpad-btn {
+      height: 82px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+      box-shadow: 0 8px 0 #1e3a8a;
+      color: #fff;
+      font-size: 2.4rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s;
+    }
+    .dpad-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #1e3a8a;
+    }
+    .dpad-btn:disabled {
+      opacity: 0.4;
+      transform: none;
+    }
+
+    /* Mobile Game 5: Quiz Choices */
+    .m-quiz-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .m-quiz-btn {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-family: 'Kanit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s, background 0.2s;
+    }
+    .m-quiz-btn:active { transform: scale(0.98); }
+    .m-quiz-btn.selected {
+      background: rgba(56, 189, 248, 0.35);
+      border-color: #38bdf8;
+    }
+    .m-quiz-btn:disabled { cursor: default; }
+
     /* Animations */
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.6); }
@@ -534,6 +762,11 @@
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(0.8); }
       100% { opacity: 0; transform: translateY(-180px) scale(1.5); }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
     }
 
     canvas#confetti {
@@ -580,10 +813,11 @@
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <h2 style="margin:0;">👥 ผู้เล่นในห้อง (<span id="player-count">0</span> คน)</h2>
-            <span class="badge">3 ด่านสุดป่วน • P2P WebRTC</span>
+            <span class="badge">5 ด่านสุดป่วน • P2P WebRTC</span>
           </div>
-          <p style="color:var(--muted); margin:6px 0 0; font-size:0.95rem;">
-            ด่าน 1: สปริ้นท์จรวดอวกาศ 🚀 &nbsp;|&nbsp; ด่าน 2: แฟลชจับสีมรณะ 🎨 &nbsp;|&nbsp; ด่าน 3: หยุดเวลาลึกลับ ⏱️
+          <p style="color:var(--muted); margin:6px 0 0; font-size:0.92rem; line-height:1.5;">
+            ด่าน 1: สปริ้นท์จรวด 🚀 &nbsp;|&nbsp; ด่าน 2: จับสีมรณะ 🎨 &nbsp;|&nbsp; ด่าน 3: หยุดเวลาลึกลับ ⏱️<br>
+            ด่าน 4: ลูกศรมรณะ 6 ทิศ ⬅️⬆️⬇️➡️ &nbsp;|&nbsp; ด่าน 5: ควิซความรู้รอบตัว 🧠
           </p>
           <div id="players-grid" class="players-grid"></div>
           <div id="no-players-hint" style="text-align:center; padding:48px 20px; color:var(--muted);">
@@ -601,7 +835,7 @@
 
     <!-- HOST: 5-SECOND COUNTDOWN BEFORE EVERY GAME -->
     <div id="host-countdown" class="glass center-stage hidden">
-      <div class="badge" id="cd-stage-badge" style="font-size:1.05rem;">ด่านที่ 1 / 3</div>
+      <div class="badge" id="cd-stage-badge" style="font-size:1.05rem;">ด่านที่ 1 / 5</div>
       <h1 id="cd-game-title" style="margin:8px 0 0; font-size:clamp(2rem, 4vw, 3rem);">ชื่อเกม</h1>
       <p id="cd-game-desc" style="color:#cbd5e1; font-size:1.2rem; max-width:650px; margin:0;">คำอธิบาย</p>
       <div style="margin-top:10px; color:var(--yellow); font-weight:700;">เกมกำลังจะเริ่มใน...</div>
@@ -647,6 +881,44 @@
       <div id="g3-clock" class="chrono-clock">0.00</div>
       <div id="g3-hint" style="color:#cbd5e1;">ตัวเลขจะหายไปหลังเริ่มสักครู่ นับในใจแล้วกด STOP บนมือถือ!</div>
       <div id="g3-results" class="g2-status-grid" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- HOST: GAME 4 (ARROW SEQUENCE BLITZ) -->
+    <div id="host-g4" class="glass center-stage hidden">
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">🎮 ด่าน 4: ลูกศรมรณะ 6 ทิศ (กดผิดเริ่มใหม่!)</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="badge" style="font-size:1.1rem;">รอบที่ <span id="g4-round">1</span> / 5</div>
+          <div class="badge" style="font-size:1.2rem; background:rgba(244,63,94,0.3); border:1px solid #f43f5e;">
+            ⏱️ <span id="g4-timer">12</span> วิ
+          </div>
+        </div>
+      </div>
+
+      <div id="g4-sub" style="font-size:1.2rem; color:var(--yellow); font-weight:700;">เตรียมนิ้วให้พร้อม...</div>
+      <div id="g4-seq" class="arrow-seq-row"></div>
+      <div id="g4-players" class="g4-player-grid"></div>
+    </div>
+
+    <!-- HOST: GAME 5 (TRIVIA QUIZ) -->
+    <div id="host-g5" class="glass center-stage hidden">
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">🧠 ด่าน 5: ควิซความรู้รอบตัว</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="badge" style="font-size:1.1rem;">ข้อที่ <span id="g5-round">1</span> / 5</div>
+          <div class="badge" style="font-size:1.2rem; background:rgba(56,189,248,0.28); border:1px solid #38bdf8;">
+            ⏱️ <span id="g5-timer">15</span> วิ
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="badge" id="g5-cat" style="background:rgba(168,85,247,0.3); border:1px solid #a855f7;">หมวดหมู่</div>
+        <div id="g5-question" class="quiz-question">คำถาม...</div>
+        <div id="g5-options" class="quiz-options"></div>
+      </div>
+
+      <div id="g5-status" class="g2-status-grid"></div>
     </div>
 
     <!-- HOST: STAGE SCORE SUMMARY -->
@@ -761,6 +1033,35 @@
       <div id="m-g3-status" style="font-weight:700; min-height:26px;"></div>
     </div>
 
+    <!-- MOBILE: GAME 4 (ARROW BLITZ) -->
+    <div id="m-g4" class="m-card hidden" style="padding:6px 0; background:none; border:none; box-shadow:none; gap:12px;">
+      <div style="text-align:center;">
+        <div id="m-g4-round-label" style="font-size:1.1rem; font-weight:700; color:var(--yellow);">รอบที่ 1 / 5</div>
+        <div id="m-g4-status" style="font-size:0.98rem; min-height:24px; color:#cbd5e1;">กดเรียงตามลูกศรให้ไวที่สุด!</div>
+      </div>
+
+      <div id="m-g4-seq" class="m-arrow-seq"></div>
+
+      <div class="dpad-grid">
+        <div></div>
+        <button class="dpad-btn" onpointerdown="handleArrowTap('UP', event)">⬆️</button>
+        <div></div>
+        <button class="dpad-btn" onpointerdown="handleArrowTap('LEFT', event)">⬅️</button>
+        <button class="dpad-btn" onpointerdown="handleArrowTap('DOWN', event)">⬇️</button>
+        <button class="dpad-btn" onpointerdown="handleArrowTap('RIGHT', event)">➡️</button>
+      </div>
+    </div>
+
+    <!-- MOBILE: GAME 5 (QUIZ) -->
+    <div id="m-g5" class="m-card hidden" style="padding:6px 0; background:none; border:none; box-shadow:none; gap:12px;">
+      <div style="text-align:center;">
+        <div id="m-g5-round" class="badge" style="margin:0 auto;">ข้อที่ 1 / 5</div>
+        <div id="m-g5-question" style="font-size:1.1rem; font-weight:700; margin-top:8px; line-height:1.4;">คำถาม...</div>
+        <div id="m-g5-feedback" style="font-size:1rem; font-weight:700; min-height:24px; margin-top:4px; color:var(--yellow);"></div>
+      </div>
+      <div id="m-g5-options" class="m-quiz-stack"></div>
+    </div>
+
     <!-- MOBILE: SUMMARY / FINAL -->
     <div id="m-summary" class="glass m-card hidden" style="text-align:center;">
       <div id="m-sum-emoji" style="font-size:3.5rem;">🏆</div>
@@ -805,6 +1106,16 @@
         id: 'G3',
         title: '⏱️ ด่าน 3: หยุดเวลาลึกลับ',
         desc: 'ตัวเลขบนจอใหญ่จะหายไป! จงนับในใจแล้วกดปุ่ม STOP บนมือถือให้ใกล้เวลาเป้าหมายที่สุด!'
+      },
+      {
+        id: 'G4',
+        title: '🎮 ด่าน 4: ลูกศรมรณะ 6 ทิศ',
+        desc: 'กดปุ่มลูกศร 6 ตัวให้ตรงตามลำดับไวที่สุด มี 5 รอบ — ถ้ากดผิดแม้แต่ตัวเดียวต้องเริ่มใหม่ทันที!'
+      },
+      {
+        id: 'G5',
+        title: '🧠 ด่าน 5: ควิซความรู้รอบตัว',
+        desc: 'สุ่มคำถาม 4 ตัวเลือกจำนวน 5 ข้อจากคลัง 100 ข้อ! ตอบถูกและไวรับคะแนนโบนัสเต็มๆ!'
       }
     ];
 
@@ -815,6 +1126,139 @@
       yellow: { name: 'เหลือง', hex: '#facc15' }
     };
     const COLOR_KEYS = Object.keys(COLORS);
+
+    const ARROWS = {
+      UP:    { icon: '⬆️', label: 'ขึ้น' },
+      DOWN:  { icon: '⬇️', label: 'ลง' },
+      LEFT:  { icon: '⬅️', label: 'ซ้าย' },
+      RIGHT: { icon: '➡️', label: 'ขวา' }
+    };
+    const ARROW_KEYS = Object.keys(ARROWS);
+
+    const THAI_CHOICES = ['ก', 'ข', 'ค', 'ง'];
+
+    /* 100-Question Trivia Bank (หมวด 1-10) */
+    const QUIZ_BANK = [
+      // หมวดที่ 1: วิทยาศาสตร์และอวกาศ (1-10)
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'ดาวเคราะห์ดวงใดมีขนาดใหญ่ที่สุดในระบบสุริยะ?', opts: ['ดาวเสาร์', 'ดาวพฤหัสบดี', 'ดาวยูเรนัส', 'ดาวเนปจูน'], ans: 1 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'สัญลักษณ์ทางเคมีของธาตุ "ทองคำ" คืออะไร?', opts: ['Ag', 'Fe', 'Au', 'Cu'], ans: 2 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'แก๊สชนิดใดมีปริมาณมากที่สุดในชั้นบรรยากาศของโลก?', opts: ['ออกซิเจน', 'คาร์บอนไดออกไซด์', 'อาร์กอน', 'ไนโตรเจน'], ans: 3 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'อวัยวะใดที่มีขนาดใหญ่ที่สุดในร่างกายมนุษย์?', opts: ['ผิวหนัง', 'ตับ', 'ปอด', 'ลำไส้เล็ก'], ans: 0 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'ดาวเคราะห์ดวงใดได้รับฉายาว่า "ดาวเคราะห์สีแดง"?', opts: ['ดาวศุกร์', 'ดาวอังคาร', 'ดาวพุธ', 'ดาวพฤหัสบดี'], ans: 1 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'ร่างกายมนุษย์สามารถสังเคราะห์วิตามินชนิดใดได้เมื่อโดนแสงแดดอ่อนๆ?', opts: ['วิตามินเอ', 'วิตามินซี', 'วิตามินดี', 'วิตามินอี'], ans: 2 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'กระดูกชิ้นที่เล็กที่สุดในร่างกายมนุษย์อยู่ที่อวัยวะส่วนใด?', opts: ['นิ้วก้อย', 'จมูก', 'ข้อมือ', 'หู (กระดูกโกลน)'], ans: 3 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'น้ำบริสุทธิ์จะเดือดที่อุณหภูมิกี่องศาเซลเซียส (ที่ระดับน้ำทะเล)?', opts: ['100 องศาเซลเซียส', '90 องศาเซลเซียส', '110 องศาเซลเซียส', '120 องศาเซลเซียส'], ans: 0 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'ใครคือผู้คิดค้น "ทฤษฎีสัมพัทธภาพ"?', opts: ['ไอแซก นิวตัน', 'กาลิเลโอ กาลิเลอี', 'อัลเบิร์ต ไอน์สไตน์', 'สตีเฟน ฮอว์กิง'], ans: 2 },
+      { cat: 'วิทยาศาสตร์และอวกาศ', q: 'ส่วนประกอบของน้ำ (H₂O) คือธาตุใดบ้าง?', opts: ['ไฮโดรเจน และ ไนโตรเจน', 'ไฮโดรเจน และ ออกซิเจน', 'ฮีเลียม และ ออกซิเจน', 'คาร์บอน และ ออกซิเจน'], ans: 1 },
+
+      // หมวดที่ 2: ภูมิศาสตร์โลก (11-20)
+      { cat: 'ภูมิศาสตร์โลก', q: 'ประเทศที่มีพื้นที่ใหญ่ที่สุดในโลกคือประเทศใด?', opts: ['แคนาดา', 'จีน', 'สหรัฐอเมริกา', 'รัสเซีย'], ans: 3 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'ทะเลทรายที่ร้อนและมีขนาดใหญ่ที่สุดในโลกคือที่ใด?', opts: ['ทะเลทรายซาฮารา', 'ทะเลทรายโกบี', 'ทะเลทรายคาลาฮารี', 'ทะเลทรายอาหรับ'], ans: 0 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'เมืองหลวงของประเทศออสเตรเลียคือเมืองใด?', opts: ['ซิดนีย์', 'เมลเบิร์น', 'แคนเบอร์รา', 'บริสเบน'], ans: 2 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'ทวีปที่มีขนาดเล็กที่สุดในโลกคือทวีปใด?', opts: ['ยุโรป', 'ออสเตรเลีย', 'อเมริกาใต้', 'แอนตาร์กติกา'], ans: 1 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'ยอดเขาที่สูงที่สุดในโลกคือยอดเขาใด?', opts: ['ยอดเขาเคทู (K2)', 'ยอดเขาฟูจิ', 'ยอดเขาคิลิมันจาโร', 'ยอดเขาเอเวอเรสต์'], ans: 3 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'ประเทศที่มีประชากรมากที่สุดในโลกในปัจจุบันคือประเทศใด?', opts: ['จีน', 'สหรัฐอเมริกา', 'อินเดีย', 'อินโดนีเซีย'], ans: 2 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'แม่น้ำที่มีปริมาณน้ำมากที่สุดในโลกคือแม่น้ำสายใด?', opts: ['แม่น้ำไนล์', 'แม่น้ำแอมะซอน', 'แม่น้ำแยงซี', 'แม่น้ำมิสซิสซิปปี'], ans: 1 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'ประเทศใดได้รับฉายาว่า "ดินแดนแห่งอาทิตย์อุทัย"?', opts: ['ญี่ปุ่น', 'เกาหลีใต้', 'ไทย', 'นอร์เวย์'], ans: 0 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'มหาสมุทรที่มีพื้นที่กว้างใหญ่ที่สุดในโลกคือมหาสมุทรใด?', opts: ['มหาสมุทรแอตแลนติก', 'มหาสมุทรอินเดีย', 'มหาสมุทรอาร์กติก', 'มหาสมุทรแปซิฟิก'], ans: 3 },
+      { cat: 'ภูมิศาสตร์โลก', q: 'เมืองหลวงของประเทศแคนาดาคือเมืองใด?', opts: ['โทรอนโต', 'แวนคูเวอร์', 'ออตตาวา', 'มอนทรีออล'], ans: 2 },
+
+      // หมวดที่ 3: ประวัติศาสตร์และวัฒนธรรมโลก (21-30)
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: '1 ใน 7 สิ่งมหัศจรรย์ของโลกยุคโบราณที่ยังคงหลงเหลืออยู่จนถึงปัจจุบันคืออะไร?', opts: ['สวนลอยบาบิโลน', 'มหาพีระมิดแห่งกิซา', 'เทวรูปซุส', 'ประภาคารอะเล็กซานเดรีย'], ans: 1 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'เรือเดินสมุทรชื่อดังที่ชนภูเขาน้ำแข็งและจมลงในปี ค.ศ. 1912 คือเรือลำใด?', opts: ['เรือไททานิก', 'เรือลูซิทาเนีย', 'เรือควีนแมรี', 'เรือบริแทนนิก'], ans: 0 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'มนุษย์คนแรกที่เหยียบพื้นผิวดวงจันทร์คือใคร?', opts: ['บัซ อัลดริน', 'ยูริ กาการิน', 'ไมเคิล คอลลินส์', 'นีล อาร์มสตรอง'], ans: 3 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'ภาษาที่มีคนใช้พูดเป็น "ภาษาแม่" มากที่สุดในโลกคือภาษาใด?', opts: ['ภาษาอังกฤษ', 'ภาษาสเปน', 'ภาษาจีนกลาง (แมนดาริน)', 'ภาษาฮินดี'], ans: 2 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'โบราณสถาน "มาชูปิกชู" (Machu Picchu) เป็นผลงานของอารยธรรมโบราณใด?', opts: ['ชาวมายา', 'ชาวแอซเท็ก', 'ชาวอินคา', 'ชาวโรมัน'], ans: 2 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'ผู้หญิงคนแรกของโลกที่ได้รับรางวัลโนเบลคือใคร?', opts: ['มารี กูรี', 'โรซาลินด์ แฟรงคลิน', 'เอดา เลิฟเลซ', 'ฟลอเรนซ์ ไนติงเกล'], ans: 0 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'วันคริสต์มาสตรงกับวันที่เท่าไหร่ของทุกปี?', opts: ['24 ธันวาคม', '25 ธันวาคม', '26 ธันวาคม', '31 ธันวาคม'], ans: 1 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'สงครามโลกครั้งที่ 2 สิ้นสุดลงในปี ค.ศ. ใด?', opts: ['ค.ศ. 1939', 'ค.ศ. 1941', 'ค.ศ. 1943', 'ค.ศ. 1945'], ans: 3 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'ในตำนานเทพปกรณัมกรีก ใครคือเทพเจ้าแห่งสายฟ้าและเป็นราชาแห่งทวยเทพ?', opts: ['โพไซดอน', 'เฮดีส', 'ซุส', 'อพอลโล'], ans: 2 },
+      { cat: 'ประวัติศาสตร์และวัฒนธรรมโลก', q: 'กำแพงเมืองจีนสร้างขึ้นเพื่อจุดประสงค์หลักในข้อใด?', opts: ['ป้องกันน้ำท่วม', 'ป้องกันการรุกรานทางเหนือ', 'แบ่งเขตมณฑล', 'ใช้เป็นเส้นทางค้าขาย'], ans: 1 },
+
+      // หมวดที่ 4: เรื่องน่ารู้เกี่ยวกับประเทศไทย (31-40)
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'จังหวัดที่มีพื้นที่มากที่สุดในประเทศไทยคือจังหวัดใด?', opts: ['เชียงใหม่', 'กาญจนบุรี', 'นครราชสีมา', 'ตาก'], ans: 2 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'จังหวัดที่มีพื้นที่น้อยที่สุดในประเทศไทยคือจังหวัดใด?', opts: ['สมุทรสงคราม', 'ภูเก็ต', 'นนทบุรี', 'สิงห์บุรี'], ans: 0 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'ดอกไม้ประจำชาติไทยคือดอกอะไร?', opts: ['ดอกบัว', 'ดอกมะลิ', 'ดอกชบา', 'ดอกราชพฤกษ์'], ans: 3 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'แม่น้ำ 4 สายใดที่ไหลมาบรรจบกันเป็นแม่น้ำเจ้าพระยา?', opts: ['ปิง วัง ยม มูล', 'ปิง วัง ยม น่าน', 'ชี มูล ยม น่าน', 'ปิง วัง โขง น่าน'], ans: 1 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'ยอดเขาที่สูงที่สุดในประเทศไทยคือที่ใด?', opts: ['ดอยอ่างขาง', 'ดอยสุเทพ', 'ดอยอินทนนท์', 'ภูชี้ฟ้า'], ans: 2 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'จังหวัดที่ 77 (จังหวัดล่าสุด) ของประเทศไทยคือจังหวัดใด?', opts: ['บึงกาฬ', 'อำนาจเจริญ', 'หนองบัวลำภู', 'สระแก้ว'], ans: 0 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'กวีเอกผู้แต่งวรรณคดีเรื่อง "พระอภัยมณี" คือใคร?', opts: ['ศรีปราชญ์', 'สุนทรภู่', 'เจ้าฟ้าธรรมธิเบศร', 'กรมพระปรมานุชิตชิโนรส'], ans: 1 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'บึงน้ำจืดที่ใหญ่ที่สุดในประเทศไทยคือที่ใด?', opts: ['บึงฉวาก', 'บึงสีไฟ', 'กว๊านพะเยา', 'บึงบอระเพ็ด'], ans: 3 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'ราชธานีของไทยก่อนที่จะสถาปนากรุงรัตนโกสินทร์คือกรุงใด?', opts: ['กรุงสุโขทัย', 'กรุงศรีอยุธยา', 'กรุงธนบุรี', 'กรุงละโว้'], ans: 2 },
+      { cat: 'เรื่องน่ารู้เกี่ยวกับประเทศไทย', q: 'สะพานข้ามแม่น้ำเจ้าพระยาสำหรับรถยนต์แห่งแรกของประเทศไทยคือสะพานใด?', opts: ['สะพานพระพุทธยอดฟ้า (สะพานพุทธ)', 'สะพานพระราม 8', 'สะพานกรุงธน', 'สะพานตากสิน'], ans: 0 },
+
+      // หมวดที่ 5: สัตว์โลกและธรรมชาติ (41-50)
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'สัตว์บกที่วิ่งเร็วที่สุดในโลกคือสัตว์ชนิดใด?', opts: ['เสือดาว', 'เสือชีตาห์', 'กวางกาเซลล์', 'นกกระจอกเทศ'], ans: 1 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'สัตว์ที่มีขนาดใหญ่ที่สุดในโลกเท่าที่เคยมีมาคือสัตว์ชนิดใด?', opts: ['ช้างแอฟริกา', 'ไดโนเสาร์อาร์เจนติโนซอรัส', 'ฉลามวาฬ', 'วาฬสีน้ำเงิน'], ans: 3 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'สัตว์เลี้ยงลูกด้วยนมเพียงชนิดเดียวที่สามารถบินได้อย่างแท้จริงคืออะไร?', opts: ['ค้างคาว', 'บ่าง', 'กระรอกบิน', 'นกเพนกวิน'], ans: 0 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'สัตว์ทะเลชนิดใดที่มีหัวใจถึง 3 ดวง?', opts: ['ปลาดาว', 'แมงกะพรุน', 'หมึก', 'ม้าน้ำ'], ans: 2 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'นกที่ใหญ่ที่สุดในโลก (แต่บินไม่ได้) คือตัวอะไร?', opts: ['นกอีมู', 'นกกระจอกเทศ', 'นกเพนกวินจักรพรรดิ', 'นกกีวี'], ans: 1 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'สัตว์เลี้ยงลูกด้วยนมชนิดใดที่ออกลูกเป็นไข่?', opts: ['ตัวนิ่ม', 'ตัวตุ่น', 'ตุ่นปากเป็ด', 'ตัวสลอธ'], ans: 2 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'อาหารหลักของหมีแพนด้ายักษ์คืออะไร?', opts: ['ใบยูคาลิปตัส', 'ไผ่', 'ผลไม้ป่า', 'แมลง'], ans: 1 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'สัตว์ 2 ชนิดที่ปรากฏอยู่บนตราแผ่นดินของประเทศออสเตรเลียคือตัวอะไร?', opts: ['จิงโจ้ และ โคอาลา', 'จิงโจ้ และ นกอีมู', 'วอมแบต และ ตุ่นปากเป็ด', 'โคอาลา และ นกกีวี'], ans: 1 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: '"กบ" จัดเป็นสัตว์ประเภทใด?', opts: ['สัตว์เลื้อยคลาน', 'สัตว์ปีก', 'สัตว์สะเทินน้ำสะเทินบก', 'สัตว์เลี้ยงลูกด้วยนม'], ans: 2 },
+      { cat: 'สัตว์โลกและธรรมชาติ', q: 'เลือดของแมงดาทะเลมีสีอะไร?', opts: ['สีแดง', 'สีเขียว', 'สีม่วง', 'สีฟ้า'], ans: 3 },
+
+      // หมวดที่ 6: อาหารและเครื่องดื่ม (51-60)
+      { cat: 'อาหารและเครื่องดื่ม', q: 'อาหารอิตาเลียนลักษณะเป็นแป้งกลมแบน อบพร้อมซอสมะเขือเทศ ชีส และหน้าต่างๆ คืออะไร?', opts: ['ลาซานญา', 'พิซซ่า', 'รีซอตโต', 'สปาเกตตี'], ans: 1 },
+      { cat: 'อาหารและเครื่องดื่ม', q: '"กิมจิ" เป็นอาหารหมักดองประจำชาติใด?', opts: ['เกาหลี', 'ญี่ปุ่น', 'จีน', 'เวียดนาม'], ans: 0 },
+      { cat: 'อาหารและเครื่องดื่ม', q: 'ช็อกโกแลตทำมาจากเมล็ดของต้นอะไร?', opts: ['ต้นกาแฟ', 'ต้นวานิลลา', 'ต้นโกโก้', 'ต้นอัลมอนด์'], ans: 2 },
+      { cat: 'อาหารและเครื่องดื่ม', q: 'ผลไม้ชนิดใดได้รับฉายาว่า "ราชาแห่งผลไม้" (King of Fruits)?', opts: ['มังคุด', 'มะม่วง', 'สับปะรด', 'ทุเรียน'], ans: 3 },
+      { cat: 'อาหารและเครื่องดื่ม', q: 'เครื่องเทศที่มีราคาแพงที่สุดในโลกเมื่อเทียบตามน้ำหนักคืออะไร?', opts: ['วานิลลา', 'หญ้าฝรั่น (Saffron)', 'กระวาน', 'กานพลู'], ans: 1 },
+      { cat: 'อาหารและเครื่องดื่ม', q: 'วาซาบิแท้ทำมาจากส่วนใดของต้นวาซาบิ?', opts: ['ใบ', 'ดอก', 'ผล', 'ลำต้นใต้ดิน (เหง้า)'], ans: 3 },
+      { cat: 'อาหารและเครื่องดื่ม', q: 'น้ำตาลที่พบได้ตามธรรมชาติในน้ำนมเรียกว่าอะไร?', opts: ['ฟรุกโตส', 'ซูโครส', 'แลคโตส', 'มอลโตส'], ans: 2 },
+      { cat: 'อาหารและเครื่องดื่ม', q: 'เครื่องดื่มแอลกอฮอล์ชนิดใดที่นิยมหมักมาจากผลองุ่น?', opts: ['ไวน์', 'เบียร์', 'สาเก', 'วอดก้า'], ans: 0 },
+      { cat: 'อาหารและเครื่องดื่ม', q: '"ข้าวซอย" เป็นอาหารขึ้นชื่อของภาคใดในประเทศไทย?', opts: ['ภาคกลาง', 'ภาคเหนือ', 'ภาคอีสาน', 'ภาคใต้'], ans: 1 },
+      { cat: 'อาหารและเครื่องดื่ม', q: '"ซูชิ" เป็นอาหารประจำชาติของประเทศใด?', opts: ['จีน', 'เกาหลี', 'ไทย', 'ญี่ปุ่น'], ans: 3 },
+
+      // หมวดที่ 7: กีฬา (61-70)
+      { cat: 'กีฬา', q: 'ในการแข่งขันฟุตบอล มีผู้เล่นลงสนามได้ฝั่งละกี่คน (รวมผู้รักษาประตู)?', opts: ['9 คน', '10 คน', '11 คน', '12 คน'], ans: 2 },
+      { cat: 'กีฬา', q: 'มหกรรมกีฬาโอลิมปิกฤดูร้อนจัดขึ้นทุกๆ กี่ปี?', opts: ['2 ปี', '3 ปี', '4 ปี', '5 ปี'], ans: 2 },
+      { cat: 'กีฬา', q: 'สัญลักษณ์ห่วงโอลิมปิกมีทั้งหมดกี่ห่วง?', opts: ['4 ห่วง', '5 ห่วง', '6 ห่วง', '7 ห่วง'], ans: 1 },
+      { cat: 'กีฬา', q: 'ในกีฬาเทนนิส คำว่า "Love" หมายถึงกี่คะแนน?', opts: ['0 คะแนน', '15 คะแนน', '30 คะแนน', '40 คะแนน'], ans: 0 },
+      { cat: 'กีฬา', q: 'กีฬาชนิดใดที่ใช้อุปกรณ์เรียกว่า "ลูกขนไก่"?', opts: ['เทเบิลเทนนิส', 'สควอช', 'เทนนิส', 'แบดมินตัน'], ans: 3 },
+      { cat: 'กีฬา', q: 'คะแนนสูงสุดที่เป็นไปได้ในการเล่นโบว์ลิ่ง 1 เกม (Perfect Game) คือกี่คะแนน?', opts: ['200 คะแนน', '250 คะแนน', '300 คะแนน', '400 คะแนน'], ans: 2 },
+      { cat: 'กีฬา', q: 'การวิ่งมาราธอนมาตรฐานมีระยะทางกี่กิโลเมตร?', opts: ['21.097 กม.', '42.195 กม.', '50.000 กม.', '35.500 กม.'], ans: 1 },
+      { cat: 'กีฬา', q: 'ประเทศใดครองแชมป์ฟุตบอลโลกมากที่สุดในประวัติศาสตร์?', opts: ['เยอรมนี', 'อิตาลี', 'อาร์เจนตินา', 'บราซิล'], ans: 3 },
+      { cat: 'กีฬา', q: 'กีฬาบาสเกตบอล มีผู้เล่นลงสนามได้ฝั่งละกี่คน?', opts: ['5 คน', '6 คน', '7 คน', '9 คน'], ans: 0 },
+      { cat: 'กีฬา', q: 'การทำ "โฮลอินวัน" (Hole-in-One) เป็นศัพท์ของกีฬาชนิดใด?', opts: ['สนุกเกอร์', 'กอล์ฟ', 'เบสบอล', 'ฮอกกี้'], ans: 1 },
+
+      // หมวดที่ 8: ศิลปะ วรรณกรรม และดนตรี (71-80)
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'ใครคือศิลปินผู้วาดภาพ "โมนาลิซ่า"?', opts: ['ไมเคิลแองเจโล', 'ราฟาเอล', 'เลโอนาร์โด ดา วินชี', 'ปาโบล ปิกัสโซ'], ans: 2 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'ใครคือผู้วาดภาพอันโด่งดังชื่อ "The Starry Night" (ราตรีประดับดาว)?', opts: ['วินเซนต์ แวน โก๊ะ', 'โกลด โมเนต์', 'ซัลวาดอร์ ดาลี', 'เอ็ดวาร์ด มุงก์'], ans: 0 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'แม่สีทางศิลปะ (สีวัตถุธาตุ) 3 สี มีสีอะไรบ้าง?', opts: ['แดง เขียว น้ำเงิน', 'แดง เหลือง น้ำเงิน', 'ม่วง เขียว ส้ม', 'ฟ้า ชมพู เหลือง'], ans: 1 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'ใครคือผู้ประพันธ์นวนิยายชุด "แฮร์รี่ พอตเตอร์"?', opts: ['เจ. อาร์. อาร์. โทลคีน', 'ซี. เอส. ลูอิส', 'จอร์จ อาร์. อาร์. มาร์ติน', 'เจ. เค. โรว์ลิง'], ans: 3 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'ยอดนักสืบ "เชอร์ล็อก โฮล์มส์" อาศัยอยู่ที่ถนนสายใดในกรุงลอนดอน?', opts: ['ถนนออกซ์ฟอร์ด', 'ถนนเบเกอร์', 'ถนนฟลีต', 'ถนนบอนด์'], ans: 1 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'เปียโนมาตรฐานมีลิ่มนิ้ว (คีย์) ทั้งหมดกี่คีย์?', opts: ['61 คีย์', '76 คีย์', '88 คีย์', '96 คีย์'], ans: 2 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'วงดนตรีระดับตำนานจากอังกฤษ เจ้าของเพลง "Hey Jude" และ "Yesterday" คือวงอะไร?', opts: ['เดอะ บีเทิลส์ (The Beatles)', 'ควีน (Queen)', 'เดอะ โรลลิง สโตนส์', 'พิงก์ ฟลอยด์'], ans: 0 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'ตัวการ์ตูนหนูสุดคลาสสิกที่เป็นสัญลักษณ์ของค่ายดิสนีย์คือตัวอะไร?', opts: ['โดนัลด์ ดั๊ก', 'กู๊ฟฟี่', 'ทอม', 'มิกกี้ เมาส์'], ans: 3 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'รางวัลสูงสุดและโด่งดังที่สุดของวงการภาพยนตร์ฮอลลีวูดคือรางวัลอะไร?', opts: ['รางวัลแกรมมี', 'รางวัลเอ็มมี', 'รางวัลออสการ์', 'รางวัลโทนี'], ans: 2 },
+      { cat: 'ศิลปะ วรรณกรรม และดนตรี', q: 'ตัวละครนักสืบมัธยมปลายที่โดนยาพิษ APTX 4869 จนกลายเป็นเด็กประถมคือใคร?', opts: ['คินดะอิจิ ฮาจิเมะ', 'คุโด้ ชินอิจิ (โคนัน)', 'ฮัตโตริ เฮย์จิ', 'คุโรบะ ไคโตะ'], ans: 1 },
+
+      // หมวดที่ 9: เทคโนโลยีและนวัตกรรม (81-90)
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'ผู้ร่วมก่อตั้งบริษัท Microsoft ที่เป็นที่รู้จักมากที่สุดคือใคร?', opts: ['สตีฟ จอบส์', 'มาร์ก ซักเคอร์เบิร์ก', 'บิล เกตส์', 'อีลอน มัสก์'], ans: 2 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'คำว่า "WWW" บนอินเทอร์เน็ตย่อมาจากคำว่าอะไร?', opts: ['World Wide Web', 'World Web Network', 'Wide World Web', 'Web World Wide'], ans: 0 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'คีย์ลัดสำหรับคำสั่ง "คัดลอก" (Copy) บนคอมพิวเตอร์ระบบ Windows คือปุ่มใด?', opts: ['Ctrl + V', 'Ctrl + X', 'Ctrl + Z', 'Ctrl + C'], ans: 3 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'ระบบปฏิบัติการที่ใช้บนสมาร์ทโฟน iPhone มีชื่อว่าอะไร?', opts: ['Android', 'iOS', 'Windows', 'HarmonyOS'], ans: 1 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'ใครคือผู้พัฒนาและจดสิทธิบัตรหลอดไฟจนสามารถใช้งานได้จริงในเชิงพาณิชย์?', opts: ['นิโคลา เทสลา', 'อเล็กซานเดอร์ เกรแฮม เบลล์', 'โทมัส เอดิสัน', 'ไมเคิล ฟาราเดย์'], ans: 2 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'ในระบบเลขฐานสองของคอมพิวเตอร์ พื้นที่เก็บข้อมูล 1 กิกะไบต์ (GB) เท่ากับกี่เมกะไบต์ (MB)?', opts: ['512 MB', '1,000 MB', '1,024 MB', '2,048 MB'], ans: 2 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'แอปพลิเคชันวิดีโอสั้นยอดนิยมที่มีโลโก้เป็นรูปตัวโน้ตดนตรีคือแอปอะไร?', opts: ['Instagram', 'TikTok', 'YouTube', 'Line'], ans: 1 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'สกุลเงินดิจิทัล (Cryptocurrency) สกุลแรกของโลกคืออะไร?', opts: ['อีเธอเรียม (Ethereum)', 'บิตคอยน์ (Bitcoin)', 'ไลท์คอยน์ (Litecoin)', 'ริปเปิล (Ripple)'], ans: 1 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'ภาษาเขียนโปรแกรมคอมพิวเตอร์ภาษาใดที่มีโลโก้เป็นรูปถ้วยกาแฟร้อน?', opts: ['Python', 'C++', 'Ruby', 'Java'], ans: 3 },
+      { cat: 'เทคโนโลยีและนวัตกรรม', q: 'คำว่า "AI" ย่อมาจากคำว่าอะไร?', opts: ['Artificial Intelligence', 'Automated Information', 'Advanced Internet', 'Applied Interface'], ans: 0 },
+
+      // หมวดที่ 10: เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป (91-100)
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'ในปีอธิกสุรทิน (ปีที่เดือนกุมภาพันธ์มี 29 วัน) 1 ปีจะมีทั้งหมดกี่วัน?', opts: ['365 วัน', '366 วัน', '364 วัน', '360 วัน'], ans: 1 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'รุ้งกินน้ำตามธรรมชาติมีทั้งหมดกี่สี?', opts: ['5 สี', '6 สี', '8 สี', '7 สี'], ans: 3 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'บนหน้าปัดนาฬิกาแบบเข็ม เข็มสั้นใช้บอกอะไร?', opts: ['ชั่วโมง', 'นาที', 'วินาที', 'วัน'], ans: 0 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'บนลูกเต๋ามาตรฐาน แต้มที่อยู่ด้านตรงข้ามกันเมื่อนำมาบวกกันจะได้ผลลัพธ์เท่ากับเท่าไหร่เสมอ?', opts: ['5', '6', '7', '8'], ans: 2 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'ไพ่ 1 สำรับมาตรฐาน (ไม่รวมไพ่โจ๊กเกอร์) มีทั้งหมดกี่ใบ?', opts: ['48 ใบ', '52 ใบ', '54 ใบ', '56 ใบ'], ans: 1 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'ธงชาติไทย (ธงไตรรงค์) มีทั้งหมดกี่แถบสี?', opts: ['3 แถบ', '4 แถบ', '5 แถบ', '6 แถบ'], ans: 2 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'วันวาเลนไทน์ตรงกับวันที่เท่าไหร่?', opts: ['13 กุมภาพันธ์', '14 กุมภาพันธ์', '15 กุมภาพันธ์', '14 มีนาคม'], ans: 1 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'หากนำ "สีน้ำเงิน" มาผสมกับ "สีเหลือง" จะได้สีอะไร?', opts: ['สีม่วง', 'สีส้ม', 'สีน้ำตาล', 'สีเขียว'], ans: 3 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'จำนวน 1 โหล เท่ากับกี่ชิ้น?', opts: ['10 ชิ้น', '12 ชิ้น', '15 ชิ้น', '20 ชิ้น'], ans: 1 },
+      { cat: 'เบ็ดเตล็ดและเรื่องน่ารู้ทั่วไป', q: 'ผู้ประกอบวิชาชีพใดที่ต้องกล่าว "คำปฏิญาณฮิปโปเครติส" (Hippocratic Oath) ก่อนเริ่มประกอบอาชีพ?', opts: ['ทนายความ', 'วิศวกร', 'แพทย์ (หมอ)', 'ครู'], ans: 2 }
+    ];
 
     // Audio State
     let soundEnabled = true;
@@ -844,6 +1288,19 @@
     let g3Active = false;
     let g3Raf = null;
 
+    // Game 4 State (Arrow Blitz)
+    let g4Round = 0;
+    let g4Seq = [];
+    let g4RoundActive = false;
+    let g4StartTime = 0;
+    let g4FinishOrder = 0;
+
+    // Game 5 State (Quiz)
+    let g5Questions = [];
+    let g5Round = 0;
+    let g5RoundActive = false;
+    let g5StartTime = 0;
+
     // Mobile Controller State
     let mPeer = null;
     let mConn = null;
@@ -853,6 +1310,17 @@
     let mG2Round = 0;
     let mG3Round = 0;
     let mG3StartLocal = 0;
+
+    // Mobile Game 4 State
+    let mG4Round = 0;
+    let mG4Seq = [];
+    let mG4Idx = 0;
+    let mG4Active = false;
+    let mG4StartLocal = 0;
+
+    // Mobile Game 5 State
+    let mG5Round = 0;
+    let mG5Answered = false;
 
     // Confetti State
     let confettiAnim = null;
@@ -1013,6 +1481,12 @@
         handleG2PlayerAnswer(player, msg.round, msg.color);
       } else if (msg.type === 'G3_STOP' && hostState === 'GAME_3') {
         handleG3PlayerStop(player, msg.round, msg.elapsed);
+      } else if (msg.type === 'G4_PROGRESS' && hostState === 'GAME_4') {
+        handleG4Progress(player, msg.round, msg.step, msg.mistake);
+      } else if (msg.type === 'G4_COMPLETE' && hostState === 'GAME_4') {
+        handleG4Complete(player, msg.round, msg.elapsed);
+      } else if (msg.type === 'G5_ANSWER' && hostState === 'GAME_5') {
+        handleG5Answer(player, msg.round, msg.choiceIdx);
       }
     }
 
@@ -1048,7 +1522,7 @@
     }
 
     function showHostScreen(id) {
-      ['host-lobby', 'host-countdown', 'host-g1', 'host-g2', 'host-g3', 'host-summary', 'host-final']
+      ['host-lobby', 'host-countdown', 'host-g1', 'host-g2', 'host-g3', 'host-g4', 'host-g5', 'host-summary', 'host-final']
         .forEach(s => document.getElementById(s).classList.add('hidden'));
       document.getElementById(id).classList.remove('hidden');
     }
@@ -1079,7 +1553,7 @@
       let sec = 5;
       document.getElementById('cd-number').textContent = sec;
       playTone(440, 0.14);
-      broadcast({ type: 'COUNTDOWN', sec, gameIndex: index, game });
+      broadcast({ type: 'COUNTDOWN', sec, gameIndex: index, totalGames: GAMES.length, game });
 
       const iv = addTimer(setInterval(() => {
         sec--;
@@ -1092,7 +1566,9 @@
           playTone(880, 0.3, 'triangle', 0.22);
           if (index === 0) startGame1();
           else if (index === 1) startGame2();
-          else startGame3();
+          else if (index === 2) startGame3();
+          else if (index === 3) startGame4();
+          else startGame5();
         }
       }, 1000), true);
     }
@@ -1109,7 +1585,6 @@
       updateG1UI();
       broadcast({ type: 'GAME_1_START' });
 
-      // Bot simulation for Game 1
       addTimer(setInterval(() => {
         players.filter(p => p.isBot).forEach(b => {
           b.taps += Math.floor(Math.random() * 4) + 2;
@@ -1369,6 +1844,311 @@
       }).join('');
     }
 
+    /* ---------------- GAME 4: ARROW SEQUENCE BLITZ (6 ARROWS x 5 ROUNDS) ---------------- */
+    function startGame4() {
+      clearAllTimers();
+      hostState = 'GAME_4';
+      g4Round = 0;
+      players.forEach(p => { p.stageScore = 0; });
+      showHostScreen('host-g4');
+      nextG4Round();
+    }
+
+    function nextG4Round() {
+      g4Round++;
+      if (g4Round > 5) {
+        players.forEach(p => { p.totalScore += p.stageScore; });
+        showStageSummary('🎮 จบด่าน 4: ลูกศรมรณะ 6 ทิศ');
+        return;
+      }
+
+      g4RoundActive = false;
+      g4FinishOrder = 0;
+      g4Seq = Array.from({ length: 6 }, () => ARROW_KEYS[Math.floor(Math.random() * ARROW_KEYS.length)]);
+
+      players.forEach(p => {
+        p.g4Step = 0;
+        p.g4Done = false;
+        p.g4Mistake = false;
+        p.g4Time = null;
+        p.g4RoundPts = 0;
+      });
+
+      document.getElementById('g4-round').textContent = g4Round;
+      document.getElementById('g4-timer').textContent = '12';
+      document.getElementById('g4-sub').textContent = 'เตรียมนิ้วให้พร้อม...';
+      document.getElementById('g4-seq').innerHTML = '<div style="font-size:2rem; color:var(--muted);">👀 รอสัญญาณ...</div>';
+      renderG4Players();
+
+      broadcast({ type: 'GAME_4_PREP', round: g4Round });
+
+      addTimer(setTimeout(() => {
+        g4RoundActive = true;
+        g4StartTime = performance.now();
+        document.getElementById('g4-sub').textContent = '⚡ กดลูกศร 6 ตัวตามนี้ให้ไวที่สุด! (กดผิด = เริ่มใหม่!)';
+        document.getElementById('g4-seq').innerHTML = g4Seq.map(k => `<div class="arrow-tile">${ARROWS[k].icon}</div>`).join('');
+        playTone(680, 0.14, 'triangle');
+
+        broadcast({ type: 'GAME_4_GO', round: g4Round, seq: g4Seq });
+
+        // Bot simulation for Game 4
+        players.filter(p => p.isBot).forEach(b => {
+          simulateBotGame4(b, g4Round);
+        });
+
+        let timeLeft = 12;
+        addTimer(setInterval(() => {
+          timeLeft--;
+          document.getElementById('g4-timer').textContent = Math.max(0, timeLeft);
+          if (timeLeft <= 3 && timeLeft > 0) playTone(520, 0.08);
+          if (timeLeft <= 0) {
+            endG4Round();
+          }
+        }, 1000), true);
+      }, 1100));
+    }
+
+    function simulateBotGame4(bot, round) {
+      let step = 0;
+      const stepNext = () => {
+        if (!g4RoundActive || round !== g4Round || bot.g4Done) return;
+        const delay = 280 + Math.random() * 280;
+        addTimer(setTimeout(() => {
+          if (!g4RoundActive || round !== g4Round || bot.g4Done) return;
+          if (Math.random() < 0.14) {
+            step = 0;
+            handleG4Progress(bot, round, 0, true);
+          } else {
+            step++;
+            if (step >= 6) {
+              const elapsed = (performance.now() - g4StartTime) / 1000;
+              handleG4Complete(bot, round, elapsed);
+              return;
+            } else {
+              handleG4Progress(bot, round, step, false);
+            }
+          }
+          stepNext();
+        }, delay));
+      };
+      stepNext();
+    }
+
+    function handleG4Progress(player, round, step, mistake) {
+      if (!g4RoundActive || round !== g4Round || player.g4Done) return;
+      player.g4Step = step;
+      player.g4Mistake = Boolean(mistake);
+      renderG4Players();
+    }
+
+    function handleG4Complete(player, round, elapsed) {
+      if (!g4RoundActive || round !== g4Round || player.g4Done) return;
+      player.g4Done = true;
+      player.g4Step = 6;
+      player.g4Mistake = false;
+      player.g4Time = Math.max(0.2, Number(elapsed));
+
+      g4FinishOrder++;
+      const rankBonuses = [250, 200, 160];
+      const basePts = rankBonuses[g4FinishOrder - 1] || 120;
+      const speedBonus = Math.max(0, Math.round((12 - player.g4Time) * 10));
+      player.g4RoundPts = basePts + speedBonus;
+      player.stageScore += player.g4RoundPts;
+
+      playTone(860, 0.14, 'triangle');
+      if (player.conn && player.conn.open) {
+        player.conn.send({ type: 'G4_DONE_ACK', pts: player.g4RoundPts, time: player.g4Time, rank: g4FinishOrder });
+      }
+
+      renderG4Players();
+      if (players.every(p => p.g4Done)) {
+        endG4Round();
+      }
+    }
+
+    function endG4Round() {
+      if (!g4RoundActive) return;
+      g4RoundActive = false;
+      clearAllTimers();
+      document.getElementById('g4-sub').textContent = '⏱️ หมดเวลา / จบรอบ!';
+      broadcast({ type: 'GAME_4_END' });
+      playTone(480, 0.18);
+      addTimer(setTimeout(nextG4Round, 1800));
+    }
+
+    function renderG4Players() {
+      document.getElementById('g4-players').innerHTML = players.map(p => {
+        let statusHtml = `<span style="color:#94a3b8;">กดได้ ${p.g4Step}/6</span>`;
+        if (p.g4Done) {
+          statusHtml = `<span style="color:#4ade80; font-weight:700;">✅ ${p.g4Time.toFixed(2)}s (+${p.g4RoundPts})</span>`;
+        } else if (p.g4Mistake) {
+          statusHtml = `<span style="color:#f87171; font-weight:700;">💥 พลาด! เริ่มใหม่ (0/6)</span>`;
+        }
+        const pips = Array.from({ length: 6 }, (_, i) => `<div class="g4-pip ${i < p.g4Step ? 'done' : ''}"></div>`).join('');
+        return `
+          <div class="g4-player-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.avatar} ${escapeHtml(p.name)}</span>
+              <span style="font-size:0.86rem;">${statusHtml}</span>
+            </div>
+            <div class="g4-pips">${pips}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ---------------- GAME 5: TRIVIA QUIZ (5 RANDOM QUESTIONS FROM 100) ---------------- */
+    function startGame5() {
+      clearAllTimers();
+      hostState = 'GAME_5';
+      g5Round = 0;
+
+      // Shuffle and pick 5 unique questions from QUIZ_BANK
+      const pool = [...QUIZ_BANK];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      g5Questions = pool.slice(0, 5);
+
+      players.forEach(p => { p.stageScore = 0; });
+      showHostScreen('host-g5');
+      nextG5Round();
+    }
+
+    function nextG5Round() {
+      g5Round++;
+      if (g5Round > 5) {
+        players.forEach(p => { p.totalScore += p.stageScore; });
+        showStageSummary('🧠 จบด่าน 5: ควิซความรู้รอบตัว');
+        return;
+      }
+
+      const qObj = g5Questions[g5Round - 1];
+      g5RoundActive = true;
+      g5StartTime = performance.now();
+
+      players.forEach(p => {
+        p.g5Choice = null;
+        p.g5RoundPts = 0;
+        p.g5Status = '⏳ กำลังคิด...';
+      });
+
+      document.getElementById('g5-round').textContent = g5Round;
+      document.getElementById('g5-cat').textContent = '📚 หมวด: ' + qObj.cat;
+      document.getElementById('g5-question').textContent = qObj.q;
+      document.getElementById('g5-options').innerHTML = qObj.opts.map((opt, idx) => `
+        <div class="quiz-opt" id="g5-opt-${idx}">
+          <div class="quiz-letter">${THAI_CHOICES[idx]}</div>
+          <div>${escapeHtml(opt)}</div>
+        </div>
+      `).join('');
+
+      let timeLeft = 15;
+      document.getElementById('g5-timer').textContent = timeLeft;
+      renderG5Status();
+      playTone(620, 0.14, 'triangle');
+
+      broadcast({
+        type: 'GAME_5_GO',
+        round: g5Round,
+        cat: qObj.cat,
+        q: qObj.q,
+        opts: qObj.opts
+      });
+
+      // Bot answers for Game 5
+      players.filter(p => p.isBot).forEach(b => {
+        const delay = 1400 + Math.random() * 4500;
+        addTimer(setTimeout(() => {
+          if (!g5RoundActive) return;
+          const pick = Math.random() < 0.75
+            ? qObj.ans
+            : Math.floor(Math.random() * 4);
+          handleG5Answer(b, g5Round, pick);
+        }, delay));
+      });
+
+      addTimer(setInterval(() => {
+        timeLeft--;
+        document.getElementById('g5-timer').textContent = Math.max(0, timeLeft);
+        if (timeLeft <= 3 && timeLeft > 0) playTone(520, 0.08);
+        if (timeLeft <= 0) {
+          revealG5Round();
+        }
+      }, 1000), true);
+    }
+
+    function handleG5Answer(player, round, choiceIdx) {
+      if (!g5RoundActive || round !== g5Round || player.g5Choice !== null) return;
+      player.g5Choice = Number(choiceIdx);
+      const qObj = g5Questions[g5Round - 1];
+      const elapsed = (performance.now() - g5StartTime) / 1000;
+
+      if (player.g5Choice === qObj.ans) {
+        const speedBonus = Math.max(0, Math.round((15 - elapsed) * 10));
+        player.g5RoundPts = 200 + speedBonus;
+        player.stageScore += player.g5RoundPts;
+      } else {
+        player.g5RoundPts = 0;
+      }
+
+      player.g5Status = '✅ ตอบแล้ว';
+      playTone(720, 0.07);
+      renderG5Status();
+
+      if (players.every(p => p.g5Choice !== null)) {
+        revealG5Round();
+      }
+    }
+
+    function revealG5Round() {
+      if (!g5RoundActive) return;
+      g5RoundActive = false;
+      clearAllTimers();
+
+      const qObj = g5Questions[g5Round - 1];
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`g5-opt-${i}`);
+        if (el) {
+          el.classList.add(i === qObj.ans ? 'correct' : 'dimmed');
+        }
+      }
+
+      players.forEach(p => {
+        if (p.g5Choice === null) {
+          p.g5Status = '⏰ ไม่ทัน (+0)';
+        } else if (p.g5Choice === qObj.ans) {
+          p.g5Status = `✅ ถูก! (+${p.g5RoundPts})`;
+        } else {
+          p.g5Status = `❌ ผิด (เลือก ${THAI_CHOICES[p.g5Choice]})`;
+        }
+
+        if (p.conn && p.conn.open) {
+          p.conn.send({
+            type: 'G5_FEEDBACK',
+            correctIdx: qObj.ans,
+            correctText: `${THAI_CHOICES[qObj.ans]}. ${qObj.opts[qObj.ans]}`,
+            ok: p.g5Choice === qObj.ans,
+            pts: p.g5RoundPts
+          });
+        }
+      });
+
+      playFanfare();
+      renderG5Status();
+      addTimer(setTimeout(nextG5Round, 2800));
+    }
+
+    function renderG5Status() {
+      document.getElementById('g5-status').innerHTML = players.map(p => `
+        <div class="badge" style="padding:10px 14px; font-size:0.95rem;">
+          <span>${p.avatar} ${escapeHtml(p.name)}:</span>
+          <span style="color:#facc15;">${p.g5Status}</span>
+        </div>
+      `).join('');
+    }
+
     /* ---------------- STAGE SUMMARY & FINAL PODIUM ---------------- */
     function showStageSummary(title) {
       clearAllTimers();
@@ -1478,7 +2258,7 @@
     }
 
     function showMobileScreen(id) {
-      ['m-join', 'm-lobby', 'm-countdown', 'm-g1', 'm-g2', 'm-g3', 'm-summary']
+      ['m-join', 'm-lobby', 'm-countdown', 'm-g1', 'm-g2', 'm-g3', 'm-g4', 'm-g5', 'm-summary']
         .forEach(s => document.getElementById(s).classList.add('hidden'));
       document.getElementById(id).classList.remove('hidden');
     }
@@ -1532,7 +2312,7 @@
       }
       else if (msg.type === 'COUNTDOWN') {
         showMobileScreen('m-countdown');
-        document.getElementById('m-cd-badge').textContent = `ด่านที่ ${msg.gameIndex + 1} / 3`;
+        document.getElementById('m-cd-badge').textContent = `ด่านที่ ${msg.gameIndex + 1} / ${msg.totalGames || 5}`;
         document.getElementById('m-cd-title').textContent = msg.game.title;
         document.getElementById('m-cd-desc').textContent = msg.game.desc;
         document.getElementById('m-cd-num').textContent = msg.sec;
@@ -1569,6 +2349,65 @@
         document.getElementById('m-g3-target').textContent = msg.target.toFixed(2);
         document.getElementById('m-stop-btn').disabled = false;
         document.getElementById('m-g3-status').textContent = '⏱️ นาฬิกาเริ่มเดินแล้ว!';
+      }
+      else if (msg.type === 'GAME_4_PREP') {
+        mG4Round = msg.round;
+        mG4Active = false;
+        mG4Seq = [];
+        mG4Idx = 0;
+        showMobileScreen('m-g4');
+        document.getElementById('m-g4-round-label').textContent = `รอบที่ ${msg.round} / 5`;
+        document.getElementById('m-g4-status').textContent = '👀 เตรียมนิ้วให้พร้อม...';
+        document.getElementById('m-g4-seq').innerHTML = '<div style="color:var(--muted);">รอสัญญาณเริ่ม...</div>';
+        setDpadEnabled(false);
+      }
+      else if (msg.type === 'GAME_4_GO') {
+        mG4Round = msg.round;
+        mG4Seq = msg.seq;
+        mG4Idx = 0;
+        mG4Active = true;
+        mG4StartLocal = performance.now();
+        document.getElementById('m-g4-status').textContent = '⚡ กดลูกศรเรียงจากซ้ายไปขวา! (0/6)';
+        renderMobileArrowSeq();
+        setDpadEnabled(true);
+      }
+      else if (msg.type === 'G4_DONE_ACK') {
+        mG4Active = false;
+        setDpadEnabled(false);
+        document.getElementById('m-g4-status').textContent = `🏆 สำเร็จอันดับ ${msg.rank}! (${msg.time.toFixed(2)} วิ, +${msg.pts} แต้ม)`;
+      }
+      else if (msg.type === 'GAME_4_END') {
+        mG4Active = false;
+        setDpadEnabled(false);
+      }
+      else if (msg.type === 'GAME_5_GO') {
+        mG5Round = msg.round;
+        mG5Answered = false;
+        showMobileScreen('m-g5');
+        document.getElementById('m-g5-round').textContent = `ข้อที่ ${msg.round} / 5 • ${msg.cat}`;
+        document.getElementById('m-g5-question').textContent = msg.q;
+        document.getElementById('m-g5-feedback').textContent = 'เลือกคำตอบที่ถูกต้อง!';
+        document.getElementById('m-g5-options').innerHTML = msg.opts.map((opt, idx) => `
+          <button class="m-quiz-btn" id="m-qbtn-${idx}" onclick="sendQuizAnswer(${idx})">
+            <div class="quiz-letter">${THAI_CHOICES[idx]}</div>
+            <div>${escapeHtml(opt)}</div>
+          </button>
+        `).join('');
+      }
+      else if (msg.type === 'G5_FEEDBACK') {
+        document.querySelectorAll('.m-quiz-btn').forEach(b => b.disabled = true);
+        if (msg.ok) {
+          document.getElementById('m-g5-feedback').textContent = `✅ ถูกต้อง! +${msg.pts} คะแนน`;
+          document.getElementById('m-g5-feedback').style.color = '#4ade80';
+        } else {
+          document.getElementById('m-g5-feedback').textContent = `❌ ผิด! เฉลยคือ ${msg.correctText}`;
+          document.getElementById('m-g5-feedback').style.color = '#f87171';
+        }
+        const correctBtn = document.getElementById(`m-qbtn-${msg.correctIdx}`);
+        if (correctBtn) {
+          correctBtn.style.background = 'rgba(34, 197, 94, 0.35)';
+          correctBtn.style.borderColor = '#22c55e';
+        }
       }
       else if (msg.type === 'STAGE_SUMMARY' || msg.type === 'FINAL_PODIUM') {
         showMobileScreen('m-summary');
@@ -1613,6 +2452,67 @@
       document.getElementById('m-g3-status').textContent = `หยุดที่ ${elapsed.toFixed(2)} วิ! รอลุ้นผลบนจอใหญ่...`;
       if (navigator.vibrate) navigator.vibrate(40);
       if (mConn && mConn.open) mConn.send({ type: 'G3_STOP', round: mG3Round, elapsed });
+    }
+
+    /* Mobile Game 4 Functions */
+    function setDpadEnabled(enabled) {
+      document.querySelectorAll('.dpad-btn').forEach(b => b.disabled = !enabled);
+    }
+
+    function renderMobileArrowSeq() {
+      const container = document.getElementById('m-g4-seq');
+      container.innerHTML = mG4Seq.map((k, idx) => {
+        let cls = 'm-arrow-chip';
+        if (idx < mG4Idx) cls += ' done';
+        else if (idx === mG4Idx) cls += ' current';
+        return `<div class="${cls}">${ARROWS[k].icon}</div>`;
+      }).join('');
+    }
+
+    function handleArrowTap(dir, e) {
+      if (e) e.preventDefault();
+      if (!mG4Active || mG4Idx >= mG4Seq.length) return;
+
+      if (dir === mG4Seq[mG4Idx]) {
+        mG4Idx++;
+        if (navigator.vibrate) navigator.vibrate(15);
+        renderMobileArrowSeq();
+
+        if (mG4Idx >= mG4Seq.length) {
+          mG4Active = false;
+          setDpadEnabled(false);
+          const elapsed = (performance.now() - mG4StartLocal) / 1000;
+          document.getElementById('m-g4-status').textContent = `✅ กดครบแล้ว (${elapsed.toFixed(2)} วิ)!`;
+          if (mConn && mConn.open) mConn.send({ type: 'G4_COMPLETE', round: mG4Round, elapsed });
+        } else {
+          document.getElementById('m-g4-status').textContent = `⚡ กดต่อไป! (${mG4Idx}/6)`;
+          if (mConn && mConn.open) mConn.send({ type: 'G4_PROGRESS', round: mG4Round, step: mG4Idx, mistake: false });
+        }
+      } else {
+        // กดผิด -> รีเซ็ตกลับไปเริ่มต้นตัวแรกของรอบนี้ใหม่ทันที
+        mG4Idx = 0;
+        if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+        renderMobileArrowSeq();
+        const seqBox = document.getElementById('m-g4-seq');
+        seqBox.classList.remove('error-flash');
+        void seqBox.offsetWidth;
+        seqBox.classList.add('error-flash');
+        document.getElementById('m-g4-status').textContent = '❌ กดผิด! ต้องเริ่มชุดนี้ใหม่ (0/6)';
+        if (mConn && mConn.open) mConn.send({ type: 'G4_PROGRESS', round: mG4Round, step: 0, mistake: true });
+      }
+    }
+
+    /* Mobile Game 5 Functions */
+    function sendQuizAnswer(choiceIdx) {
+      if (mG5Answered) return;
+      mG5Answered = true;
+      document.querySelectorAll('.m-quiz-btn').forEach(b => b.disabled = true);
+      const selectedBtn = document.getElementById(`m-qbtn-${choiceIdx}`);
+      if (selectedBtn) selectedBtn.classList.add('selected');
+      document.getElementById('m-g5-feedback').textContent = `เลือกข้อ ${THAI_CHOICES[choiceIdx]} แล้ว! รอเฉลย...`;
+      document.getElementById('m-g5-feedback').style.color = '#38bdf8';
+      if (navigator.vibrate) navigator.vibrate(25);
+      if (mConn && mConn.open) mConn.send({ type: 'G5_ANSWER', round: mG5Round, choiceIdx });
     }
 
     /* =================================================================
