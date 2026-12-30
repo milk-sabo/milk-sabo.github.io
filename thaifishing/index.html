@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>เซียนเบ็ดเมืองไทย - เกมตกปลา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b192c;
+      --panel-bg: rgba(13, 27, 46, 0.9);
+      --panel-border: rgba(100, 200, 255, 0.22);
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Prompt', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #06101e;
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Top Bar */
+    .top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      padding-top: max(8px, env(safe-area-inset-top));
+      background: linear-gradient(180deg, rgba(8,18,34,0.98), rgba(11,25,44,0.88));
+      border-bottom: 1px solid var(--panel-border);
+      z-index: 20;
+      gap: 6px;
+    }
+
+    .brand-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .location-pill {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+    .location-pill:hover { background: rgba(56, 189, 248, 0.28); }
+
+    .money-pill {
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-nav {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: 0.15s;
+    }
+    .btn-nav:active { transform: scale(0.95); }
+
+    /* Main Canvas Stage */
+    .stage-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: #0c223d;
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Overlay Gear Info */
+    .gear-mini {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+      line-height: 1.45;
+      z-index: 10;
+    }
+    .gear-mini span.val { color: var(--text); font-weight: 500; }
+
+    /* Alert Toast */
+    .status-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--accent);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      z-index: 15;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      max-width: 92%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      transition: all 0.25s;
+    }
+    .status-banner.bite {
+      border-color: var(--gold);
+      background: rgba(120, 53, 15, 0.96);
+      color: #fef08a;
+      animation: pulse 0.55s infinite alternate;
+    }
+    .status-banner.danger {
+      border-color: var(--red);
+      background: rgba(127, 29, 29, 0.96);
+      color: #fecaca;
+    }
+
+    @keyframes pulse {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* Fight Bars */
+    .fight-hud {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 440px);
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 15;
+    }
+    .fight-hud.active { display: flex; }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.06s linear;
+    }
+    #tensionBar { background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); }
+    #distanceBar { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+
+    .fish-mood {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .mood-calm { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .mood-thrash { background: rgba(239, 68, 68, 0.25); color: #fca5a5; animation: shake 0.2s infinite; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    /* Bottom Control Dock */
+    .bottom-controls {
+      background: linear-gradient(0deg, rgba(8,18,34,0.98), rgba(11,25,44,0.94));
+      border-top: 1px solid var(--panel-border);
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prep-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 960px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 145px;
+    }
+    .control-group label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    select.bait-select {
+      background: rgba(15, 34, 58, 0.95);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].depth-slider {
+      width: 100%;
+      height: 28px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .action-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: white;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+      transition: transform 0.12s;
+      flex: 1;
+      max-width: 380px;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary.cancel {
+      background: linear-gradient(135deg, #475569, #334155);
+      box-shadow: none;
+    }
+
+    .btn-reel {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: white;
+      border: 2px solid #fde047;
+      padding: 16px 24px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(234, 88, 12, 0.5);
+      flex: 1;
+      max-width: 440px;
+      touch-action: none;
+      transition: transform 0.08s;
+    }
+    .btn-reel.reeling {
+      transform: scale(0.97);
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      box-shadow: 0 2px 12px rgba(220, 38, 38, 0.7);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 20, 0.84);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #0f1f36;
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      width: min(100%, 760px);
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.03);
+      flex-shrink: 0;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-close {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Thailand Map Modal Layout */
+    .thailand-map-layout {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .map-svg-wrap {
+      flex: 0 0 auto;
+      background: #162436;
+      border: 1px solid #3a506b;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    svg.thailand-map {
+      width: 240px;
+      max-width: 100%;
+      height: auto;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+    }
+    .region {
+      cursor: pointer;
+      stroke: #1a2634;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+      transition: filter 0.2s, opacity 0.2s;
+    }
+    .north { fill: #4ecdc4; }
+    .northeast { fill: #ff6b6b; }
+    .central { fill: #ffe66d; }
+    .west { fill: #a8dadc; }
+    .east { fill: #f4a261; }
+    .south { fill: #52b788; }
+    .region.locked { opacity: 0.55; }
+    .region:hover { filter: brightness(1.12); }
+    .region.active {
+      opacity: 1;
+      stroke: #ffffff;
+      stroke-width: 3.2;
+      filter: brightness(1.18) drop-shadow(0 0 8px rgba(255,255,255,0.65));
+    }
+    .map-label {
+      font-size: 15px;
+      font-weight: 700;
+      fill: #141e29;
+      stroke: none;
+      pointer-events: none;
+      text-anchor: middle;
+    }
+
+    .map-detail-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+    .status-box {
+      padding: 14px;
+      background: #141e29;
+      border-radius: 14px;
+      border: 1px solid #3a506b;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .region-quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .chip-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 0 14px;
+      margin-top: 10px;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.82rem;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Shop Cards */
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-info h3 { margin: 0 0 4px; font-size: 0.95rem; }
+    .card-info p { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+    .tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.08);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      margin: 2px 4px 0 0;
+      color: #cbd5e1;
+    }
+
+    .btn-action {
+      background: var(--accent);
+      color: #061325;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-action.gold { background: var(--gold); }
+    .btn-action:disabled {
+      background: #334155;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* Fishopedia Grid */
+    .fish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 10px;
+    }
+    .fish-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .fish-card.caught {
+      border-color: rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.06);
+      cursor: pointer;
+    }
+    .fish-card.caught:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .fish-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fish-thumb {
+      width: 66px;
+      height: 46px;
+      background: rgba(0,0,0,0.28);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Catch Result & Trophy Showcase Modal */
+    .catch-popup {
+      text-align: center;
+      align-items: center;
+      padding: 20px;
+      max-width: 390px;
+    }
+    .badge-new {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .catch-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      margin: 10px 0;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    /* Trophy Card */
+    .trophy-card {
+      max-width: 380px;
+      background: radial-gradient(circle at top, #1b365d, #091526 75%);
+      border: 2px solid rgba(251, 191, 36, 0.8);
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.25);
+      padding: 20px 18px 16px;
+      position: relative;
+      text-align: center;
+      align-items: center;
+    }
+    .trophy-ribbon {
+      background: linear-gradient(90deg, #b45309, #fbbf24, #b45309);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 16px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .trophy-spotlight {
+      width: 210px;
+      height: 125px;
+      margin: 6px auto 10px;
+      border-radius: 16px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22), rgba(0, 0, 0, 0.35));
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .trophy-rank {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .rank-sss { background: rgba(251, 191, 36, 0.22); color: #fde047; border: 1px solid #fbbf24; }
+    .rank-s   { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #38bdf8; }
+    .rank-a   { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
+
+    .trophy-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin: 10px 0;
+    }
+    .trophy-stats-grid .stat-box strong { color: var(--gold); }
+
+    @media (max-width: 640px) {
+      .btn-nav span.label { display: none; }
+      .btn-nav { padding: 6px 9px; font-size: 0.85rem; }
+      .location-pill { max-width: 112px; font-size: 0.76rem; padding: 4px 8px; }
+      .money-pill { font-size: 0.8rem; padding: 4px 8px; }
+
+      .gear-mini {
+        top: 6px;
+        left: 8px;
+        right: 8px;
+        padding: 5px 10px;
+        font-size: 0.68rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 10px;
+      }
+      .gear-mini br { display: none; }
+
+      .status-banner {
+        top: 48px;
+        font-size: 0.78rem;
+        padding: 6px 12px;
+      }
+      .fight-hud {
+        top: 86px;
+        padding: 8px 12px;
+      }
+
+      .thailand-map-layout {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .map-svg-wrap {
+        width: 100%;
+        padding: 6px;
+      }
+      svg.thailand-map {
+        width: 165px;
+      }
+      .card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .card .btn-action {
+        width: 100%;
+      }
+      .fish-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-primary, .btn-reel {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="brand-info">
+      <div class="location-pill" onclick="openModal('mapModal')" title="คลิกเพื่อเปิดแผนที่ประเทศไทย">
+        📍 <span id="hudMapName">ภาคกลาง</span> ▾
+      </div>
+      <div class="money-pill">
+        🪙 <span id="hudMoney">150</span> ฿
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-nav" onclick="openModal('mapModal')">🗺️ <span class="label">แผนที่</span></button>
+      <button class="btn-nav" onclick="openModal('shopModal')">🛒 <span class="label">ร้านค้า</span></button>
+      <button class="btn-nav" onclick="openModal('fishModal')">📖 <span class="label">สมุดสะสม</span> <small>(<span id="hudDexCount">0</span>/<span id="hudDexTotal">62</span>)</small></button>
+      <button class="btn-nav" id="btnMute" onclick="toggleMute()">🔊</button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="gear-mini">
+      <div>🎣 <span class="val" id="hudRod">Lv.1</span></div><br>
+      <div>⚙️ รอก: <span class="val" id="hudReel">Lv.1</span></div><br>
+      <div>🧵 สาย: <span class="val" id="hudLine">Lv.1 (6 กก.)</span></div><br>
+      <div>🪱 เหยื่อ: <span class="val" id="hudBait">ขนมปัง</span></div>
+    </div>
+
+    <div class="status-banner" id="statusBanner">เลือกเหยื่อและความลึก แล้วกด "เหวี่ยงเบ็ด"</div>
+
+    <!-- Fighting HUD -->
+    <div class="fight-hud" id="fightHud">
+      <div class="fish-mood mood-calm" id="fishMood">🐟 กำลังว่ายปกติ - กดค้างเพื่อม้วนสาย!</div>
+      <div class="bar-row">
+        <div class="bar-label">
+          <span>⚠️ แรงตึงสายเอ็น</span>
+          <span id="tensionText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="tensionBar"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">
+          <span>📏 ระยะห่างเป้าหมาย</span>
+          <span id="distanceText">20.0 ม.</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="distanceBar"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Controls -->
+  <footer class="bottom-controls">
+    <div class="prep-controls" id="prepControls">
+      <div class="control-group">
+        <label>
+          <span>🪱 เลือกเหยื่อ</span>
+          <span id="baitStockLabel" style="color:var(--accent)">ไม่จำกัด</span>
+        </label>
+        <select class="bait-select" id="baitSelect" onchange="onBaitChange()"></select>
+      </div>
+      <div class="control-group">
+        <label>
+          <span>🌊 ความลึก: <strong id="depthValueText" style="color:var(--accent)">1.5 ม.</strong></span>
+          <span id="depthZoneText" style="color:#7dd3fc">ผิวน้ำ</span>
+        </label>
+        <input type="range" class="depth-slider" id="depthSlider" min="0.5" max="12" step="0.5" value="1.5" oninput="onDepthChange()" />
+      </div>
+    </div>
+
+    <div class="action-area">
+      <button class="btn-primary" id="btnCast" onclick="handleCastBtn()">🎣 เหวี่ยงเบ็ด</button>
+      <button class="btn-reel" id="btnReel" style="display:none;">✊ กดค้างเพื่อม้วนสาย (HOLD)</button>
+    </div>
+  </footer>
+
+  <!-- Thailand SVG Map Modal -->
+  <div class="modal-backdrop" id="mapModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🗺️ แผนที่หมายตกปลาประเทศไทย (6 ภูมิภาค)</h2>
+        <button class="btn-close" onclick="closeModal('mapModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="thailand-map-layout">
+          <div class="map-svg-wrap">
+            <svg class="thailand-map" viewBox="0 0 405 720" xmlns="http://www.w3.org/2000/svg">
+              <g class="region north" data-region="north" data-name="ภาคเหนือ" onclick="selectRegion(this)">
+                <path d="M38.9,149.5 L45.6,124.2 L27.7,112.7 L32.2,87.4 L47.9,65.8 L68.0,59.8 L97.2,57.5 L106.1,41.4 L124.1,29.9 L142.0,25.3 L150.9,29.9 L168.9,37.7 L164.4,57.5 L166.6,69.0 L182.3,66.7 L202.5,65.3 L203.8,87.4 L193.5,117.3 L200.2,135.7 L191.3,156.4 L191.3,156.4 L171.1,149.5 L150.9,161.0 L128.5,154.1 L110.6,163.3 L92.7,147.2 L70.3,154.1 L38.9,149.5 Z" />
+                <text x="119.6" y="101.2" class="map-label">เหนือ</text>
+              </g>
+
+              <g class="region northeast" data-region="northeast" data-name="ภาคตะวันออกเฉียงเหนือ (อีสาน)" onclick="selectRegion(this)">
+                <path d="M195.8,163.3 L198.0,161.0 L215.9,144.9 L240.6,128.8 L263.0,144.9 L280.9,138.0 L292.1,119.6 L310.1,119.6 L323.5,122.8 L341.4,142.6 L359.4,163.3 L361.6,188.6 L358.5,204.7 L370.6,225.4 L390.7,241.5 L398.8,260.8 L393.0,278.3 L379.5,305.9 L357.1,303.6 L325.7,305.9 L294.4,303.6 L276.4,312.8 L260.8,317.4 L260.8,317.4 L245.1,308.2 L224.9,312.8 L207.0,303.6 L207.0,303.6 L198.0,292.1 L211.5,276.0 L207.0,248.4 L215.9,225.4 L211.5,197.8 L191.3,181.7 L195.8,163.3 Z" />
+                <text x="289.9" y="225.4" class="map-label">อีสาน</text>
+              </g>
+
+              <g class="region central" data-region="central" data-name="ภาคกลาง" onclick="selectRegion(this)">
+                <path d="M110.6,163.3 L128.5,154.1 L150.9,161.0 L171.1,149.5 L191.3,156.4 L195.8,163.3 L191.3,181.7 L211.5,197.8 L215.9,225.4 L207.0,248.4 L211.5,276.0 L198.0,292.1 L207.0,303.6 L202.5,312.8 L191.3,322.0 L189.0,333.5 L186.8,343.6 L186.8,343.6 L173.4,344.1 L159.9,345.0 L148.7,350.5 L148.7,350.5 L139.7,331.2 L142.0,308.2 L135.3,285.2 L117.3,259.9 L103.9,234.6 L108.4,211.6 L106.1,188.6 L110.6,163.3 Z" />
+                <text x="159.9" y="248.4" class="map-label">กลาง</text>
+              </g>
+
+              <g class="region west" data-region="west" data-name="ภาคตะวันตก" onclick="selectRegion(this)">
+                <path d="M38.9,149.5 L70.3,154.1 L92.7,147.2 L110.6,163.3 L110.6,163.3 L106.1,188.6 L108.4,211.6 L103.9,234.6 L117.3,259.9 L135.3,285.2 L142.0,308.2 L139.7,331.2 L148.7,350.5 L148.7,350.5 L145.1,363.4 L150.9,364.3 L145.1,384.1 L145.6,404.8 L138.8,423.2 L133.0,441.6 L124.1,462.3 L124.1,462.3 L110.6,462.3 L99.4,466.9 L99.4,466.9 L108.4,453.1 L121.8,427.8 L120.5,395.6 L110.6,379.5 L110.6,358.8 L99.4,335.8 L81.5,305.9 L65.8,271.4 L81.5,259.9 L83.7,227.7 L97.2,213.9 L81.5,195.5 L65.8,177.1 L45.6,156.4 L38.9,149.5 Z" />
+                <text x="103.9" y="289.8" class="map-label">ตก</text>
+              </g>
+
+              <g class="region east" data-region="east" data-name="ภาคตะวันออก" onclick="selectRegion(this)">
+                <path d="M260.8,317.4 L260.8,338.1 L251.8,342.7 L258.5,368.0 L258.5,381.8 L269.7,395.6 L277.3,430.1 L267.5,414.0 L251.8,404.8 L240.6,391.0 L224.9,381.8 L202.5,386.4 L184.6,385.0 L189.0,370.3 L185.5,363.4 L189.0,349.6 L186.8,343.6 L186.8,343.6 L189.0,333.5 L191.3,322.0 L202.5,312.8 L207.0,303.6 L207.0,303.6 L224.9,312.8 L245.1,308.2 L260.8,317.4 Z M247.3,407.1 L254.0,409.4 L253.1,416.3 L248.2,414.9 Z" />
+                <text x="224.9" y="354.2" class="map-label">ออก</text>
+              </g>
+
+              <g class="region south" data-region="south" data-name="ภาคใต้" onclick="selectRegion(this)">
+                <path d="M124.1,462.3 L112.8,487.6 L109.7,519.8 L115.1,540.5 L139.7,538.2 L144.2,568.1 L153.2,577.3 L159.9,588.8 L165.3,618.7 L173.4,634.8 L191.3,648.6 L204.7,647.2 L220.4,662.4 L240.6,679.4 L233.9,699.2 L218.2,694.6 L202.5,706.1 L195.8,701.5 L195.8,680.8 L182.3,669.3 L155.4,657.8 L151.8,670.2 L133.0,650.9 L126.3,634.8 L117.3,627.9 L103.9,609.5 L92.7,595.7 L81.5,581.9 L70.3,588.8 L68.0,563.5 L74.7,538.2 L79.2,519.8 L81.5,508.3 L90.4,492.2 L91.8,478.4 L99.4,466.9 L110.6,462.3 L124.1,462.3 Z M68.9,589.7 L76.1,593.4 L73.9,607.2 L69.4,608.1 Z M143.3,525.8 L149.6,526.7 L148.7,532.7 L143.3,531.3 Z M145.6,515.2 L150.0,516.1 L148.7,520.7 L145.1,519.8 Z M128.5,657.8 L133.0,660.1 L130.8,666.1 L127.6,662.4 Z M102.5,609.5 L106.1,611.8 L105.2,621.9 L103.0,618.7 Z" />
+                <text x="117.3" y="570.4" class="map-label">ใต้</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="map-detail-panel">
+            <div class="region-quick-chips" id="regionChips"></div>
+            <div class="status-box" id="mapStatusBox"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🛒 ร้านค้า & อัพเกรดอุปกรณ์</h2>
+        <button class="btn-close" onclick="closeModal('shopModal')">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchShopTab('gear', this)">🛠️ อัพเกรดอุปกรณ์</button>
+        <button class="tab-btn" onclick="switchShopTab('bait', this)">🪱 ซื้อเหยื่อตกปลา</button>
+      </div>
+      <div class="modal-body" id="shopContent"></div>
+    </div>
+  </div>
+
+  <!-- Fishopedia Modal -->
+  <div class="modal-backdrop" id="fishModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>📖 สมุดสะสม (<span id="modalDexCount">0</span>/<span id="modalDexTotal">62</span>)</h2>
+        <button class="btn-close" onclick="closeModal('fishModal')">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchDexFilter('all', this)">ทั้งหมด</button>
+        <button class="tab-btn" onclick="switchDexFilter('caught', this)">จับได้แล้ว</button>
+        <button class="tab-btn" onclick="switchDexFilter('unknown', this)">ยังไม่ค้นพบ</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:0.78rem; color:var(--accent); text-align:center; background:rgba(56,189,248,0.1); padding:7px 10px; border-radius:10px;">
+          🔍 ข้อมูลปลาที่ยังไม่เคยจับได้จะถูกซ่อนไว้! เมื่อจับได้แล้วกดที่การ์ดเพื่อเปิด <strong>การ์ดสถิติอวดเพื่อน</strong> ได้เลย
+        </div>
+        <div class="fish-grid" id="fishGrid"></div>
+        <div style="text-align:center; margin-top:10px;">
+          <button class="btn-nav" style="margin:0 auto; color:#fca5a5;" onclick="resetGame()">🗑️ รีเซ็ตข้อมูลเกมทั้งหมด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Catch Popup Modal -->
+  <div class="modal-backdrop" id="catchModal">
+    <div class="modal-box catch-popup">
+      <div id="catchBadges"></div>
+      <h2 id="catchFishName" style="margin:4px 0;">ปลากระพงขาว</h2>
+      <div id="catchFishCanvasWrap" style="margin:10px 0;"></div>
+      <p id="catchFishDesc" style="font-size:0.8rem; color:var(--muted); margin:0 0 8px;"></p>
+      <div class="catch-stats">
+        <div class="stat-box">น้ำหนัก<strong id="catchWeight">0 กก.</strong></div>
+        <div class="stat-box">ความยาว<strong id="catchLength">0 ซม.</strong></div>
+      </div>
+      <div style="font-size:1.1rem; color:var(--gold); font-weight:700; margin-bottom:12px;">
+        ขายได้เงิน +<span id="catchPrice">0</span> ฿
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="closeModal('catchModal')">ตกลง (เก็บลงสมุดสะสม)</button>
+    </div>
+  </div>
+
+  <!-- Trophy Showcase Modal -->
+  <div class="modal-backdrop" id="trophyModal" onclick="if(event.target===this) closeModal('trophyModal')">
+    <div class="modal-box trophy-card">
+      <button class="btn-close" style="position:absolute; top:10px; right:10px;" onclick="closeModal('trophyModal')">✕</button>
+      <div class="trophy-ribbon">🏆 สถิติเซียนเบ็ดเมืองไทย</div>
+      <h2 id="trophyName" style="margin:4px 0 2px; font-size:1.3rem; color:#fff;">ชื่อปลา</h2>
+      <div id="trophyLocation" style="font-size:0.78rem; color:#7dd3fc; margin-bottom:6px;">📍 แหล่งที่พบ</div>
+      <div class="trophy-spotlight" id="trophySvgWrap"></div>
+      <div id="trophyRank" class="trophy-rank rank-sss">👑 ขนาดระดับตำนาน</div>
+      <div class="trophy-stats-grid">
+        <div class="stat-box">ใหญ่สุด<strong id="trophyMaxW">0 กก.</strong></div>
+        <div class="stat-box">ยาวสุด<strong id="trophyMaxL">0 ซม.</strong></div>
+        <div class="stat-box">จับได้แล้ว<strong id="trophyCount">0 ตัว</strong></div>
+      </div>
+      <p id="trophyDesc" style="font-size:0.76rem; color:#cbd5e1; margin:4px 0 10px; line-height:1.45;"></p>
+      <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;">📸 แคปหน้าจอนี้เพื่ออวดสถิติให้เพื่อนดูได้เลย!</div>
+      <button class="btn-nav" style="width:100%; justify-content:center; padding:9px;" onclick="closeModal('trophyModal')">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. GAME DATA & CONFIGURATION (6 REGIONS - 62 SPECIES)
+    // ==========================================
+    const BAITS = {
+      bread:     { id: 'bread',     name: 'ขนมปัง',          price: 0,   qtyPerBuy: 0,  reusable: true,  desc: 'เหยื่อพื้นฐาน ใช้ได้ไม่จำกัด เหมาะกับปลากินพืชและปลาทั่วไป' },
+      worm:      { id: 'worm',      name: 'ไส้เดือน',          price: 25,  qtyPerBuy: 10, reusable: false, desc: 'เหยื่อสดธรรมชาติ ใช้ตกปลาคลอง ปลาช่อน ปลานิล ปลาดุก กุ้งก้ามกราม' },
+      fermented: { id: 'fermented', name: 'เหยื่อหมัก',        price: 45,  qtyPerBuy: 10, reusable: false, desc: 'กลิ่นแรงดึงดูดปลาหนัง เช่น ปลากด ปลาดุก ปลาสวาย ปลาบึก' },
+      shrimp:    { id: 'shrimp',    name: 'กุ้งเป็น / กุ้งสด', price: 65,  qtyPerBuy: 10, reusable: false, desc: 'เหยื่อชั้นยอดสำหรับ ปลากระพง ปลากด กุ้งก้ามกราม ปลากราย ปูทะเล ปลาเก๋า' },
+      livefish:  { id: 'livefish',  name: 'ลูกปลาเหยื่อ',      price: 85,  qtyPerBuy: 10, reusable: false, desc: 'เหยื่อล่าสัตว์ใหญ่ ปลากระพง ปลากด ปลาชะโด ปลากะมง ปลาช่อนทะเล ปลากระเบน' },
+      softlure:  { id: 'softlure',  name: 'เหยื่อปลายาง',      price: 260, qtyPerBuy: 1,  reusable: true,  desc: 'เหยื่อปลอมใช้ได้ถาวร! ยอดนิยมสำหรับ ปลากระพง ปลากุเลา ปลากระสูบ ปลาอินทรี' },
+      frog:      { id: 'frog',      name: 'กบยาง / เหยื่อผิวน้ำ', price: 320, qtyPerBuy: 1,  reusable: true,  desc: 'เหยื่อปลอมใช้ได้ถาวร! สำหรับล่าปลาช่อน ปลากระสูบ ปลาชะโด ปลากะมง' }
+    };
+
+    const MAPS = [
+      {
+        id: 'central',
+        shortName: 'ภาคกลาง',
+        name: 'ภาคกลาง — แม่น้ำเจ้าพระยา & ลุ่มน้ำกลาง',
+        unlockCost: 0,
+        maxDepth: 12,
+        theme: 'central',
+        desc: 'หมายเริ่มต้นที่แม่น้ำเจ้าพระยาและลำคลองภาคกลาง น้ำลึก 1-12 เมตร มีทั้งปลาผิวน้ำ กลางน้ำ และสัตว์น้ำก้นแม่น้ำลึกสุด'
+      },
+      {
+        id: 'north',
+        shortName: 'ภาคเหนือ',
+        name: 'ภาคเหนือ — แม่น้ำปิง & วังน้ำเหนือ',
+        unlockCost: 250,
+        maxDepth: 15,
+        theme: 'north',
+        desc: 'สายน้ำเย็นท่ามกลางขุนเขาภาคเหนือ น้ำใสไหลเย็นลึกถึง 15 เมตร มีสัตว์น้ำท้องถิ่นหายากซ่อนตัวอยู่'
+      },
+      {
+        id: 'west',
+        shortName: 'ภาคตะวันตก',
+        name: 'ภาคตะวันตก — เขื่อนศรีนครินทร์',
+        unlockCost: 500,
+        maxDepth: 20,
+        theme: 'west',
+        desc: 'อ่างเก็บน้ำขนาดใหญ่ท่ามกลางป่าตะวันตก น้ำลึก 20 เมตร เต็มไปด้วยนักล่าและปลาน้ำลึก'
+      },
+      {
+        id: 'northeast',
+        shortName: 'ภาคอีสาน',
+        name: 'ภาคอีสาน — แม่น้ำโขง',
+        unlockCost: 750,
+        maxDepth: 25,
+        theme: 'northeast',
+        desc: 'มหานทีแห่งแดนอีสาน กระแสน้ำลึกถึง 25 เมตร ถิ่นอาศัยของปลาน้ำจืดขนาดมหึมาในตำนาน!'
+      },
+      {
+        id: 'east',
+        shortName: 'ภาคตะวันออก',
+        name: 'ภาคตะวันออก — ปากอ่าวระยอง-ตราด',
+        unlockCost: 950,
+        maxDepth: 15,
+        theme: 'east',
+        desc: 'แนวปากอ่าวน้ำกร่อยฝั่งตะวันออก น้ำลึก 15 เมตร แหล่งรวมนักล่าปากอ่าวและสัตว์น้ำเค็ม'
+      },
+      {
+        id: 'south',
+        shortName: 'ภาคใต้',
+        name: 'ภาคใต้ — เขื่อนเชี่ยวหลาน & ชายฝั่ง',
+        unlockCost: 1450,
+        maxDepth: 25,
+        theme: 'south',
+        desc: 'ดินแดนด้ามขวานภูเขาหินปูน น้ำลึกถึง 25 เมตร แหล่งรวมสัตว์น้ำยักษ์ระดับบอส!'
+      }
+    ];
+
+    const FISH_DB = [
+      // ================= CENTRAL (12 species, Max 12m) =================
+      {
+        id: 'tilapia', name: 'ปลานิล', map: 'central',
+        minDepth: 0.5, maxDepth: 3.5, baits: ['bread', 'worm'],
+        minW: 0.4, maxW: 2.5, lenRatio: 32, strength: 18, basePrice: 28,
+        shape: 'deep', color1: '#64748b', color2: '#cbd5e1', finColor: '#94a3b8', pattern: 'stripes',
+        desc: 'ปลาน้ำจืดยอดนิยมของไทย กินขนมปังและไส้เดือนในระดับน้ำตื้น-กลางน้ำ'
+      },
+      {
+        id: 'climbing_perch', name: 'ปลาหมอไทย', map: 'central',
+        minDepth: 0.5, maxDepth: 2.5, baits: ['worm', 'bread'],
+        minW: 0.2, maxW: 0.9, lenRatio: 26, strength: 15, basePrice: 35,
+        shape: 'deep', color1: '#4d7c0f', color2: '#bef264', finColor: '#84cc16',
+        desc: 'ปลาพื้นบ้านตัวเล็กแต่สู้เบ็ดสนุก ชอบอยู่ตามกอหญ้าผิวน้ำ'
+      },
+      {
+        id: 'snakeskin_gourami', name: 'ปลาสลิด', map: 'central',
+        minDepth: 0.5, maxDepth: 2.5, baits: ['bread', 'worm'],
+        minW: 0.15, maxW: 0.65, lenRatio: 25, strength: 14, basePrice: 55,
+        shape: 'deep', color1: '#65a30d', color2: '#d9f99d', finColor: '#84cc16', pattern: 'stripes',
+        desc: 'ปลาเศรษฐกิจยอดฮิตแห่งลุ่มน้ำภาคกลาง มีลายขวางเฉียงสวยงาม'
+      },
+      {
+        id: 'bronze_featherback', name: 'ปลาฉลาด (ปลาสลาด)', map: 'central',
+        minDepth: 1.5, maxDepth: 6.0, baits: ['worm', 'shrimp', 'livefish'],
+        minW: 0.3, maxW: 1.4, lenRatio: 32, strength: 22, basePrice: 58,
+        shape: 'feather', color1: '#78716c', color2: '#e7e5e4', finColor: '#a8a29e',
+        desc: 'ญาติผู้น้องของปลากราย ตัวแบนสีเงินอมทอง นิยมขูดเนื้อทำทอดมันปลากราย'
+      },
+      {
+        id: 'walking_catfish', name: 'ปลาดุกด้าน', map: 'central',
+        minDepth: 2.0, maxDepth: 6.0, baits: ['worm', 'fermented', 'shrimp'],
+        minW: 0.6, maxW: 3.4, lenRatio: 40, strength: 26, basePrice: 34,
+        shape: 'catfish', color1: '#3f3f46', color2: '#a1a1aa', finColor: '#52525b',
+        desc: 'ปลาหนังหากินหน้าดิน ชอบไส้เดือนและเหยื่อหมักกลิ่นแรง'
+      },
+      {
+        id: 'snakehead', name: 'ปลาช่อน', map: 'central',
+        minDepth: 0.5, maxDepth: 3.0, baits: ['frog', 'livefish', 'worm', 'shrimp'],
+        minW: 0.8, maxW: 4.8, lenRatio: 48, strength: 36, basePrice: 52,
+        shape: 'long', color1: '#1e293b', color2: '#94a3b8', finColor: '#475569', pattern: 'spots',
+        desc: 'นักล่าแห่งทุ่งนา ชอบซุ่มโจมตีกบยางและลูกปลาใกล้ผิวน้ำ'
+      },
+      {
+        id: 'takok_carp', name: 'ปลาตะโกก', map: 'central',
+        minDepth: 3.0, maxDepth: 9.0, baits: ['bread', 'worm', 'fermented'],
+        minW: 0.6, maxW: 3.8, lenRatio: 36, strength: 30, basePrice: 56,
+        shape: 'deep', color1: '#94a3b8', color2: '#f1f5f9', finColor: '#fb923c',
+        desc: 'ปลาเกล็ดน้ำจืดประจำเจ้าพระยา ครีบสีส้มอ่อน อาศัยอยู่ระดับกลางน้ำ'
+      },
+      {
+        id: 'pangasius', name: 'ปลาสวาย', map: 'central',
+        minDepth: 3.0, maxDepth: 10.5, baits: ['bread', 'fermented'],
+        minW: 2.0, maxW: 14.5, lenRatio: 52, strength: 52, basePrice: 30,
+        shape: 'shark', color1: '#334155', color2: '#e2e8f0', finColor: '#64748b',
+        desc: 'ปลาแม่น้ำตัวโต แรงดึงสูงมาก กินขนมปังและเหยื่อหมัก'
+      },
+      {
+        id: 'black_ear_catfish', name: 'ปลาเทโพ', map: 'central',
+        minDepth: 3.0, maxDepth: 9.0, baits: ['bread', 'fermented', 'worm'],
+        minW: 1.8, maxW: 12.0, lenRatio: 50, strength: 48, basePrice: 42,
+        shape: 'shark', color1: '#0f172a', color2: '#cbd5e1', finColor: '#334155', pattern: 'spots',
+        desc: 'คล้ายปลาสวายแต่มีจุดดำเด่นข้างครีบหู แกงเทโพเป็นอาหารขึ้นชื่อของไทย'
+      },
+      {
+        id: 'river_catfish', name: 'ปลากดคัง / ปลากด', map: 'central',
+        minDepth: 6.0, maxDepth: 12.0, baits: ['shrimp', 'livefish', 'fermented'],
+        minW: 1.5, maxW: 9.8, lenRatio: 50, strength: 48, basePrice: 68,
+        shape: 'catfish', color1: '#78350f', color2: '#fde68a', finColor: '#d97706',
+        desc: 'ปลาหนังเนื้อดีแห่งลุ่มแม่น้ำ อยู่หน้าดินน้ำลึก ชอบกุ้ง ลูกปลา และเหยื่อหมัก'
+      },
+      {
+        id: 'croaker_river', name: 'ปลาม้า', map: 'central',
+        minDepth: 6.0, maxDepth: 12.0, baits: ['shrimp', 'worm'],
+        minW: 1.0, maxW: 6.0, lenRatio: 44, strength: 42, basePrice: 115,
+        shape: 'bass', color1: '#64748b', color2: '#f8fafc', finColor: '#facc15', pattern: 'spots',
+        desc: 'ปลาแม่น้ำชั้นดีเนื้อขาวแน่น ชอบร่องน้ำลึกของเจ้าพระยาและกินกุ้งเป็นหลัก'
+      },
+      {
+        id: 'giant_prawn', name: 'กุ้งก้ามกราม (แม่น้ำ)', map: 'central',
+        minDepth: 10.0, maxDepth: 12.0, baits: ['shrimp', 'worm'],
+        minW: 0.15, maxW: 0.85, lenRatio: 30, strength: 26, basePrice: 280,
+        shape: 'prawn', color1: '#0284c7', color2: '#fb923c', finColor: '#1d4ed8',
+        desc: 'กุ้งแม่น้ำก้ามสีฟ้าขนาดยักษ์! อาศัยอยู่พื้นแม่น้ำลึกที่สุดของเจ้าพระยา กินไส้เดือนและเนื้อกุ้ง'
+      },
+
+      // ================= NORTH (10 species, Max 15m) =================
+      {
+        id: 'moonlight_gourami', name: 'ปลากระดี่นาง', map: 'north',
+        minDepth: 0.5, maxDepth: 3.5, baits: ['bread', 'worm'],
+        minW: 0.1, maxW: 0.5, lenRatio: 22, strength: 14, basePrice: 50,
+        shape: 'deep', color1: '#94a3b8', color2: '#f8fafc', finColor: '#bae6fd',
+        desc: 'ปลาตัวแบนสีเงินวาวดุจแสงจันทร์ หากินใกล้ผิวน้ำตามกอไม้น้ำ'
+      },
+      {
+        id: 'swamp_eel', name: 'ปลาไหลนา', map: 'north',
+        minDepth: 2.0, maxDepth: 6.0, baits: ['worm', 'shrimp'],
+        minW: 0.3, maxW: 1.6, lenRatio: 65, strength: 28, basePrice: 85,
+        shape: 'eel', color1: '#713f12', color2: '#eab308', finColor: '#854d0e',
+        desc: 'สัตว์น้ำลำตัวยาวลื่น มักซ่อนตัวตามพื้นโคลน ออกล่าไส้เดือนและกุ้ง'
+      },
+      {
+        id: 'glass_catfish', name: 'ปลาก้างพระร่วง', map: 'north',
+        minDepth: 2.0, maxDepth: 7.0, baits: ['worm', 'bread'],
+        minW: 0.08, maxW: 0.35, lenRatio: 20, strength: 16, basePrice: 220,
+        shape: 'catfish', color1: 'rgba(186,230,253,0.45)', color2: 'rgba(240,249,255,0.6)', finColor: '#7dd3fc', pattern: 'glass',
+        desc: 'ปลาสวยงามหายาก ลำตัวโปร่งใสจนมองเห็นก้างด้านใน พบได้ในสายน้ำใสภาคเหนือ'
+      },
+      {
+        id: 'blue_mahseer', name: 'ปลาพวง', map: 'north',
+        minDepth: 1.5, maxDepth: 8.5, baits: ['bread', 'worm', 'softlure'],
+        minW: 1.0, maxW: 7.5, lenRatio: 44, strength: 54, basePrice: 95,
+        shape: 'bass', color1: '#0369a1', color2: '#bae6fd', finColor: '#0ea5e9',
+        desc: 'ปลาเกล็ดใหญ่สีฟ้าเงินแห่งวังน้ำวนภาคเหนือ ชอบกระแสน้ำไหลแรงและสู้เบ็ดสนุก'
+      },
+      {
+        id: 'hampala', name: 'ปลากระสูบขีด', map: 'north',
+        minDepth: 1.0, maxDepth: 9.0, baits: ['softlure', 'frog', 'livefish'],
+        minW: 1.0, maxW: 5.5, lenRatio: 44, strength: 56, basePrice: 88,
+        shape: 'bass', color1: '#4d7c0f', color2: '#fef08a', finColor: '#ef4444', pattern: 'stripes',
+        desc: 'นักล่าแห่งสายน้ำเหนือ หางสีแดงสด ไล่กัดเหยื่อปลายางและกบยาง'
+      },
+      {
+        id: 'mahseer', name: 'ปลาเวียน', map: 'north',
+        minDepth: 2.0, maxDepth: 11.0, baits: ['bread', 'worm', 'softlure'],
+        minW: 1.5, maxW: 10.5, lenRatio: 48, strength: 64, basePrice: 105,
+        shape: 'bass', color1: '#15803d', color2: '#fde047', finColor: '#ea580c',
+        desc: 'ปลาน้ำไหลเกล็ดใหญ่สีทองอมเขียว สัญลักษณ์แห่งความอุดมสมบูรณ์ของสายน้ำป่า'
+      },
+      {
+        id: 'broadhead_catfish', name: 'ปลาดุกอุย', map: 'north',
+        minDepth: 4.0, maxDepth: 11.0, baits: ['worm', 'fermented', 'shrimp'],
+        minW: 0.4, maxW: 2.2, lenRatio: 36, strength: 28, basePrice: 75,
+        shape: 'catfish', color1: '#451a03', color2: '#a16207', finColor: '#78350f',
+        desc: 'ปลาดุกพื้นเมืองเนื้อสีเหลืองนุ่ม หายากและราคาสูงกว่าปลาดุกทั่วไป'
+      },
+      {
+        id: 'sheatfish', name: 'ปลาเนื้ออ่อน (ปลาแดง)', map: 'north',
+        minDepth: 4.5, maxDepth: 12.0, baits: ['worm', 'shrimp', 'livefish'],
+        minW: 0.4, maxW: 2.4, lenRatio: 36, strength: 30, basePrice: 145,
+        shape: 'catfish', color1: '#fb7185', color2: '#ffe4e6', finColor: '#f43f5e',
+        desc: 'ปลาแม่น้ำไร้เกล็ด เนื้อนุ่มหวานมัน ราคาสูงมาก ชอบกินกุ้งและไส้เดือน'
+      },
+      {
+        id: 'yellow_mystus', name: 'ปลากดเหลือง', map: 'north',
+        minDepth: 6.0, maxDepth: 13.5, baits: ['worm', 'shrimp', 'fermented'],
+        minW: 0.8, maxW: 5.2, lenRatio: 44, strength: 42, basePrice: 82,
+        shape: 'catfish', color1: '#ca8a04', color2: '#fef08a', finColor: '#f59e0b',
+        desc: 'ปลากดลำตัวสีเหลืองทอง อาศัยอยู่ตามร่องน้ำลึกและซอกหินใต้น้ำ'
+      },
+      {
+        id: 'redtail_catfish', name: 'ปลากดหลวง (กดหางแดง)', map: 'north',
+        minDepth: 10.0, maxDepth: 15.0, baits: ['shrimp', 'livefish', 'fermented'],
+        minW: 5.0, maxW: 32.0, lenRatio: 58, strength: 92, basePrice: 92,
+        shape: 'catfish', color1: '#27272a', color2: '#cbd5e1', finColor: '#ef4444',
+        desc: 'ปลากดขนาดยักษ์ประจำน้ำลึก ลำตัวสีเข้มตัดกับครีบหางสีแดงเพลิงโดดเด่น'
+      },
+
+      // ================= WEST (10 species, Max 20m) =================
+      {
+        id: 'cobra_snakehead', name: 'ปลาช่อนงูเห่า', map: 'west',
+        minDepth: 0.5, maxDepth: 5.0, baits: ['frog', 'livefish'],
+        minW: 1.5, maxW: 9.5, lenRatio: 52, strength: 72, basePrice: 118,
+        shape: 'long', color1: '#1e293b', color2: '#fb923c', finColor: '#f97316', pattern: 'spots',
+        desc: 'ปลาช่อนป่าหายากสีสวย ลายจุดส้มที่โคนหาง ดุร้ายไม่แพ้ชะโด'
+      },
+      {
+        id: 'spotted_hampala', name: 'ปลากระสูบจุด', map: 'west',
+        minDepth: 1.0, maxDepth: 8.5, baits: ['softlure', 'frog', 'livefish'],
+        minW: 0.8, maxW: 4.5, lenRatio: 40, strength: 52, basePrice: 90,
+        shape: 'bass', color1: '#3f6212', color2: '#fde047', finColor: '#f97316', pattern: 'spots',
+        desc: 'ปลานักล่าแห่งเขื่อนศรีนครินทร์ มีจุดดำกลางลำตัว ชอบไล่กัดเหยื่อปลอมเป็นฝูง'
+      },
+      {
+        id: 'tinfoil_barb', name: 'ปลาตะเพียนทอง', map: 'west',
+        minDepth: 1.5, maxDepth: 9.0, baits: ['bread', 'worm'],
+        minW: 0.4, maxW: 2.8, lenRatio: 32, strength: 28, basePrice: 68,
+        shape: 'deep', color1: '#d97706', color2: '#fef08a', finColor: '#ef4444',
+        desc: 'ปลาเกล็ดสีเหลืองทองอร่าม ครีบแดงสดใส อยู่อาศัยตามน้ำใสในเขื่อน'
+      },
+      {
+        id: 'giant_gourami', name: 'ปลาแรด', map: 'west',
+        minDepth: 1.0, maxDepth: 6.5, baits: ['bread', 'worm', 'fermented'],
+        minW: 1.2, maxW: 6.8, lenRatio: 40, strength: 36, basePrice: 54,
+        shape: 'deep', color1: '#57534e', color2: '#d6d3d1', finColor: '#78716c',
+        desc: 'ปลาน้ำจืดตัวโต เนื้อแน่นอร่อยมาก ชอบกินขนมปังและเหยื่อหมัก'
+      },
+      {
+        id: 'marble_goby', name: 'ปลาบู่ทราย', map: 'west',
+        minDepth: 3.0, maxDepth: 10.0, baits: ['shrimp', 'livefish', 'worm'],
+        minW: 0.5, maxW: 3.2, lenRatio: 38, strength: 32, basePrice: 130,
+        shape: 'long', color1: '#78350f', color2: '#fde68a', finColor: '#92400e', pattern: 'spots',
+        desc: 'สุดยอดปลาราคาแพง! ซุ่มอยู่นิ่งๆ บนพื้นทรายใต้น้ำ รอฮุบกุ้งและลูกปลา'
+      },
+      {
+        id: 'clown_featherback', name: 'ปลากราย', map: 'west',
+        minDepth: 4.0, maxDepth: 14.0, baits: ['livefish', 'shrimp', 'softlure'],
+        minW: 1.8, maxW: 8.8, lenRatio: 58, strength: 58, basePrice: 78,
+        shape: 'feather', color1: '#475569', color2: '#cbd5e1', finColor: '#64748b',
+        desc: 'ปลาน้ำจืดลายจุดอันเป็นเอกลักษณ์ ล่าลูกปลาและกุ้งในระดับกลางน้ำ'
+      },
+      {
+        id: 'royal_knifefish', name: 'ปลาตองลาย', map: 'west',
+        minDepth: 4.5, maxDepth: 14.5, baits: ['livefish', 'shrimp', 'softlure'],
+        minW: 2.0, maxW: 10.0, lenRatio: 60, strength: 64, basePrice: 110,
+        shape: 'feather', color1: '#334155', color2: '#94a3b8', finColor: '#475569', pattern: 'stripes',
+        desc: 'ปลากรายสายพันธุ์หายากแห่งลุ่มน้ำแม่กลอง มีลายพาดเฉียงตลอดลำตัวแทนจุด'
+      },
+      {
+        id: 'mrigal_carp', name: 'ปลานวลจันทร์น้ำจืด', map: 'west',
+        minDepth: 5.0, maxDepth: 16.0, baits: ['bread', 'worm', 'fermented'],
+        minW: 2.0, maxW: 13.0, lenRatio: 52, strength: 62, basePrice: 62,
+        shape: 'bass', color1: '#64748b', color2: '#f1f5f9', finColor: '#f59e0b',
+        desc: 'ปลาน้ำจืดลำตัวเพรียวยาว วิ่งสู้เบ็ดได้รวดเร็วมากในอ่างเก็บน้ำลึก'
+      },
+      {
+        id: 'smith_barb', name: 'ปลากระมัง', map: 'west',
+        minDepth: 6.0, maxDepth: 18.0, baits: ['bread', 'worm'],
+        minW: 1.2, maxW: 7.5, lenRatio: 40, strength: 52, basePrice: 74,
+        shape: 'deep', color1: '#64748b', color2: '#f8fafc', finColor: '#ef4444',
+        desc: 'ปลาตะเพียนขนาดใหญ่แห่งอ่างเก็บน้ำ ครีบหางสีแดงส้มสวยงาม'
+      },
+      {
+        id: 'dark_catfish', name: 'ปลาคังดำ', map: 'west',
+        minDepth: 12.0, maxDepth: 20.0, baits: ['shrimp', 'livefish', 'fermented'],
+        minW: 4.0, maxW: 24.0, lenRatio: 56, strength: 88, basePrice: 95,
+        shape: 'catfish', color1: '#18181b', color2: '#52525b', finColor: '#27272a',
+        desc: 'ปลาหนังยักษ์สีดำทะมึน อาศัยอยู่ก้นเขื่อนน้ำลึก แรงกระชากหนักหน่วง'
+      },
+
+      // ================= NORTHEAST (10 species, Max 25m) =================
+      {
+        id: 'silver_barb', name: 'ปลาตะเพียนขาว', map: 'northeast',
+        minDepth: 1.0, maxDepth: 6.5, baits: ['bread', 'worm'],
+        minW: 0.5, maxW: 3.2, lenRatio: 35, strength: 24, basePrice: 42,
+        shape: 'deep', color1: '#94a3b8', color2: '#f8fafc', finColor: '#f59e0b',
+        desc: 'ปลาเกล็ดสีเงินแวววาว ชอบว่ายเป็นฝูงระดับกลางน้ำ'
+      },
+      {
+        id: 'siamese_tigerfish', name: 'ปลาเสือตอ', map: 'northeast',
+        minDepth: 3.0, maxDepth: 11.0, baits: ['shrimp', 'livefish'],
+        minW: 0.8, maxW: 5.5, lenRatio: 38, strength: 52, basePrice: 185,
+        shape: 'deep', color1: '#eab308', color2: '#fef08a', finColor: '#ca8a04', pattern: 'tiger',
+        desc: 'ปลาลายเสือสีเหลืองทองสุดหายาก! เป็นที่ต้องการของนักสะสมมาก กินกุ้งและลูกปลา'
+      },
+      {
+        id: 'mystus_catfish', name: 'ปลาแขยงใบข้าว', map: 'northeast',
+        minDepth: 4.0, maxDepth: 11.0, baits: ['worm', 'fermented', 'shrimp'],
+        minW: 0.2, maxW: 0.9, lenRatio: 26, strength: 22, basePrice: 72,
+        shape: 'catfish', color1: '#ca8a04', color2: '#fef08a', finColor: '#eab308',
+        desc: 'ปลาหนังขนาดเล็กมีเงี่ยงคม หากินเป็นฝูงตามระดับน้ำลึกของแม่น้ำ'
+      },
+      {
+        id: 'basa_catfish', name: 'ปลาเผาะ', map: 'northeast',
+        minDepth: 5.0, maxDepth: 15.0, baits: ['bread', 'fermented', 'worm'],
+        minW: 1.5, maxW: 10.5, lenRatio: 48, strength: 50, basePrice: 66,
+        shape: 'shark', color1: '#94a3b8', color2: '#f8fafc', finColor: '#64748b',
+        desc: 'ปลาหนังแห่งลุ่มน้ำโขง เนื้อขาวมันอร่อยมาก ชอบเหยื่อหมักและขนมปัง'
+      },
+      {
+        id: 'prom_carp', name: 'ปลาพรม (ปลาพรมหัวเหม็น)', map: 'northeast',
+        minDepth: 6.0, maxDepth: 18.0, baits: ['bread', 'worm', 'fermented'],
+        minW: 3.0, maxW: 25.0, lenRatio: 54, strength: 78, basePrice: 76,
+        shape: 'deep', color1: '#78716c', color2: '#fde68a', finColor: '#d97706',
+        desc: 'ปลาตะเพียนยักษ์แห่งแม่น้ำโขง มีหนวดสั้นๆ และครีบใหญ่ สู้เบ็ดได้ดุเดือด'
+      },
+      {
+        id: 'wallago', name: 'ปลาเค้าขาว', map: 'northeast',
+        minDepth: 6.0, maxDepth: 16.0, baits: ['livefish', 'shrimp', 'softlure'],
+        minW: 2.5, maxW: 22.0, lenRatio: 64, strength: 74, basePrice: 74,
+        shape: 'catfish', color1: '#cbd5e1', color2: '#f8fafc', finColor: '#94a3b8',
+        desc: 'นักล่าปากกว้างแห่งแม่น้ำลึก กระชากเหยื่ออย่างรุนแรงยามติดเบ็ด!'
+      },
+      {
+        id: 'golden_carp', name: 'ปลายี่สกไทย', map: 'northeast',
+        minDepth: 8.0, maxDepth: 20.0, baits: ['bread', 'worm', 'fermented'],
+        minW: 4.0, maxW: 22.0, lenRatio: 56, strength: 80, basePrice: 90,
+        shape: 'deep', color1: '#b45309', color2: '#fde047', finColor: '#dc2626', pattern: 'stripes',
+        desc: 'ปลาไทยเกล็ดสีทองสวยงาม หากินระดับน้ำลึก ชอบเหยื่อหมักและขนมปัง'
+      },
+      {
+        id: 'thepa_catfish', name: 'ปลาเทพา', map: 'northeast',
+        minDepth: 12.0, maxDepth: 24.0, baits: ['fermented', 'livefish', 'bread'],
+        minW: 8.0, maxW: 45.0, lenRatio: 62, strength: 102, basePrice: 82,
+        shape: 'shark', color1: '#0f172a', color2: '#94a3b8', finColor: '#475569',
+        desc: 'ปลาหนังยักษ์ครีบกระโดงสูงสง่างาม หายากมากในระดับน้ำลึก'
+      },
+      {
+        id: 'goonch_catfish', name: 'ปลาแค้ (ยักษ์แม่น้ำโขง)', map: 'northeast',
+        minDepth: 14.0, maxDepth: 25.0, baits: ['livefish', 'shrimp', 'fermented'],
+        minW: 10.0, maxW: 60.0, lenRatio: 65, strength: 115, basePrice: 96,
+        shape: 'catfish', color1: '#78350f', color2: '#d6d3d1', finColor: '#451a03', pattern: 'tiger',
+        desc: 'อสูรใต้น้ำลึกแห่งแม่น้ำโขง มีฟันคมและลายพาดลำตัว ดึงสู้เบ็ดโหดระดับตำนาน!'
+      },
+      {
+        id: 'mekong_catfish', name: 'ปลาบึก (ตำนาน)', map: 'northeast',
+        minDepth: 14.0, maxDepth: 25.0, baits: ['fermented', 'bread'],
+        minW: 15.0, maxW: 88.0, lenRatio: 68, strength: 125, basePrice: 88,
+        shape: 'shark', color1: '#1e293b', color2: '#cbd5e1', finColor: '#334155',
+        desc: 'ราชาปลาน้ำจืดขนาดยักษ์แห่งลุ่มน้ำโขง อาศัยอยู่หน้าดินน้ำลึกที่สุด!'
+      },
+
+      // ================= EAST (10 species, Max 15m) =================
+      {
+        id: 'threadfin', name: 'ปลากุเลา', map: 'east',
+        minDepth: 1.5, maxDepth: 8.0, baits: ['shrimp', 'softlure', 'livefish'],
+        minW: 1.2, maxW: 7.5, lenRatio: 46, strength: 54, basePrice: 95,
+        shape: 'bass', color1: '#0284c7', color2: '#e0f2fe', finColor: '#facc15',
+        desc: 'ปลาเนื้อหวานราคาแพง มีหนวดเส้นเล็กๆ ใต้ครีบ ชอบน้ำกร่อยกลางน้ำ'
+      },
+      {
+        id: 'barracuda', name: 'ปลาสาก (น้ำดอกไม้)', map: 'east',
+        minDepth: 1.5, maxDepth: 8.5, baits: ['livefish', 'softlure', 'frog'],
+        minW: 1.5, maxW: 11.0, lenRatio: 66, strength: 62, basePrice: 78,
+        shape: 'long', color1: '#334155', color2: '#e2e8f0', finColor: '#64748b', pattern: 'stripes',
+        desc: 'เพชฌฆาตลำตัวยาวฟันคมกริบ พุ่งเข้าชาร์จเหยื่อปลอมและลูกปลาด้วยความเร็วสูง'
+      },
+      {
+        id: 'spanish_mackerel', name: 'ปลาอินทรี', map: 'east',
+        minDepth: 2.0, maxDepth: 10.0, baits: ['livefish', 'softlure'],
+        minW: 2.5, maxW: 16.0, lenRatio: 64, strength: 76, basePrice: 110,
+        shape: 'long', color1: '#0369a1', color2: '#e0f2fe', finColor: '#1e3a8a', pattern: 'stripes',
+        desc: 'นักล่าความเร็วสูงแห่งอ่าวไทย กระชากสายวิ่งยาวไม่หยุดเมื่อกินลูกปลาหรือปลายาง'
+      },
+      {
+        id: 'barramundi', name: 'ปลากระพงขาว', map: 'east',
+        minDepth: 2.0, maxDepth: 11.0, baits: ['shrimp', 'livefish', 'softlure'],
+        minW: 1.5, maxW: 12.5, lenRatio: 52, strength: 60, basePrice: 78,
+        shape: 'bass', color1: '#64748b', color2: '#f1f5f9', finColor: '#94a3b8',
+        desc: 'ยอดนักสู้ปากอ่าว! มักกัดเหยื่อกุ้ง ลูกปลา และเหยื่อปลายางอย่างดุดัน'
+      },
+      {
+        id: 'mirror_trevally', name: 'ปลาโฉมงาม', map: 'east',
+        minDepth: 3.0, maxDepth: 11.0, baits: ['shrimp', 'softlure', 'livefish'],
+        minW: 1.5, maxW: 9.0, lenRatio: 42, strength: 64, basePrice: 102,
+        shape: 'deep', color1: '#94a3b8', color2: '#ffffff', finColor: '#38bdf8',
+        desc: 'ปลาทะเลลำตัวแบนสีเงินวาวดุจกระจก มีครีบเส้นยาวย้อยสวยงาม'
+      },
+      {
+        id: 'russell_snapper', name: 'ปลาข้างปาน', map: 'east',
+        minDepth: 3.0, maxDepth: 10.0, baits: ['shrimp', 'worm'],
+        minW: 0.4, maxW: 2.4, lenRatio: 32, strength: 30, basePrice: 82,
+        shape: 'bass', color1: '#d97706', color2: '#fef08a', finColor: '#f59e0b', pattern: 'spots',
+        desc: 'ปลาปากอ่าวลายเหลืองมีจุดดำข้างลำตัว หากินเป็นฝูงและชอบกุ้งสด'
+      },
+      {
+        id: 'red_snapper', name: 'ปลากะพงแดง (อังเกย)', map: 'east',
+        minDepth: 4.0, maxDepth: 13.0, baits: ['shrimp', 'livefish', 'softlure'],
+        minW: 1.2, maxW: 10.0, lenRatio: 46, strength: 62, basePrice: 115,
+        shape: 'bass', color1: '#991b1b', color2: '#fca5a5', finColor: '#dc2626',
+        desc: 'ปลากะพงสีแดงเพลิงรสชาติเยี่ยม อาศัยตามป่าโกงกางและแนวหินชายฝั่ง'
+      },
+      {
+        id: 'silver_grunt', name: 'ปลาอีคุด', map: 'east',
+        minDepth: 5.0, maxDepth: 13.0, baits: ['shrimp', 'worm'],
+        minW: 0.6, maxW: 3.8, lenRatio: 36, strength: 38, basePrice: 88,
+        shape: 'deep', color1: '#94a3b8', color2: '#f1f5f9', finColor: '#fde047',
+        desc: 'ปลาน้ำกร่อยเนื้อขาวหวาน นิยมกินกุ้งและไส้เดือนในระดับกลาง-ลึก'
+      },
+      {
+        id: 'sea_catfish', name: 'ปลาดุกทะเล', map: 'east',
+        minDepth: 9.0, maxDepth: 15.0, baits: ['shrimp', 'worm', 'fermented'],
+        minW: 0.8, maxW: 5.5, lenRatio: 46, strength: 44, basePrice: 66,
+        shape: 'catfish', color1: '#1e1b4b', color2: '#cbd5e1', finColor: '#4338ca', pattern: 'stripes',
+        desc: 'ปลาหนังน้ำกร่อย-น้ำเค็ม มีลายพาดตามยาวลำตัว อาศัยตามหน้าดิน'
+      },
+      {
+        id: 'mud_crab', name: 'ปูทะเล (ปูดำ)', map: 'east',
+        minDepth: 11.0, maxDepth: 15.0, baits: ['shrimp', 'livefish', 'fermented'],
+        minW: 0.4, maxW: 2.2, lenRatio: 22, strength: 34, basePrice: 230,
+        shape: 'crab', color1: '#14532d', color2: '#3f6212', finColor: '#78350f',
+        desc: 'ปูทะเลก้ามโตแห่งป่าชายเลนภาคตะวันออก ชอบเดินหากินเหยื่อสดตามพื้นดินโคลนน้ำลึก'
+      },
+
+      // ================= SOUTH (10 species, Max 25m) =================
+      {
+        id: 'giant_snakehead', name: 'ปลาชะโด', map: 'south',
+        minDepth: 0.5, maxDepth: 6.0, baits: ['frog', 'livefish'],
+        minW: 3.0, maxW: 18.0, lenRatio: 55, strength: 82, basePrice: 95,
+        shape: 'long', color1: '#0f172a', color2: '#38bdf8', finColor: '#1e293b', pattern: 'stripes',
+        desc: 'เพชฌฆาตผิวน้ำขนาดมหึมา ดุดันมาก ต้องใช้กบยางหรือลูกปลาล่อใกล้ผิวน้ำ'
+      },
+      {
+        id: 'queenfish', name: 'ปลาสีเสียด', map: 'south',
+        minDepth: 1.5, maxDepth: 9.0, baits: ['softlure', 'livefish', 'shrimp'],
+        minW: 1.2, maxW: 8.5, lenRatio: 54, strength: 60, basePrice: 76,
+        shape: 'long', color1: '#0284c7', color2: '#f8fafc', finColor: '#64748b', pattern: 'spots',
+        desc: 'ปลาทะเลเรียวยาวมีจุดเรียงข้างลำตัว ชอบกระโดดเหนือผิวน้ำเวลาติดเบ็ด'
+      },
+      {
+        id: 'cobia', name: 'ปลาช่อนทะเล', map: 'south',
+        minDepth: 3.0, maxDepth: 13.0, baits: ['livefish', 'softlure', 'shrimp'],
+        minW: 3.0, maxW: 26.0, lenRatio: 64, strength: 84, basePrice: 82,
+        shape: 'shark', color1: '#27272a', color2: '#d4d4d8', finColor: '#3f3f46',
+        desc: 'นักล่ากำลังมหาศาลแห่งทะเลใต้ ชอบไล่ฮุบลูกปลาและเหยื่อปลายาง'
+      },
+      {
+        id: 'batfish', name: 'ปลาหูช้าง', map: 'south',
+        minDepth: 4.0, maxDepth: 14.0, baits: ['shrimp', 'bread'],
+        minW: 0.8, maxW: 4.5, lenRatio: 32, strength: 42, basePrice: 98,
+        shape: 'deep', color1: '#a8a29e', color2: '#f5f5f4', finColor: '#292524', pattern: 'tiger',
+        desc: 'ปลาแนวปะการังทรงสูงสง่า มีแถบดำพาดหัวและลำตัว ชอบกินกุ้งและขนมปัง'
+      },
+      {
+        id: 'giant_trevally', name: 'ปลากะมงพร้าว (GT)', map: 'south',
+        minDepth: 4.0, maxDepth: 16.0, baits: ['softlure', 'frog', 'livefish'],
+        minW: 4.0, maxW: 35.0, lenRatio: 58, strength: 98, basePrice: 92,
+        shape: 'deep', color1: '#475569', color2: '#e2e8f0', finColor: '#1e293b',
+        desc: 'นักสู้ระดับโลกของนักตกปลาทะเล! พละกำลังมหาศาล วิ่งลากสายหนักหน่วง'
+      },
+      {
+        id: 'painted_sweetlips', name: 'ปลาสร้อยนกเขา', map: 'south',
+        minDepth: 6.0, maxDepth: 16.0, baits: ['shrimp', 'worm'],
+        minW: 1.0, maxW: 6.5, lenRatio: 42, strength: 48, basePrice: 105,
+        shape: 'deep', color1: '#64748b', color2: '#fef08a', finColor: '#eab308', pattern: 'spots',
+        desc: 'ปลาแนวหินสีสวยมีลายจุดทั่วตัว เนื้ออร่อยและชอบกินกุ้งเป็นพิเศษ'
+      },
+      {
+        id: 'grouper', name: 'ปลาเก๋า', map: 'south',
+        minDepth: 8.0, maxDepth: 18.0, baits: ['shrimp', 'livefish', 'softlure'],
+        minW: 2.0, maxW: 16.0, lenRatio: 45, strength: 70, basePrice: 96,
+        shape: 'deep', color1: '#7c2d12', color2: '#fdba74', finColor: '#9a3412', pattern: 'spots',
+        desc: 'จ้าวซอกหินหน้าดินน้ำลึก แรงกระชากหนักหน่วงเมื่อติดเบ็ด'
+      },
+      {
+        id: 'stingray', name: 'ปลากระเบนเจ้าพระยา', map: 'south',
+        minDepth: 12.0, maxDepth: 22.0, baits: ['livefish', 'shrimp'],
+        minW: 8.0, maxW: 38.0, lenRatio: 42, strength: 94, basePrice: 70,
+        shape: 'ray', color1: '#57534e', color2: '#e7e5e4', finColor: '#44403c',
+        desc: 'ยักษ์ใหญ่พื้นทรายใต้น้ำ ลักษณะแบนราบ ต้องใช้สายเอ็นที่แข็งแกร่งมากจึงจะดึงขึ้นได้'
+      },
+      {
+        id: 'bamboo_shark', name: 'ปลาฉลามหิน (ฉลามกบ)', map: 'south',
+        minDepth: 14.0, maxDepth: 24.0, baits: ['livefish', 'shrimp'],
+        minW: 3.0, maxW: 15.0, lenRatio: 56, strength: 88, basePrice: 112,
+        shape: 'shark', color1: '#78350f', color2: '#fde68a', finColor: '#92400e', pattern: 'tiger',
+        desc: 'ฉลามขนาดกลางลายพาดอาศัยตามพื้นทรายน้ำลึก ออกล่ากุ้งและปลาเล็ก'
+      },
+      {
+        id: 'giant_grouper', name: 'ปลาหมอทะเล (หายาก)', map: 'south',
+        minDepth: 16.0, maxDepth: 25.0, baits: ['livefish', 'shrimp'],
+        minW: 12.0, maxW: 68.0, lenRatio: 52, strength: 118, basePrice: 94,
+        shape: 'deep', color1: '#451a03', color2: '#f59e0b', finColor: '#78350f', pattern: 'spots',
+        desc: 'ราชาแนวหินน้ำลึกขนาดมหึมา พละกำลังมหาศาล ใครดึงขึ้นมาได้ถือเป็นเซียนตัวจริง!'
+      }
+    ];
+
+    const UPGRADE_TABLES = {
+      rod: [
+        { lv: 1, name: 'คันไม้ไผ่',        power: 1.0, cost: 0,    desc: 'คันเริ่มต้น ควบคุมสายระดับพื้นฐาน' },
+        { lv: 2, name: 'คันไฟเบอร์กลาส',   power: 1.3, cost: 180,  desc: 'ยืดหยุ่นดีขึ้น ลดแรงกระชาก 25%' },
+        { lv: 3, name: 'คันกราไฟต์โปร',    power: 1.7, cost: 520,  desc: 'ควบคุมปลาใหญ่ได้ดี ลดแรงตึงสายมาก' },
+        { lv: 4, name: 'คันคาร์บอนเทพ',    power: 2.2, cost: 1300, desc: 'สุดยอดคันเบ็ด รองรับปลายักษ์ระดับตำนาน' },
+        { lv: 5, name: 'คันเซียนราชันย์',   power: 2.9, cost: 2800, desc: 'คันเบ็ดระดับมาสเตอร์ ฟื้นฟูแรงตึงไวมาก' }
+      ],
+      reel: [
+        { lv: 1, name: 'รอกกระปุกธรรมดา',  speed: 4.2, cost: 0,    desc: 'ม้วนสายความเร็วปกติ' },
+        { lv: 2, name: 'รอกสปินนิ่ง M',     speed: 5.8, cost: 160,  desc: 'ม้วนสายเร็วขึ้น 35%' },
+        { lv: 3, name: 'รอกลูกปืนคู่',      speed: 7.6, cost: 480,  desc: 'ลื่นไหล ดึงปลาสู้เบ็ดได้รวดเร็ว' },
+        { lv: 4, name: 'รอกเบทคาสติ้งโปร',  speed: 9.8, cost: 1200, desc: 'กำลังม้วนสูงมาก สู้ปลาใหญ่สบาย' },
+        { lv: 5, name: 'รอกไฟฟ้าไฮเทค',    speed: 13.0,cost: 2600, desc: 'ม้วนสายความเร็วสูงสุด!' }
+      ],
+      line: [
+        { lv: 1, name: 'สายเอ็น 6 กก.',    maxLoad: 28,  labelKg: 6,   cost: 0,    desc: 'ทนแรงดึงได้แค่ปลาเล็ก-กลาง' },
+        { lv: 2, name: 'สายเอ็น 12 กก.',   maxLoad: 48,  labelKg: 12,  cost: 170,  desc: 'ทนทานขึ้น ตกปลากด ปลากระพงได้' },
+        { lv: 3, name: 'สายPE ถัก 25 กก.',  maxLoad: 74,  labelKg: 25,  cost: 500,  desc: 'เหนียวพิเศษ สู้ปลาสวาย ปลาเก๋าได้' },
+        { lv: 4, name: 'สายPE ถัก 50 กก.',  maxLoad: 105, labelKg: 50,  cost: 1250, desc: 'สายระดับนักล่า สู้ชะโด กระเบนได้' },
+        { lv: 5, name: 'สายไทเทเนียม 100 กก.',maxLoad: 145, labelKg: 100, cost: 2700, desc: 'สุดยอดความเหนียว พิชิตปลาบึกยักษ์!' }
+      ]
+    };
+
+    // ==========================================
+    // 2. STATE & SAVE SYSTEM
+    // ==========================================
+    const SAVE_KEY = 'thai_fishing_save_v1';
+    let state = {
+      money: 150,
+      rodLv: 1,
+      reelLv: 1,
+      lineLv: 1,
+      currentMap: 'central',
+      unlockedMaps: ['central'],
+      selectedBait: 'bread',
+      targetDepth: 1.5,
+      baits: { bread: 999, worm: 5, fermented: 0, shrimp: 0, livefish: 0, softlure: 0, frog: 0 },
+      collection: {}
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, baits: { ...state.baits, ...(parsed.baits || {}) } };
+          const validIds = MAPS.map(m => m.id);
+          if (!validIds.includes(state.currentMap)) state.currentMap = 'central';
+          state.unlockedMaps = (state.unlockedMaps || []).filter(id => validIds.includes(id));
+          if (!state.unlockedMaps.includes('central')) state.unlockedMaps.unshift('central');
+        }
+      } catch (e) { console.warn('Load failed', e); }
+    }
+    function saveGame() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function resetGame() {
+      if (confirm('ต้องการล้างข้อมูลและเริ่มเล่นใหม่ทั้งหมดหรือไม่?')) {
+        localStorage.removeItem(SAVE_KEY);
+        location.reload();
+      }
+    }
+
+    // ==========================================
+    // 3. WEB AUDIO SYNTHESIZER
+    // ==========================================
+    let isMuted = false;
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btnMute').textContent = isMuted ? '🔇' : '🔊';
+    }
+    function playSound(type) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudio();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'cast') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.25);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else if (type === 'splash') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(70, now + 0.18);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          osc.start(now); osc.stop(now + 0.2);
+        } else if (type === 'bite') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1180, now + 0.08);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else if (type === 'tick') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.03);
+          osc.start(now); osc.stop(now + 0.035);
+        } else if (type === 'win') {
+          [523, 659, 784, 1046].forEach((freq, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.connect(g); g.connect(ctx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + i * 0.08);
+            g.gain.setValueAtTime(0.15, now + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.005, now + i * 0.08 + 0.25);
+            o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.26);
+          });
+        } else if (type === 'snap') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(60, now + 0.35);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now); osc.stop(now + 0.36);
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 4. FISH, PRAWN & CRAB ILLUSTRATION RENDERER
+    // ==========================================
+    function drawFishSVG(fish, width = 80, height = 50, isUnknown = false, uidSuffix = '') {
+      const gradId = `g_${fish.id}_${uidSuffix}`;
+      const c1 = isUnknown ? '#1e293b' : fish.color1;
+      const c2 = isUnknown ? '#0f172a' : fish.color2;
+      const fc = isUnknown ? '#1e293b' : fish.finColor;
+      const eye = isUnknown ? '' : '<circle cx="62" cy="22" r="2.6" fill="#fff"/><circle cx="63" cy="22" r="1.4" fill="#000"/>';
+
+      let patternOverlay = '';
+      if (!isUnknown && fish.pattern === 'stripes') {
+        patternOverlay = `<path d="M30,19 L28,31 M38,17 L36,33 M46,18 L44,32 M54,20 L52,30" stroke="rgba(0,0,0,0.28)" stroke-width="2" stroke-linecap="round"/>`;
+      } else if (!isUnknown && fish.pattern === 'tiger') {
+        patternOverlay = `<path d="M26,18 L24,32 M35,16 L32,34 M44,16 L41,34 M53,18 L51,32" stroke="rgba(15,23,42,0.72)" stroke-width="3.2" stroke-linecap="round"/>`;
+      } else if (!isUnknown && fish.pattern === 'spots') {
+        patternOverlay = `
+          <circle cx="32" cy="24" r="2" fill="rgba(0,0,0,0.35)"/>
+          <circle cx="42" cy="22" r="2.2" fill="rgba(0,0,0,0.35)"/>
+          <circle cx="49" cy="27" r="1.8" fill="rgba(0,0,0,0.35)"/>
+          <circle cx="38" cy="29" r="1.6" fill="rgba(0,0,0,0.35)"/>
+        `;
+      } else if (!isUnknown && fish.pattern === 'glass') {
+        patternOverlay = `<path d="M18,25 L58,25 M28,20 L26,30 M36,20 L34,30 M44,20 L42,30" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>`;
+      }
+
+      let body = '';
+      if (fish.shape === 'crab') {
+        const legCol = isUnknown ? '#1e293b' : '#166534';
+        const clawCol = isUnknown ? '#1e293b' : '#b45309';
+        body = `
+          <path d="M28,24 L14,18 M26,28 L12,28 M28,32 L15,38 M52,24 L66,18 M54,28 L68,28 M52,32 L65,38" stroke="${legCol}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M30,19 Q20,12 22,5 L27,9 L31,5 Q33,13 34,19" stroke="${clawCol}" stroke-width="3" fill="${clawCol}" stroke-linejoin="round"/>
+          <path d="M50,19 Q60,12 58,5 L53,9 L49,5 Q47,13 46,19" stroke="${clawCol}" stroke-width="3" fill="${clawCol}" stroke-linejoin="round"/>
+          <ellipse cx="40" cy="27" rx="16" ry="12" fill="url(#${gradId})"/>
+          ${isUnknown ? '' : '<circle cx="34" cy="18" r="2" fill="#000"/><circle cx="46" cy="18" r="2" fill="#000"/>'}
+        `;
+        return `
+          <svg width="${width}" height="${height}" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+            ${body}
+          </svg>
+        `;
+      } else if (fish.shape === 'prawn') {
+        const clawColor = isUnknown ? '#1e293b' : '#2563eb';
+        body = `
+          <path d="M12,28 L3,21 L6,28 L4,35 Z" fill="${fc}"/>
+          <path d="M12,28 Q24,14 48,18 Q56,22 52,30 Q36,30 12,28 Z" fill="url(#${gradId})"/>
+          ${isUnknown ? '' : '<path d="M22,20 L20,28 M30,18 L28,28 M38,18 L36,28" stroke="rgba(0,0,0,0.25)" stroke-width="1.3"/>'}
+          <path d="M46,27 Q62,32 76,22 L72,18 M76,22 L74,26" stroke="${clawColor}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M48,29 Q60,36 73,31" stroke="${clawColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          ${isUnknown ? '' : '<path d="M52,20 Q36,6 10,8 M52,21 Q32,12 12,15" stroke="#93c5fd" stroke-width="1" fill="none"/>'}
+          ${isUnknown ? '' : '<circle cx="51" cy="21" r="2.2" fill="#000"/>'}
+        `;
+        return `
+          <svg width="${width}" height="${height}" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+            ${body}
+          </svg>
+        `;
+      } else if (fish.shape === 'eel') {
+        body = `
+          <path d="M6,26 Q20,16 34,26 T62,24 Q72,22 75,25 Q72,29 62,29 Q48,34 34,30 T6,26 Z" fill="url(#${gradId})"/>
+          ${isUnknown ? '' : '<circle cx="69" cy="24" r="2" fill="#fff"/><circle cx="70" cy="24" r="1.1" fill="#000"/>'}
+        `;
+        return `
+          <svg width="${width}" height="${height}" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+            ${body}
+          </svg>
+        `;
+      } else if (fish.shape === 'catfish') {
+        body = `
+          <path d="M12,25 L4,17 L7,25 L4,33 Z" fill="${fc}"/>
+          <path d="M12,25 Q30,13 58,18 Q72,22 72,26 Q72,32 56,34 Q30,36 12,25 Z" fill="url(#${gradId})"/>
+          <path d="M35,17 L40,9 L47,17 Z" fill="${fc}"/>
+          ${patternOverlay}
+          ${isUnknown ? '' : '<path d="M70,27 Q77,32 75,38 M68,28 Q73,35 69,41" stroke="#cbd5e1" stroke-width="1.3" fill="none"/>'}
+        `;
+      } else if (fish.shape === 'long') {
+        body = `
+          <path d="M12,25 L3,16 L6,25 L3,34 Z" fill="${fc}"/>
+          <path d="M12,25 Q35,15 62,19 Q75,23 74,26 Q72,31 58,33 Q32,35 12,25 Z" fill="url(#${gradId})"/>
+          <path d="M22,18 Q40,12 52,18 Z" fill="${fc}"/>
+          ${patternOverlay}
+        `;
+      } else if (fish.shape === 'ray') {
+        body = `
+          <path d="M6,26 L26,25" stroke="${fc}" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M22,25 Q45,5 72,25 Q45,45 22,25 Z" fill="url(#${gradId})"/>
+        `;
+      } else if (fish.shape === 'shark') {
+        body = `
+          <path d="M14,25 L2,12 L8,25 L3,37 Z" fill="${fc}"/>
+          <path d="M14,25 Q35,12 60,18 Q74,23 74,26 Q72,32 56,34 Q34,37 14,25 Z" fill="url(#${gradId})"/>
+          <path d="M36,16 L43,5 L50,17 Z" fill="${fc}"/>
+          ${patternOverlay}
+        `;
+      } else if (fish.shape === 'feather') {
+        body = `
+          <path d="M10,27 Q35,10 64,21 Q74,24 72,28 Q64,36 10,27 Z" fill="url(#${gradId})"/>
+          <path d="M40,15 L44,7 L50,16 Z" fill="${fc}"/>
+          ${patternOverlay}
+          ${isUnknown || fish.pattern ? '' : '<circle cx="26" cy="28" r="2" fill="#0f172a"/><circle cx="34" cy="29" r="2" fill="#0f172a"/><circle cx="42" cy="29" r="2" fill="#0f172a"/>'}
+        `;
+      } else if (fish.shape === 'bass') {
+        body = `
+          <path d="M13,25 L4,14 L8,25 L4,36 Z" fill="${fc}"/>
+          <path d="M13,25 Q36,11 64,19 Q75,24 74,26 Q66,35 38,37 Q22,36 13,25 Z" fill="url(#${gradId})"/>
+          <path d="M32,16 L38,8 L48,14 L53,16 Z" fill="${fc}"/>
+          <path d="M35,35 L42,42 L48,35 Z" fill="${fc}"/>
+          ${patternOverlay}
+        `;
+      } else {
+        body = `
+          <path d="M14,25 L4,14 L8,25 L4,36 Z" fill="${fc}"/>
+          <path d="M14,25 Q38,7 66,20 Q74,25 66,31 Q38,43 14,25 Z" fill="url(#${gradId})"/>
+          <path d="M30,14 Q42,6 54,15 Z" fill="${fc}"/>
+          <path d="M36,36 L43,43 L49,35 Z" fill="${fc}"/>
+          ${patternOverlay}
+        `;
+      }
+
+      return `
+        <svg width="${width}" height="${height}" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          ${body}
+          ${eye}
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // 5. FISHING GAMEPLAY ENGINE
+    // ==========================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let gamePhase = 'IDLE';
+    let activeFish = null;
+    let fishDistance = 0;
+    let maxFishDistance = 20;
+    let lineTension = 0;
+    let isReeling = false;
+    let isFishThrashing = false;
+    let thrashTimer = 0;
+    let waitTimer = 0;
+    let castProgress = 0;
+    let lureDepthRatio = 0.4;
+    let tickAccumulator = 0;
+    let waveTime = 0;
+    let biteFishShadowX = 0;
+    let bubbles = [];
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function getMap() {
+      return MAPS.find(m => m.id === state.currentMap) || MAPS[0];
+    }
+
+    function setStatus(text, style = '') {
+      const el = document.getElementById('statusBanner');
+      el.textContent = text;
+      el.className = 'status-banner ' + style;
+    }
+
+    function getMatchingFish() {
+      const map = getMap();
+      return FISH_DB.filter(f =>
+        f.map === map.id &&
+        state.targetDepth >= f.minDepth &&
+        state.targetDepth <= f.maxDepth &&
+        f.baits.includes(state.selectedBait)
+      );
+    }
+
+    function handleCastBtn() {
+      if (gamePhase === 'IDLE') {
+        const bait = BAITS[state.selectedBait];
+        if (!bait.reusable && (state.baits[bait.id] || 0) <= 0) {
+          alert(`เหยื่อ "${bait.name}" หมดแล้ว! กรุณาซื้อเพิ่มที่ร้านค้า หรือเปลี่ยนไปใช้ขนมปัง`);
+          return;
+        }
+        const candidates = getMatchingFish();
+        if (candidates.length === 0) {
+          setStatus('⚠️ ไม่มีสัตว์น้ำกินเหยื่อนี้ในความลึกนี้ ลองปรับความลึกหรือเปลี่ยนเหยื่อ!', 'danger');
+          return;
+        }
+
+        if (!bait.reusable) {
+          state.baits[bait.id]--;
+          saveGame();
+          updateHUD();
+        }
+
+        gamePhase = 'CASTING';
+        castProgress = 0;
+        const map = getMap();
+        lureDepthRatio = Math.min(0.92, Math.max(0.12, state.targetDepth / map.maxDepth));
+        waitTimer = 1.8 + Math.random() * 2.4;
+        biteFishShadowX = -100;
+        playSound('cast');
+
+        document.getElementById('prepControls').style.opacity = '0.45';
+        document.getElementById('prepControls').style.pointerEvents = 'none';
+        const btnCast = document.getElementById('btnCast');
+        btnCast.textContent = '↩️ ดึงเบ็ดกลับ';
+        btnCast.classList.add('cancel');
+        setStatus('กำลังเหวี่ยงเบ็ดลงน้ำ...');
+      } else if (gamePhase === 'CASTING' || gamePhase === 'WAITING') {
+        resetToIdle('เก็บเบ็ดเรียบร้อย เลือกหมายหรือเหยื่อใหม่ได้');
+      }
+    }
+
+    function resetToIdle(msg) {
+      gamePhase = 'IDLE';
+      isReeling = false;
+      activeFish = null;
+      document.getElementById('fightHud').classList.remove('active');
+      document.getElementById('btnReel').style.display = 'none';
+      document.getElementById('btnReel').classList.remove('reeling');
+      const btnCast = document.getElementById('btnCast');
+      btnCast.style.display = 'block';
+      btnCast.textContent = '🎣 เหวี่ยงเบ็ด';
+      btnCast.classList.remove('cancel');
+      document.getElementById('prepControls').style.opacity = '1';
+      document.getElementById('prepControls').style.pointerEvents = 'auto';
+      if (msg) setStatus(msg);
+    }
+
+    function startBiteAndFight() {
+      const candidates = getMatchingFish();
+      const weights = candidates.map(f => 1 / Math.sqrt(f.strength));
+      const totalW = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * totalW;
+      let chosen = candidates[0];
+      for (let i = 0; i < candidates.length; i++) {
+        r -= weights[i];
+        if (r <= 0) { chosen = candidates[i]; break; }
+      }
+
+      activeFish = chosen;
+      gamePhase = 'FIGHTING';
+      maxFishDistance = 16 + Math.min(20, chosen.strength * 0.16);
+      fishDistance = maxFishDistance * 0.72;
+      lineTension = 22;
+      isFishThrashing = false;
+      thrashTimer = 1.5 + Math.random() * 1.8;
+
+      playSound('bite');
+      setStatus('🚨 กินเบ็ดแล้ว! กดปุ่มค้างเพื่อม้วนสาย!', 'bite');
+      document.getElementById('btnCast').style.display = 'none';
+      document.getElementById('btnReel').style.display = 'block';
+      document.getElementById('fightHud').classList.add('active');
+    }
+
+    function catchSuccess() {
+      const fish = activeFish;
+      const w = +(fish.minW + Math.random() * (fish.maxW - fish.minW)).toFixed(2);
+      const len = Math.round(w * 6 + fish.lenRatio * (0.85 + Math.random() * 0.35));
+      const price = Math.max(15, Math.round(w * fish.basePrice));
+
+      const prev = state.collection[fish.id];
+      const isNewSpecies = !prev;
+      const isNewRecord = prev && w > prev.maxW;
+
+      if (!prev) {
+        state.collection[fish.id] = { count: 1, maxW: w, maxL: len };
+      } else {
+        prev.count++;
+        if (w > prev.maxW) prev.maxW = w;
+        if (len > prev.maxL) prev.maxL = len;
+      }
+
+      state.money += price;
+      saveGame();
+      updateHUD();
+      playSound('win');
+
+      let badges = '';
+      if (isNewSpecies) badges += '<span class="badge-new">✨ ค้นพบชนิดใหม่!</span> ';
+      if (isNewRecord) badges += '<span class="badge-new" style="background:linear-gradient(90deg,#0284c7,#22c55e)">🏆 สถิติน้ำหนักใหม่!</span>';
+      document.getElementById('catchBadges').innerHTML = badges;
+      document.getElementById('catchFishName').textContent = fish.name;
+      document.getElementById('catchFishCanvasWrap').innerHTML = drawFishSVG(fish, 170, 105, false, 'catch');
+      document.getElementById('catchFishDesc').textContent = fish.desc;
+      document.getElementById('catchWeight').textContent = `${w} กก.`;
+      document.getElementById('catchLength').textContent = `${len} ซม.`;
+      document.getElementById('catchPrice').textContent = price.toLocaleString();
+
+      openModal('catchModal');
+      resetToIdle(`ตก "${fish.name}" สำเร็จ! (+${price} ฿)`);
+    }
+
+    // ==========================================
+    // 6. REEL INPUT HANDLING
+    // ==========================================
+    const btnReel = document.getElementById('btnReel');
+    function startReeling(e) {
+      if (gamePhase !== 'FIGHTING') return;
+      if (e) e.preventDefault();
+      isReeling = true;
+      btnReel.classList.add('reeling');
+    }
+    function stopReeling() {
+      isReeling = false;
+      btnReel.classList.remove('reeling');
+    }
+
+    btnReel.addEventListener('pointerdown', startReeling);
+    window.addEventListener('pointerup', stopReeling);
+    window.addEventListener('pointercancel', stopReeling);
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && gamePhase === 'FIGHTING' && !e.repeat) {
+        e.preventDefault();
+        startReeling();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') stopReeling();
+    });
+
+    // ==========================================
+    // 7. MAIN LOOP & RENDERING
+    // ==========================================
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.08, (now - lastTime) / 1000);
+      lastTime = now;
+      waveTime += dt;
+
+      updatePhysics(dt);
+      renderScene();
+      requestAnimationFrame(loop);
+    }
+
+    function updatePhysics(dt) {
+      if (Math.random() < 0.08) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        bubbles.push({ x: Math.random() * w, y: h, r: 1.5 + Math.random() * 3, vy: 22 + Math.random() * 25 });
+      }
+      bubbles.forEach(b => b.y -= b.vy * dt);
+      bubbles = bubbles.filter(b => b.y > canvas.clientHeight * 0.34);
+
+      if (gamePhase === 'CASTING') {
+        castProgress += dt * 1.6;
+        if (castProgress >= 1) {
+          castProgress = 1;
+          gamePhase = 'WAITING';
+          playSound('splash');
+          setStatus(`กำลังรอเหยื่อทำงาน... (ลึก ${state.targetDepth} ม.)`);
+        }
+      } else if (gamePhase === 'WAITING') {
+        waitTimer -= dt;
+        if (waitTimer < 1.2) {
+          biteFishShadowX += dt * 95;
+        }
+        if (waitTimer <= 0) {
+          startBiteAndFight();
+        }
+      } else if (gamePhase === 'FIGHTING' && activeFish) {
+        const rod = UPGRADE_TABLES.rod[state.rodLv - 1];
+        const reel = UPGRADE_TABLES.reel[state.reelLv - 1];
+        const line = UPGRADE_TABLES.line[state.lineLv - 1];
+
+        thrashTimer -= dt;
+        if (thrashTimer <= 0) {
+          isFishThrashing = !isFishThrashing;
+          thrashTimer = isFishThrashing ? (1.1 + Math.random() * 1.2) : (1.6 + Math.random() * 1.8);
+        }
+
+        const fishPowerRatio = activeFish.strength / line.maxLoad;
+        const moodEl = document.getElementById('fishMood');
+
+        if (isFishThrashing) {
+          moodEl.className = 'fish-mood mood-thrash';
+          moodEl.textContent = `💢 ${activeFish.name} กำลังสะบัดแรง! ผ่อนมือระวังสายขาด!`;
+        } else {
+          moodEl.className = 'fish-mood mood-calm';
+          moodEl.textContent = `🐟 ${activeFish.name} เริ่มหมดแรง - กดค้างม้วนสายเลย!`;
+        }
+
+        if (isReeling) {
+          tickAccumulator += dt;
+          if (tickAccumulator > 0.09) {
+            playSound('tick');
+            tickAccumulator = 0;
+          }
+          const pullNet = reel.speed * (isFishThrashing ? 0.32 : 1.0) - (activeFish.strength * 0.055);
+          fishDistance -= Math.max(0.4, pullNet) * dt;
+
+          const tensionGain = (isFishThrashing ? 42 : 14) * fishPowerRatio / rod.power;
+          lineTension += Math.max(7, tensionGain) * dt;
+        } else {
+          const swimAway = (isFishThrashing ? 3.2 : 0.9) * Math.min(1.8, fishPowerRatio);
+          fishDistance += swimAway * dt;
+          lineTension -= (isFishThrashing ? 12 : 34) * rod.power * dt;
+        }
+
+        lineTension = Math.max(0, lineTension);
+
+        const pctTension = Math.min(100, Math.round(lineTension));
+        const pctDist = Math.min(100, Math.max(0, (fishDistance / maxFishDistance) * 100));
+        document.getElementById('tensionBar').style.width = pctTension + '%';
+        document.getElementById('tensionText').textContent = pctTension + '%';
+        document.getElementById('distanceBar').style.width = pctDist + '%';
+        document.getElementById('distanceText').textContent = Math.max(0, fishDistance).toFixed(1) + ' ม.';
+
+        if (lineTension >= 100) {
+          playSound('snap');
+          resetToIdle('💥 สายเอ็นขาด! ลองผ่อนมือตอนสะบัด หรืออัพเกรดสายเอ็น!');
+          setStatus('💥 สายเอ็นขาด! หลุดไปแล้ว', 'danger');
+        } else if (fishDistance >= maxFishDistance) {
+          playSound('snap');
+          resetToIdle('💨 สัตว์น้ำว่ายหนีสุดสายหลุดไปแล้ว!');
+          setStatus('💨 ลากสายหนีหลุดไปแล้ว!', 'danger');
+        } else if (fishDistance <= 0) {
+          catchSuccess();
+        }
+      }
+    }
+
+    function renderScene() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const waterY = h * 0.38;
+      const map = getMap();
+
+      ctx.clearRect(0, 0, w, h);
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY);
+      if (map.theme === 'central') {
+        skyGrad.addColorStop(0, '#0f172a'); skyGrad.addColorStop(1, '#f97316');
+      } else if (map.theme === 'north') {
+        skyGrad.addColorStop(0, '#0e7490'); skyGrad.addColorStop(1, '#bae6fd');
+      } else if (map.theme === 'west') {
+        skyGrad.addColorStop(0, '#064e3b'); skyGrad.addColorStop(1, '#a7f3d0');
+      } else if (map.theme === 'northeast') {
+        skyGrad.addColorStop(0, '#7c2d12'); skyGrad.addColorStop(1, '#fde047');
+      } else if (map.theme === 'east') {
+        skyGrad.addColorStop(0, '#0369a1'); skyGrad.addColorStop(1, '#fef08a');
+      } else {
+        skyGrad.addColorStop(0, '#065f46'); skyGrad.addColorStop(1, '#6ee7b7');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, waterY);
+
+      drawMapScenery(w, waterY, map.theme);
+
+      const waterGrad = ctx.createLinearGradient(0, waterY, 0, h);
+      if (map.theme === 'central') {
+        waterGrad.addColorStop(0, '#78350f'); waterGrad.addColorStop(0.35, '#1e3a5f'); waterGrad.addColorStop(1, '#091426');
+      } else if (map.theme === 'north') {
+        waterGrad.addColorStop(0, '#0d9488'); waterGrad.addColorStop(1, '#042f2e');
+      } else if (map.theme === 'west') {
+        waterGrad.addColorStop(0, '#047857'); waterGrad.addColorStop(1, '#022c22');
+      } else if (map.theme === 'northeast') {
+        waterGrad.addColorStop(0, '#92400e'); waterGrad.addColorStop(0.45, '#1e293b'); waterGrad.addColorStop(1, '#090d16');
+      } else if (map.theme === 'east') {
+        waterGrad.addColorStop(0, '#0284c7'); waterGrad.addColorStop(1, '#082f49');
+      } else {
+        waterGrad.addColorStop(0, '#059669'); waterGrad.addColorStop(1, '#022c22');
+      }
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, waterY, w, h - waterY);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillStyle = 'rgba(255,255,255,0.38)';
+      ctx.font = '11px Prompt';
+      [0.25, 0.55, 0.85].forEach(r => {
+        const dy = waterY + (h - waterY) * r;
+        ctx.beginPath(); ctx.moveTo(0, dy); ctx.lineTo(w, dy); ctx.stroke();
+        const depthLabel = (map.maxDepth * r).toFixed(1) + ' ม.';
+        ctx.fillText(depthLabel, w - 45, dy - 4);
+      });
+
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      bubbles.forEach(b => {
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(0, waterY);
+      for (let x = 0; x <= w; x += 20) {
+        const y = waterY + Math.sin(x * 0.025 + waveTime * 2.4) * 3.5;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, waterY + 12);
+      ctx.lineTo(0, waterY + 12);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fill();
+
+      const rodBaseX = w * 0.9;
+      const rodBaseY = waterY + 14;
+      const bend = gamePhase === 'FIGHTING' ? Math.min(48, lineTension * 0.48) : 6;
+      const rodTipX = w * 0.74 - bend * 0.4;
+      const rodTipY = waterY - 80 + bend;
+
+      ctx.fillStyle = '#3f2e21';
+      ctx.fillRect(w * 0.82, waterY - 4, w * 0.2, 22);
+
+      ctx.strokeStyle = state.rodLv >= 4 ? '#f59e0b' : '#cbd5e1';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(rodBaseX, rodBaseY);
+      ctx.quadraticCurveTo(w * 0.82, waterY - 52, rodTipX, rodTipY);
+      ctx.stroke();
+
+      const targetX = w * 0.42;
+      const targetY = waterY + (h - waterY) * lureDepthRatio;
+
+      if (gamePhase === 'CASTING') {
+        const cx = rodTipX + (targetX - rodTipX) * castProgress;
+        const cy = rodTipY + (targetY - rodTipY) * castProgress - Math.sin(castProgress * Math.PI) * 68;
+        drawLineAndLure(rodTipX, rodTipY, cx, cy);
+      } else if (gamePhase === 'WAITING') {
+        const bobY = targetY + Math.sin(waveTime * 3) * 3;
+        drawLineAndLure(rodTipX, rodTipY, targetX, bobY);
+
+        if (waitTimer < 1.2) {
+          const sx = Math.min(targetX - 30, targetX - 130 + biteFishShadowX);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+          ctx.beginPath();
+          ctx.ellipse(sx, bobY + 4, 24, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (gamePhase === 'FIGHTING' && activeFish) {
+        const distRatio = Math.max(0.05, fishDistance / maxFishDistance);
+        const fx = rodTipX - (rodTipX - w * 0.22) * distRatio;
+        const fy = waterY + (h - waterY) * Math.min(0.88, Math.max(0.18, lureDepthRatio)) + (isFishThrashing ? Math.sin(waveTime * 28) * 10 : Math.sin(waveTime * 4) * 4);
+
+        ctx.strokeStyle = lineTension > 75 ? '#ef4444' : 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = lineTension > 75 ? 2.2 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(rodTipX, rodTipY);
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+
+        if (isFishThrashing) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+          ctx.beginPath();
+          ctx.arc(fx, fy, 18 + Math.sin(waveTime * 20) * 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.fillStyle = activeFish.color1;
+        if (activeFish.shape === 'prawn') {
+          ctx.beginPath(); ctx.ellipse(0, 0, 18, 8, isFishThrashing ? -0.3 : 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(14, 2); ctx.lineTo(28, -4); ctx.stroke();
+        } else if (activeFish.shape === 'crab') {
+          ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+        } else if (activeFish.shape === 'eel') {
+          ctx.beginPath(); ctx.ellipse(0, 0, 34, 6, isFishThrashing ? -0.2 : 0.1, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.ellipse(0, 0, 26, 11, isFishThrashing ? -0.2 : 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-34, -10); ctx.lineTo(-34, 10); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawLineAndLure(x1, y1, x2, y2) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(x2 + 4, y2 + 4, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawMapScenery(w, waterY, theme) {
+      ctx.save();
+      if (theme === 'central') {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(w * 0.12, waterY - 40, 16, 40);
+        ctx.beginPath(); ctx.moveTo(w * 0.12 - 4, waterY - 40); ctx.lineTo(w * 0.12 + 8, waterY - 75); ctx.lineTo(w * 0.12 + 20, waterY - 40); ctx.fill();
+        ctx.fillRect(w * 0.35, waterY - 46, 26, 46);
+        ctx.fillRect(w * 0.42, waterY - 62, 22, 62);
+      } else if (theme === 'north') {
+        ctx.fillStyle = '#115e59';
+        ctx.beginPath();
+        ctx.moveTo(0, waterY); ctx.lineTo(w * 0.22, waterY - 65); ctx.lineTo(w * 0.48, waterY - 18);
+        ctx.lineTo(w * 0.72, waterY - 58); ctx.lineTo(w, waterY); ctx.fill();
+      } else if (theme === 'west') {
+        ctx.fillStyle = '#14532d';
+        ctx.beginPath();
+        ctx.moveTo(0, waterY);
+        ctx.quadraticCurveTo(w * 0.25, waterY - 55, w * 0.55, waterY);
+        ctx.quadraticCurveTo(w * 0.8, waterY - 38, w, waterY);
+        ctx.fill();
+      } else if (theme === 'northeast') {
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.65)';
+        ctx.beginPath(); ctx.arc(w * 0.5, waterY - 22, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(69, 26, 3, 0.65)';
+        ctx.fillRect(0, waterY - 8, w * 0.6, 8);
+      } else if (theme === 'east') {
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+        ctx.beginPath(); ctx.arc(w * 0.25, waterY - 38, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(w * 0.1, waterY - 52, 13, 52);
+      } else {
+        ctx.fillStyle = '#064e3b';
+        ctx.beginPath();
+        ctx.moveTo(0, waterY);
+        ctx.lineTo(w * 0.12, waterY - 85); ctx.lineTo(w * 0.28, waterY - 22);
+        ctx.lineTo(w * 0.45, waterY - 100); ctx.lineTo(w * 0.65, waterY - 14);
+        ctx.lineTo(w * 0.85, waterY - 70); ctx.lineTo(w, waterY);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 8. UI, THAILAND SVG MAP & MODALS LOGIC
+    // ==========================================
+    let currentShopTab = 'gear';
+    let currentDexFilter = 'all';
+    let inspectedRegionId = 'central';
+
+    function updateHUD() {
+      const map = getMap();
+      const rod = UPGRADE_TABLES.rod[state.rodLv - 1];
+      const line = UPGRADE_TABLES.line[state.lineLv - 1];
+
+      document.getElementById('hudMapName').textContent = map.shortName;
+      document.getElementById('hudMoney').textContent = state.money.toLocaleString();
+      document.getElementById('hudDexCount').textContent = Object.keys(state.collection).length;
+      document.getElementById('hudDexTotal').textContent = FISH_DB.length;
+      document.getElementById('modalDexCount').textContent = Object.keys(state.collection).length;
+      document.getElementById('modalDexTotal').textContent = FISH_DB.length;
+
+      document.getElementById('hudRod').textContent = `Lv.${state.rodLv} (${rod.name})`;
+      document.getElementById('hudReel').textContent = `Lv.${state.reelLv}`;
+      document.getElementById('hudLine').textContent = `Lv.${state.lineLv} (${line.labelKg} กก.)`;
+      document.getElementById('hudBait').textContent = BAITS[state.selectedBait].name;
+
+      const sel = document.getElementById('baitSelect');
+      sel.innerHTML = '';
+      Object.values(BAITS).forEach(b => {
+        const qty = state.baits[b.id] || 0;
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        if (b.id === 'bread') {
+          opt.textContent = `${b.name} (ไม่จำกัด)`;
+        } else if (b.reusable) {
+          opt.textContent = `${b.name} ${qty > 0 ? '(มีแล้ว)' : '(ยังไม่ซื้อ)'}`;
+          if (qty <= 0) opt.disabled = true;
+        } else {
+          opt.textContent = `${b.name} (เหลือ ${qty})`;
+          if (qty <= 0) opt.disabled = true;
+        }
+        if (b.id === state.selectedBait) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const curBait = BAITS[state.selectedBait];
+      if (curBait.id === 'bread') document.getElementById('baitStockLabel').textContent = 'ไม่จำกัด';
+      else if (curBait.reusable) document.getElementById('baitStockLabel').textContent = 'ใช้ได้ถาวร';
+      else document.getElementById('baitStockLabel').textContent = `เหลือ ${state.baits[curBait.id] || 0} ชิ้น`;
+
+      const slider = document.getElementById('depthSlider');
+      slider.max = map.maxDepth;
+      if (state.targetDepth > map.maxDepth) state.targetDepth = +(map.maxDepth * 0.5).toFixed(1);
+      slider.value = state.targetDepth;
+      updateDepthLabels();
+    }
+
+    function onBaitChange() {
+      state.selectedBait = document.getElementById('baitSelect').value;
+      saveGame();
+      updateHUD();
+    }
+
+    function onDepthChange() {
+      state.targetDepth = parseFloat(document.getElementById('depthSlider').value);
+      saveGame();
+      updateDepthLabels();
+    }
+
+    function updateDepthLabels() {
+      const map = getMap();
+      const d = state.targetDepth;
+      document.getElementById('depthValueText').textContent = `${d.toFixed(1)} ม.`;
+      const ratio = d / map.maxDepth;
+      let zone = 'กลางน้ำ';
+      if (ratio <= 0.3) zone = 'ผิวน้ำ';
+      else if (ratio >= 0.7) zone = 'หน้าดิน / น้ำลึก';
+      document.getElementById('depthZoneText').textContent = zone;
+    }
+
+    function openModal(id) {
+      if (id === 'mapModal') {
+        inspectedRegionId = state.currentMap;
+        renderMapModal();
+      }
+      if (id === 'shopModal') renderShopModal();
+      if (id === 'fishModal') renderFishModal();
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function selectRegion(element) {
+      const regionId = element.getAttribute('data-region');
+      inspectedRegionId = regionId;
+      element.parentNode.appendChild(element);
+      renderMapModal();
+    }
+
+    function selectRegionById(regionId) {
+      const el = document.querySelector(`.region[data-region="${regionId}"]`);
+      if (el) selectRegion(el);
+    }
+
+    function renderMapModal() {
+      document.querySelectorAll('#mapModal .region').forEach(el => {
+        const rid = el.getAttribute('data-region');
+        el.classList.remove('active', 'locked');
+        if (!state.unlockedMaps.includes(rid)) el.classList.add('locked');
+        if (rid === inspectedRegionId) {
+          el.classList.add('active');
+          el.parentNode.appendChild(el);
+        }
+      });
+
+      const chipsWrap = document.getElementById('regionChips');
+      chipsWrap.innerHTML = '';
+      MAPS.forEach(m => {
+        const unlocked = state.unlockedMaps.includes(m.id);
+        const btn = document.createElement('button');
+        btn.className = 'chip-btn' + (m.id === inspectedRegionId ? ' selected' : '');
+        btn.textContent = `${unlocked ? '' : '🔒 '}${m.shortName}${m.id === state.currentMap ? ' 📍' : ''}`;
+        btn.onclick = () => selectRegionById(m.id);
+        chipsWrap.appendChild(btn);
+      });
+
+      const m = MAPS.find(x => x.id === inspectedRegionId) || MAPS[0];
+      const unlocked = state.unlockedMaps.includes(m.id);
+      const isCurrent = state.currentMap === m.id;
+
+      document.getElementById('mapStatusBox').innerHTML = `
+        <h3 style="margin:0; font-size:1.05rem; color:#fff;">${m.name} ${isCurrent ? '✅' : ''}</h3>
+        <p style="margin:0; font-size:0.8rem; color:var(--muted); line-height:1.45;">${m.desc}</p>
+        <div>
+          <span class="tag">🌊 ความลึกสูงสุด: ${m.maxDepth} ม.</span>
+          <span class="tag">❓ ออกสำรวจด้วยตัวเองเพื่อค้นหาสัตว์น้ำในภาคนี้</span>
+        </div>
+        <div style="margin-top:4px;">
+          ${unlocked
+            ? `<button class="btn-action" style="width:100%;" ${isCurrent ? 'disabled' : ''} onclick="selectMap('${m.id}')">${isCurrent ? 'กำลังตกปลาอยู่ในภาคนี้' : '⛵ เดินทางไปตกปลาที่นี่'}</button>`
+            : `<button class="btn-action gold" style="width:100%;" ${state.money < m.unlockCost ? 'disabled' : ''} onclick="unlockMap('${m.id}')">🔓 ปลดล็อคพื้นที่ (${m.unlockCost.toLocaleString()} ฿)</button>`
+          }
+        </div>
+      `;
+    }
+
+    function selectMap(mapId) {
+      if (gamePhase !== 'IDLE') { alert('กรุณาเก็บเบ็ดก่อนย้ายหมาย!'); return; }
+      state.currentMap = mapId;
+      state.targetDepth = +(getMap().maxDepth * 0.4).toFixed(1);
+      saveGame();
+      updateHUD();
+      closeModal('mapModal');
+      setStatus(`เดินทางมาถึง "${getMap().shortName}" แล้ว!`);
+    }
+
+    function unlockMap(mapId) {
+      const m = MAPS.find(x => x.id === mapId);
+      if (state.money >= m.unlockCost) {
+        state.money -= m.unlockCost;
+        state.unlockedMaps.push(mapId);
+        playSound('win');
+        selectMap(mapId);
+      }
+    }
+
+    function switchShopTab(tab, btn) {
+      currentShopTab = tab;
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderShopModal();
+    }
+
+    function renderShopModal() {
+      const body = document.getElementById('shopContent');
+      body.innerHTML = '';
+
+      if (currentShopTab === 'gear') {
+        const categories = [
+          { key: 'rod', lvKey: 'rodLv', icon: '🎣', title: 'คันเบ็ด' },
+          { key: 'reel', lvKey: 'reelLv', icon: '⚙️', title: 'รอกตกปลา' },
+          { key: 'line', lvKey: 'lineLv', icon: '🧵', title: 'สายเอ็น' }
+        ];
+
+        categories.forEach(cat => {
+          const curLv = state[cat.lvKey];
+          const table = UPGRADE_TABLES[cat.key];
+          const curItem = table[curLv - 1];
+          const nextItem = table[curLv];
+
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-info">
+              <h3>${cat.icon} ${cat.title} (Lv.${curLv}/${table.length}) - ${curItem.name}</h3>
+              <p>${curItem.desc}</p>
+              ${nextItem ? `<p style="color:var(--accent); margin-top:4px;">ขั้นถัดไป: <strong>${nextItem.name}</strong> (${nextItem.desc})</p>` : '<p style="color:var(--green); margin-top:4px;">อัพเกรดสูงสุดแล้ว!</p>'}
+            </div>
+            <div>
+              ${nextItem
+                ? `<button class="btn-action gold" ${state.money < nextItem.cost ? 'disabled' : ''} onclick="upgradeGear('${cat.key}', '${cat.lvKey}')">อัพเกรด ${nextItem.cost.toLocaleString()} ฿</button>`
+                : `<button class="btn-action" disabled>MAX</button>`
+              }
+            </div>
+          `;
+          body.appendChild(card);
+        });
+      } else {
+        Object.values(BAITS).forEach(b => {
+          if (b.id === 'bread') return;
+          const owned = state.baits[b.id] || 0;
+          const isOwnedPerm = b.reusable && owned > 0;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-info">
+              <h3>🪱 ${b.name} ${b.reusable ? '(ใช้ได้ถาวร)' : `(มีอยู่: ${owned})`}</h3>
+              <p>${b.desc}</p>
+            </div>
+            <div>
+              ${isOwnedPerm
+                ? `<button class="btn-action" disabled>มีแล้ว</button>`
+                : `<button class="btn-action gold" ${state.money < b.price ? 'disabled' : ''} onclick="buyBait('${b.id}')">ซื้อ ${b.qtyPerBuy > 1 ? b.qtyPerBuy + ' ชิ้น ' : ''}${b.price} ฿</button>`
+              }
+            </div>
+          `;
+          body.appendChild(card);
+        });
+      }
+    }
+
+    function upgradeGear(catKey, lvKey) {
+      const next = UPGRADE_TABLES[catKey][state[lvKey]];
+      if (next && state.money >= next.cost) {
+        state.money -= next.cost;
+        state[lvKey]++;
+        saveGame();
+        updateHUD();
+        renderShopModal();
+        playSound('win');
+      }
+    }
+
+    function buyBait(baitId) {
+      const b = BAITS[baitId];
+      if (state.money >= b.price) {
+        state.money -= b.price;
+        state.baits[baitId] = (state.baits[baitId] || 0) + b.qtyPerBuy;
+        state.selectedBait = baitId;
+        saveGame();
+        updateHUD();
+        renderShopModal();
+        playSound('tick');
+      }
+    }
+
+    function switchDexFilter(filter, btn) {
+      currentDexFilter = filter;
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFishModal();
+    }
+
+    function renderFishModal() {
+      const grid = document.getElementById('fishGrid');
+      grid.innerHTML = '';
+
+      const filtered = FISH_DB.filter(f => {
+        const has = !!state.collection[f.id];
+        if (currentDexFilter === 'caught') return has;
+        if (currentDexFilter === 'unknown') return !has;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:24px;">ยังไม่มีรายการในหมวดนี้</div>`;
+        return;
+      }
+
+      filtered.forEach((f, idx) => {
+        const rec = state.collection[f.id];
+        const mapObj = MAPS.find(m => m.id === f.map);
+        const baitNames = f.baits.map(bid => BAITS[bid].name).join(', ');
+        const card = document.createElement('div');
+        card.className = 'fish-card' + (rec ? ' caught' : '');
+
+        if (rec) {
+          card.onclick = () => openTrophyModal(f.id);
+          card.innerHTML = `
+            <div class="fish-card-head">
+              <div class="fish-thumb">${drawFishSVG(f, 58, 38, false, 'dex_' + idx)}</div>
+              <div>
+                <strong style="font-size:0.95rem;">${f.name}</strong>
+                <div style="font-size:0.74rem; color:var(--accent);">📍 ${mapObj.shortName}</div>
+              </div>
+            </div>
+            <div style="font-size:0.75rem; color:#cbd5e1; line-height:1.45;">
+              🌊 ความลึก: ${f.minDepth} - ${f.maxDepth} ม.<br>
+              🪱 เหยื่อที่ใช้: <span style="color:var(--gold)">${baitNames}</span>
+            </div>
+            <div style="font-size:0.75rem; color:#86efac; border-top:1px solid rgba(255,255,255,0.08); padding-top:5px; display:flex; justify-content:space-between; align-items:center;">
+              <span>ใหญ่สุด: <strong>${rec.maxW} กก.</strong> (${rec.maxL} ซม.)</span>
+              <span style="color:var(--gold); font-size:0.72rem;">📸 ดูการ์ด</span>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="fish-card-head">
+              <div class="fish-thumb">${drawFishSVG(f, 58, 38, true, 'dex_' + idx)}</div>
+              <div>
+                <strong style="font-size:0.95rem; color:var(--muted);">??? (ยังไม่เคยตกได้)</strong>
+                <div style="font-size:0.74rem; color:var(--muted);">📍 แหล่งที่พบ: ???</div>
+              </div>
+            </div>
+            <div style="font-size:0.75rem; color:var(--muted); line-height:1.45;">
+              🌊 ความลึก: ???<br>
+              🪱 เหยื่อที่ใช้: ???
+            </div>
+            <div style="font-size:0.72rem; color:#64748b; font-style:italic; border-top:1px solid rgba(255,255,255,0.06); padding-top:5px;">
+              ออกไปสำรวจตามภูมิภาคต่างๆ เพื่อปลดล็อคข้อมูล!
+            </div>
+          `;
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function openTrophyModal(fishId) {
+      const f = FISH_DB.find(x => x.id === fishId);
+      const rec = state.collection[fishId];
+      if (!f || !rec) return;
+
+      const mapObj = MAPS.find(m => m.id === f.map);
+      const sizeRatio = (rec.maxW - f.minW) / Math.max(0.01, (f.maxW - f.minW));
+      const rankEl = document.getElementById('trophyRank');
+      if (sizeRatio >= 0.85) {
+        rankEl.className = 'trophy-rank rank-sss';
+        rankEl.textContent = '👑 ขนาดระดับตำนาน (Rank SSS)';
+      } else if (sizeRatio >= 0.55) {
+        rankEl.className = 'trophy-rank rank-s';
+        rankEl.textContent = '⭐ ขนาดใหญ่ระดับเซียน (Rank S)';
+      } else {
+        rankEl.className = 'trophy-rank rank-a';
+        rankEl.textContent = '🎣 ขนาดมาตรฐาน (Rank A)';
+      }
+
+      document.getElementById('trophyName').textContent = f.name;
+      document.getElementById('trophyLocation').textContent = `📍 พบที่: ${mapObj.name}`;
+      document.getElementById('trophySvgWrap').innerHTML = drawFishSVG(f, 190, 115, false, 'trophy');
+      document.getElementById('trophyMaxW').textContent = `${rec.maxW} กก.`;
+      document.getElementById('trophyMaxL').textContent = `${rec.maxL} ซม.`;
+      document.getElementById('trophyCount').textContent = `${rec.count} ตัว`;
+      document.getElementById('trophyDesc').textContent = f.desc;
+
+      openModal('trophyModal');
+    }
+
+    // ==========================================
+    // 9. INIT
+    // ==========================================
+    loadSave();
+    resizeCanvas();
+    updateHUD();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
