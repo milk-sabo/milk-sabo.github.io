@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thai-fishing-v1';
+const CACHE_NAME = 'thai-fishing-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
