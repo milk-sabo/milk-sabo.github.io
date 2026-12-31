@@ -8,6 +8,7 @@ const ctx = canvas.getContext('2d');
 let gamePhase = 'IDLE';
 let activeFish = null;
 let isApexFight = false;
+let isMythicFight = false;
 let fishDistance = 0;
 let maxFishDistance = 20;
 let lineTension = 0;
@@ -46,15 +47,21 @@ function getMap() {
   return MAPS.find(m => m.id === state.currentMap) || MAPS[0];
 }
 
+function getDiff() {
+  return DIFFICULTIES[state.difficulty || 0] || DIFFICULTIES[0];
+}
+
 function getEffectiveGear() {
   const baseRod = UPGRADE_TABLES.rod[state.rodLv - 1];
   const baseReel = UPGRADE_TABLES.reel[state.reelLv - 1];
   const baseLine = UPGRADE_TABLES.line[state.lineLv - 1];
+  const armBonus = 1 + (state.skills?.arm || 0) * 0.10;
+  const enduBonus = 1 + (state.skills?.endurance || 0) * 0.06;
   return {
-    rodPower: +(baseRod.power * (1 + state.rodPlus * 0.08)).toFixed(2),
-    reelSpeed: +(baseReel.speed * (1 + state.reelPlus * 0.08)).toFixed(2),
-    lineMaxLoad: Math.round(baseLine.maxLoad * (1 + state.linePlus * 0.09)),
-    lineLabelKg: Math.round(baseLine.labelKg * (1 + state.linePlus * 0.12))
+    rodPower: +(baseRod.power * (1 + state.rodPlus * 0.075) * enduBonus).toFixed(2),
+    reelSpeed: +(baseReel.speed * (1 + state.reelPlus * 0.075) * armBonus).toFixed(2),
+    lineMaxLoad: Math.round(baseLine.maxLoad * (1 + state.linePlus * 0.085)),
+    lineLabelKg: Math.round(baseLine.labelKg * (1 + state.linePlus * 0.11))
   };
 }
 
@@ -64,22 +71,26 @@ function setStatus(text, style = '') {
   el.className = 'status-banner ' + style;
 }
 
-function toggleApexMode() {
-  if (state.level < 3 && !state.apexMode) {
-    alert('ต้องมีเลเวลผู้เล่นอย่างน้อย Lv.3 เพื่อปลดล็อก "โหมดล่าจ้าวถิ่น"!');
-    return;
-  }
+function cycleDifficulty() {
   if (gamePhase !== 'IDLE') {
     alert('กรุณาเก็บเบ็ดก่อนสลับโหมด!');
     return;
   }
-  state.apexMode = !state.apexMode;
+  let next = (state.difficulty + 1) % DIFFICULTIES.length;
+  // Skip locked modes back to 0 if player hasn't reached reqLv
+  if (state.level < DIFFICULTIES[next].reqLv) {
+    if (state.difficulty === 0) {
+      alert(`ต้องมีเลเวลผู้เล่นอย่างน้อย Lv.${DIFFICULTIES[1].reqLv} เพื่อปลดล็อกโหมดจ้าวถิ่น!`);
+      return;
+    }
+    next = 0;
+  }
+  state.difficulty = next;
   saveGame();
   updateHUD();
-  setStatus(state.apexMode
-    ? '👑 เปิดโหมดล่าจ้าวถิ่น! ปลาโหดขึ้น โดดบ่อยขึ้น แต่ได้เงิน & EXP มหาศาล!'
-    : 'ปิดโหมดล่าจ้าวถิ่น กลับสู่โหมดปกติ'
-  );
+  const d = getDiff();
+  if (d.id === 0) setStatus('สลับเป็น 🌊 โหมดปกติ');
+  else setStatus(`${d.label} (แรงดึง x${d.strMult}, รางวัล x${d.rewardMult})!`, d.id >= 2 ? 'danger' : 'bite');
 }
 
 function getMatchingFish() {
@@ -115,7 +126,7 @@ function handleCastBtn() {
     castProgress = 0;
     const map = getMap();
     lureDepthRatio = Math.min(0.92, Math.max(0.12, state.targetDepth / map.maxDepth));
-    waitTimer = 1.7 + Math.random() * 2.2;
+    waitTimer = 1.6 + Math.random() * 2.1;
     biteFishShadowX = -100;
     playSound('cast');
 
@@ -135,11 +146,12 @@ function resetToIdle(msg) {
   isReeling = false;
   activeFish = null;
   isApexFight = false;
+  isMythicFight = false;
   jumpState = 'NONE';
+  if (typeof playBgm === 'function') playBgm('normal');
+
   const stageEl = document.getElementById('stageContainer');
   if (stageEl) stageEl.classList.remove('fighting');
-
-  if (typeof playBgm === 'function') playBgm('normal');
 
   document.getElementById('fightHud').classList.remove('active');
   const btnReelEl = document.getElementById('btnReel');
@@ -167,28 +179,33 @@ function startBiteAndFight() {
   }
 
   const boat = BOATS[state.boatLv] || BOATS[0];
-  let apexChance = 0.06 + Math.min(0.18, (state.level - 1) * 0.015) + boat.apexBonus;
-  if (state.apexMode) apexChance += 0.45;
+  const diff = getDiff();
+
+  let apexChance = 0.06 + Math.min(0.18, (state.level - 1) * 0.015) + boat.apexBonus + diff.apexAdd;
   if (state.buffs.chum > 0) apexChance += 0.42;
 
-  isApexFight = Math.random() < Math.min(0.88, apexChance);
+  let mythicChance = diff.mythicAdd + (state.skills?.hawk || 0) * 0.02 + (state.buffs.masterElixir > 0 ? 0.16 : 0);
+
+  isMythicFight = Math.random() < Math.min(0.55, mythicChance);
+  isApexFight = isMythicFight || (Math.random() < Math.min(0.95, apexChance));
   activeFish = chosen;
   gamePhase = 'FIGHTING';
+
   const stageEl = document.getElementById('stageContainer');
   if (stageEl) stageEl.classList.add('fighting');
 
-
-  const effStrength = chosen.strength * (isApexFight ? 1.45 : 1.0) * (state.apexMode ? 1.12 : 1.0);
-  const rawDist = 16 + Math.min(22, effStrength * 0.16);
+  const variantMult = isMythicFight ? 1.45 : (isApexFight ? 1.25 : 1.0);
+  const effStrength = chosen.strength * diff.strMult * variantMult;
+  const rawDist = 17 + Math.min(24, effStrength * 0.14);
   maxFishDistance = +(rawDist * (1 - boat.distRed)).toFixed(1);
-  fishDistance = maxFishDistance * 0.72;
-  lineTension = 20;
+  fishDistance = maxFishDistance * 0.75;
+  lineTension = 22;
   isFishThrashing = false;
-  thrashTimer = 1.6 + Math.random() * 1.6;
+  thrashTimer = 1.4 + Math.random() * 1.4;
 
   // Setup Jump cycle
   jumpState = 'NONE';
-  jumpCooldown = (isApexFight ? 2.8 : 4.2) + Math.random() * 2.6;
+  jumpCooldown = ((isMythicFight ? 2.4 : (isApexFight ? 3.0 : 4.2)) + Math.random() * 2.4) * diff.jumpRate;
   jumpTimer = 0;
   jumpGrace = 0;
   jumpBeepStep = -1;
@@ -196,7 +213,9 @@ function startBiteAndFight() {
   playSound('bite');
   if (typeof playBgm === 'function') playBgm('fight');
 
-  if (isApexFight) {
+  if (isMythicFight) {
+    setStatus(`✨💀 ปลาทมิฬ "${chosen.name}" ปรากฏตัว!! ระวังจังหวะกระโดด!`, 'danger');
+  } else if (isApexFight) {
     setStatus(`👑 จ้าวถิ่น "${chosen.name}" กินเบ็ด!! ระวังจังหวะปลาโดด!`, 'bite');
   } else {
     setStatus('🚨 กินเบ็ดแล้ว! กดปุ่มค้างเพื่อม้วนสาย!', 'bite');
@@ -209,17 +228,20 @@ function startBiteAndFight() {
 function catchSuccess() {
   const fish = activeFish;
   const boat = BOATS[state.boatLv] || BOATS[0];
+  const diff = getDiff();
 
-  let weightMult = 1 + Math.min(0.35, (state.level - 1) * 0.015);
-  if (isApexFight) weightMult *= (1.6 + Math.random() * 0.5);
+  let weightMult = 1 + Math.min(0.35, (state.level - 1) * 0.015) + (state.skills?.hawk || 0) * 0.06;
+  if (isMythicFight) weightMult *= (2.2 + Math.random() * 0.7);
+  else if (isApexFight) weightMult *= (1.55 + Math.random() * 0.45);
   if (state.buffs.chum > 0) weightMult *= 1.2;
+  if (state.buffs.masterElixir > 0) weightMult *= 1.35;
 
   const w = +((fish.minW + Math.random() * (fish.maxW - fish.minW)) * weightMult).toFixed(2);
-  const len = Math.round(w * 5.6 + fish.lenRatio * (0.85 + Math.random() * 0.35));
+  const len = Math.round(w * 5.4 + fish.lenRatio * (0.85 + Math.random() * 0.35));
 
-  let priceMult = 1 + boat.priceBonus;
-  if (isApexFight) priceMult *= 2.4;
-  if (state.apexMode) priceMult *= 1.25;
+  let priceMult = (1 + boat.priceBonus) * diff.rewardMult;
+  if (isMythicFight) priceMult *= 3.2;
+  else if (isApexFight) priceMult *= 2.0;
   if (state.buffs.tonic > 0) priceMult *= 1.4;
   const price = Math.max(15, Math.round(w * fish.basePrice * priceMult));
 
@@ -227,9 +249,9 @@ function catchSuccess() {
   const isNewSpecies = !prev;
   const isNewRecord = prev && w > prev.maxW;
 
-  let expGain = Math.round(12 + fish.strength * 0.75 + w * 2.5);
-  if (isApexFight) expGain = Math.round(expGain * 2.2);
-  if (state.apexMode) expGain = Math.round(expGain * 1.25);
+  let expGain = Math.round((12 + fish.strength * 0.75 + w * 2.2) * diff.rewardMult);
+  if (isMythicFight) expGain = Math.round(expGain * 2.8);
+  else if (isApexFight) expGain = Math.round(expGain * 1.8);
   if (isNewSpecies) expGain = Math.round(expGain * 1.5);
   if (isNewRecord) expGain = Math.round(expGain * 1.2);
   expGain = Math.round(expGain * (1 + boat.expBonus + (state.buffs.tonic > 0 ? 0.4 : 0)));
@@ -243,9 +265,11 @@ function catchSuccess() {
   }
 
   if (isApexFight) state.apexCaught = (state.apexCaught || 0) + 1;
+  if (isMythicFight) state.mythicCaught = (state.mythicCaught || 0) + 1;
 
   if (state.buffs.chum > 0) state.buffs.chum--;
   if (state.buffs.tonic > 0) state.buffs.tonic--;
+  if (state.buffs.masterElixir > 0) state.buffs.masterElixir--;
 
   state.money += price;
   state.exp += expGain;
@@ -262,12 +286,14 @@ function catchSuccess() {
   playSound(leveledUp ? 'levelup' : 'win');
 
   let badges = '';
-  if (isApexFight) badges += '<span class="badge-new" style="background:linear-gradient(90deg,#991b1b,#f59e0b)">👑 จ้าวถิ่น!</span> ';
+  if (isMythicFight) badges += '<span class="badge-new" style="background:linear-gradient(90deg,#581c87,#ec4899)">✨ ปลาทมิฬ/ตำนาน!</span> ';
+  else if (isApexFight) badges += '<span class="badge-new" style="background:linear-gradient(90deg,#991b1b,#f59e0b)">👑 จ้าวถิ่น!</span> ';
   if (isNewSpecies) badges += '<span class="badge-new">✨ ค้นพบชนิดใหม่!</span> ';
   if (isNewRecord) badges += '<span class="badge-new" style="background:linear-gradient(90deg,#0284c7,#22c55e)">🏆 สถิติน้ำหนักใหม่!</span>';
 
+  const prefix = isMythicFight ? '✨ ทมิฬ ' : (isApexFight ? '👑 จ้าวถิ่น ' : '');
   document.getElementById('catchBadges').innerHTML = badges;
-  document.getElementById('catchFishName').textContent = (isApexFight ? '👑 จ้าวถิ่น ' : '') + fish.name;
+  document.getElementById('catchFishName').textContent = prefix + fish.name;
   document.getElementById('catchFishCanvasWrap').innerHTML = drawFishSVG(fish, 170, 105, false, 'catch');
   document.getElementById('catchFishDesc').textContent = fish.desc;
   document.getElementById('catchWeight').textContent = `${w} กก.`;
@@ -277,7 +303,7 @@ function catchSuccess() {
   document.getElementById('catchLvUpNote').textContent = leveledUp ? ` 🎉 LEVEL UP -> Lv.${state.level}!` : '';
 
   openModal('catchModal');
-  const caughtLabel = (isApexFight ? '👑 จ้าวถิ่น ' : '') + fish.name;
+  const caughtLabel = prefix + fish.name;
   resetToIdle(leveledUp
     ? `🎉 อัปเลเวลเป็น Lv.${state.level}! ตก "${caughtLabel}" ได้ +${price.toLocaleString()} ฿`
     : `ตก "${caughtLabel}" สำเร็จ! (+${price.toLocaleString()} ฿, +${expGain} EXP)`
@@ -329,14 +355,12 @@ let lastRenderTime = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
 
-  // 1. พับจอหรือสลับแท็บ: หยุดคำนวณและวาดเพื่อประหยัดแบต 100%
   if (document.hidden) {
     lastTime = now;
     lastRenderTime = now;
     return;
   }
 
-  // 2. ตอนพักเบ็ด (IDLE): ลดเหลือ 20 FPS เพื่อประหยัดแบต; ตอนตก/สู้ปลา: เฟรมเรตเต็ม
   const minFrameInterval = (gamePhase === 'IDLE') ? 50 : 0;
   if (now - lastRenderTime < minFrameInterval) {
     return;
@@ -352,7 +376,6 @@ function loop(now) {
 }
 
 function updatePhysics(dt) {
-  // อัปเดตฟองอากาศแบบอิงเวลา (ไม่ขึ้นกับความถี่จอ Hz) และเกิดใต้ขอบจอล่าง
   bubbleSpawnTimer -= dt;
   if (bubbleSpawnTimer <= 0) {
     bubbleSpawnTimer = 0.22 + Math.random() * 0.25;
@@ -390,23 +413,28 @@ function updatePhysics(dt) {
     }
   } else if (gamePhase === 'FIGHTING' && activeFish) {
     const gear = getEffectiveGear();
-    const effStrength = activeFish.strength * (isApexFight ? 1.45 : 1.0) * (state.apexMode ? 1.12 : 1.0);
+    const diff = getDiff();
+    const variantMult = isMythicFight ? 1.45 : (isApexFight ? 1.25 : 1.0);
+    const isEnraged = (fishDistance / maxFishDistance) < 0.30; // ดิ้นเฮือกสุดท้ายตอนใกล้ฝั่ง!
+    const effStrength = activeFish.strength * diff.strMult * variantMult * (isEnraged ? 1.25 : 1.0);
     const moodEl = document.getElementById('fishMood');
 
     // ---- FISH JUMP STATE MACHINE ----
-    if (jumpState === 'NONE') {
+       if (jumpState === 'NONE') {
       jumpCooldown -= dt;
       if (jumpCooldown <= 0) {
         jumpState = 'WARNING';
-        jumpTimer = 1.0; // แจ้งเตือนก่อนกระโดด 1.0 วินาที
-        jumpBeepStep = 4;
+        const focusBonus = (state.skills?.focus || 0) * 0.10; // สกิลเพิ่มขั้นละ +0.10 วิ
+        jumpWarnTotal = Math.max(0.65, 1.0 + focusBonus - diff.jumpPenalty);
+        jumpTimer = jumpWarnTotal;
+        jumpBeepStep = Math.ceil(jumpTimer * 3); // ให้เสียงเตือนดังถี่ขึ้นใน 1 วิ
         playSound('warn');
-        setStatus('⚠️ ปลาเตรียมกระโดด! หยุดม้วนสายภายใน 1 วินาที!', 'bite');
+        setStatus(`⚠️ ปลาเตรียมกระโดด! หยุดม้วนสายใน ${jumpTimer.toFixed(1)} วิ!`, 'bite');
       }
     } else if (jumpState === 'WARNING') {
       jumpTimer -= dt;
-      const step = Math.ceil(jumpTimer * 2);
-      if (step < jumpBeepStep && jumpTimer > 0.1) {
+      const step = Math.ceil(jumpTimer * 3);
+      if (step < jumpBeepStep && jumpTimer > 0.08) {
         jumpBeepStep = step;
         playSound('warn');
       }
@@ -414,7 +442,7 @@ function updatePhysics(dt) {
         jumpState = 'JUMPING';
         jumpDuration = 1.35;
         jumpTimer = jumpDuration;
-        jumpGrace = 0.1;
+        jumpGrace = 0.12; // เผื่อจังหวะนิ้วปล่อยจากจอมือถือเล็กน้อย
         playSound('splash');
         setStatus('🐟💥 ปลากระโดด!! ห้ามม้วนสายเด็ดขาด!', 'danger');
       }
@@ -430,7 +458,7 @@ function updatePhysics(dt) {
           stopReeling();
           lineTension = 45;
           jumpState = 'NONE';
-          jumpCooldown = (isApexFight ? 3.2 : 4.5) + Math.random() * 2.8;
+          jumpCooldown = ((isMythicFight ? 2.4 : (isApexFight ? 3.0 : 4.4)) + Math.random() * 2.5) * diff.jumpRate;
           playSound('splash');
           setStatus('🛡️ สายลีดเดอร์กันขาดช่วยชีวิตตอนปลาโดดไว้ได้! (-1 ชิ้น)', 'bite');
         } else {
@@ -443,10 +471,10 @@ function updatePhysics(dt) {
 
       if (jumpTimer <= 0) {
         jumpState = 'NONE';
-        jumpCooldown = (isApexFight ? 3.0 : 4.4) + Math.random() * 3.0;
+        jumpCooldown = ((isMythicFight ? 2.4 : (isApexFight ? 3.0 : 4.4)) + Math.random() * 2.6) * diff.jumpRate;
         lineTension = Math.max(0, lineTension - 10);
         isFishThrashing = false;
-        thrashTimer = 1.8;
+        thrashTimer = 1.6;
         playSound('splash');
         setStatus('🌊 ปลาลงน้ำและเริ่มหมดแรง! ม้วนสายต่อได้เลย!');
       }
@@ -457,7 +485,7 @@ function updatePhysics(dt) {
       thrashTimer -= dt;
       if (thrashTimer <= 0) {
         isFishThrashing = !isFishThrashing;
-        thrashTimer = isFishThrashing ? (1.1 + Math.random() * 1.2) : (1.6 + Math.random() * 1.8);
+        thrashTimer = isFishThrashing ? (1.1 + Math.random() * 1.3) : (1.3 + Math.random() * 1.6);
       }
     }
 
@@ -478,10 +506,10 @@ function updatePhysics(dt) {
       btnReel.textContent = '✊ กดค้างเพื่อม้วนสาย (HOLD)';
       if (isFishThrashing) {
         moodEl.className = 'fish-mood mood-thrash';
-        moodEl.textContent = '💢 กำลังสะบัดแรง! ผ่อนมือระวังสายขาด!';
+        moodEl.textContent = isEnraged ? '🔥 ใกล้ฝั่งแล้วปลาคลั่งหนัก! ผ่อนมือ!' : '💢 กำลังสะบัดแรง! ผ่อนมือระวังสายขาด!';
       } else {
         moodEl.className = 'fish-mood mood-calm';
-        moodEl.textContent = '🌊 เริ่มหมดแรง - กดค้างม้วนสายเลย!';
+        moodEl.textContent = isEnraged ? '🌊 ใกล้ถึงเรือแล้ว! ม้วนสายปิดเกมเลย!' : '🌊 เริ่มหมดแรง - กดค้างม้วนสายเลย!';
       }
     }
 
@@ -491,15 +519,15 @@ function updatePhysics(dt) {
         playSound('tick');
         tickAccumulator = 0;
       }
-      const pullNet = gear.reelSpeed * (isFishThrashing ? 0.3 : 1.0) - (effStrength * 0.055);
-      fishDistance -= Math.max(0.35, pullNet) * dt;
+      const pullNet = gear.reelSpeed * (isFishThrashing ? 0.25 : 1.0) - (effStrength * 0.048);
+      fishDistance -= Math.max(0.28, pullNet) * dt;
 
-      const tensionGain = (isFishThrashing ? 42 : 14) * fishPowerRatio / gear.rodPower;
-      lineTension += Math.max(7, tensionGain) * dt;
+      const tensionGain = (isFishThrashing ? 45 : 14) * fishPowerRatio / gear.rodPower;
+      lineTension += Math.max(6, tensionGain) * dt;
     } else if (jumpState !== 'JUMPING') {
-      const swimAway = (isFishThrashing ? 3.2 : 0.85) * Math.min(1.85, fishPowerRatio);
+      const swimAway = (isFishThrashing ? 3.5 : 0.85) * Math.min(2.1, fishPowerRatio);
       fishDistance += swimAway * dt;
-      lineTension -= (isFishThrashing ? 12 : 34) * gear.rodPower * dt;
+      lineTension -= (isFishThrashing ? 11 : 32) * gear.rodPower * dt;
     } else {
       lineTension -= 18 * dt;
     }
@@ -524,7 +552,7 @@ function updatePhysics(dt) {
         setStatus('🛡️ สายลีดเดอร์รับแรงกระชากแทนไว้ได้! (-1 ชิ้น)', 'bite');
       } else {
         playSound('snap');
-        resetToIdle('💥 สายเอ็นขาด! ลองผ่อนมือตอนสะบัด หรืออัพเกรดสายเอ็น!');
+        resetToIdle('💥 สายเอ็นขาด! ลองผ่อนมือตอนสะบัด หรือตีบวก/อัพทักษะ!');
         setStatus('💥 สายเอ็นขาด! หลุดไปแล้ว', 'danger');
       }
     } else if (fishDistance >= maxFishDistance) {
@@ -581,7 +609,7 @@ function drawBoat(w, waterY) {
     ctx.fillRect(w * 0.84, by - 24, 45, 14);
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(w * 0.86, by - 20, 16, 6);
-  } else {
+  } else if (lv === 4) {
     ctx.fillStyle = '#b45309';
     ctx.beginPath();
     ctx.moveTo(w * 0.70, by - 18);
@@ -598,6 +626,37 @@ function drawBoat(w, waterY) {
     ctx.beginPath();
     ctx.moveTo(w * 0.86, by - 44);
     ctx.lineTo(w * 0.77, by - 22);
+    ctx.lineTo(w * 0.86, by - 20);
+    ctx.fill();
+  } else if (lv === 5) {
+    // Submarine
+    ctx.fillStyle = '#eab308';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.88, by + 2, w * 0.14, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ca8a04';
+    ctx.fillRect(w * 0.85, by - 22, 22, 14);
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(w * 0.82, by + 2, 5, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Emperor Dragon Ship
+    ctx.fillStyle = '#7f1d1d';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.68, by - 20);
+    ctx.lineTo(w * 0.78, by + 16);
+    ctx.lineTo(w * 0.99, by + 16);
+    ctx.lineTo(w * 0.99, by - 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(w * 0.84, by - 50, 4, 34);
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.86, by - 48);
+    ctx.lineTo(w * 0.73, by - 24);
     ctx.lineTo(w * 0.86, by - 20);
     ctx.fill();
   }
@@ -658,7 +717,6 @@ function renderScene() {
     ctx.fillText(depthLabel, w - 45, dy - 4);
   });
 
-  // วาดฟองอากาศเฉพาะในเขตน้ำ พร้อม Fade-in จากด้านล่าง และ Fade-out ก่อนถึงผิวน้ำ
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, waterY, w, h - waterY);
@@ -719,7 +777,7 @@ function renderScene() {
       ctx.ellipse(sx, bobY + 4, 24, 9, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    } else if (gamePhase === 'FIGHTING' && activeFish) {
+  } else if (gamePhase === 'FIGHTING' && activeFish) {
     const distRatio = Math.max(0.05, fishDistance / maxFishDistance);
     const fx = rodTipX - (rodTipX - w * 0.22) * distRatio;
     const safeBottomY = Math.max(waterY + 45, h - 148);
@@ -729,7 +787,8 @@ function renderScene() {
     let fishAngle = isFishThrashing ? -0.22 : 0.08;
 
     if (jumpState === 'WARNING') {
-      const prepProgress = 1 - Math.max(0, jumpTimer) / 2.0;
+      const totalWarn = Math.max(1.15, 2.0 + (state.skills?.focus || 0) * 0.15 - getDiff().jumpPenalty);
+      const prepProgress = 1 - Math.max(0, jumpTimer) / jumpWarnTotal;
       fy = fy * (1 - prepProgress * 0.55) + (waterY + 18) * (prepProgress * 0.55);
 
       ctx.save();
@@ -779,7 +838,11 @@ function renderScene() {
 
     ctx.save();
     ctx.translate(fx, fy);
-    if (isApexFight) {
+    if (isMythicFight) {
+      ctx.shadowColor = '#ec4899';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = 'rgba(88, 28, 135, 0.92)';
+    } else if (isApexFight) {
       ctx.shadowColor = '#f59e0b';
       ctx.shadowBlur = 14;
       ctx.fillStyle = 'rgba(180, 83, 9, 0.88)';
@@ -788,7 +851,7 @@ function renderScene() {
     }
     ctx.rotate(fishAngle);
     ctx.beginPath();
-    ctx.ellipse(0, 0, isApexFight ? 28 : 24, isApexFight ? 12 : 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, isMythicFight ? 30 : (isApexFight ? 27 : 24), isMythicFight ? 13 : (isApexFight ? 12 : 10), 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(-20, 0); ctx.lineTo(-34, -10); ctx.lineTo(-34, 10); ctx.closePath();

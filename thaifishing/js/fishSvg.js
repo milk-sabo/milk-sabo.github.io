@@ -55,7 +55,27 @@ function drawFishSVG(fish, width = 80, height = 50, isUnknown = false, uidSuffix
       ${isUnknown ? '' : '<circle cx="69" cy="24" r="2" fill="#fff"/><circle cx="70" cy="24" r="1.1" fill="#000"/>'}
     `;
     return `<svg width="${width}" height="${height}" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>${body}</svg>`;
-  } else if (fish.shape === 'catfish') {
+} else if (fish.shape === 'turtle') {
+    const shellCol = isUnknown ? '#1e293b' : c1;
+    const skinCol = isUnknown ? '#1e293b' : c2;
+    body = `
+      <ellipse cx="26" cy="14" rx="7" ry="4" transform="rotate(-25 26 14)" fill="${skinCol}"/>
+      <ellipse cx="52" cy="14" rx="7" ry="4" transform="rotate(25 52 14)" fill="${skinCol}"/>
+      <ellipse cx="26" cy="36" rx="7" ry="4" transform="rotate(25 26 36)" fill="${skinCol}"/>
+      <ellipse cx="52" cy="36" rx="7" ry="4" transform="rotate(-25 52 36)" fill="${skinCol}"/>
+      <ellipse cx="64" cy="25" rx="9" ry="5" fill="${skinCol}"/>
+      <ellipse cx="39" cy="25" rx="18" ry="13" fill="${shellCol}"/>
+      ${isUnknown ? '' : '<circle cx="67" cy="23" r="1.8" fill="#000"/>'}
+    `;
+    return `<svg width="${width}" height="${height}" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  } else if (fish.shape === 'sword') {
+    body = `
+      <path d="M10,25 L2,14 L6,25 L2,36 Z" fill="${fc}"/>
+      <path d="M10,25 Q30,14 56,21 L78,24 L56,28 Q30,36 10,25 Z" fill="url(#${gradId})"/>
+      <path d="M24,18 Q36,4 48,17 Z" fill="${fc}"/>
+      ${patternOverlay}
+    `;  
+} else if (fish.shape === 'catfish') {
     body = `
       <path d="M12,25 L4,17 L7,25 L4,33 Z" fill="${fc}"/>
       <path d="M12,25 Q30,13 58,18 Q72,22 72,26 Q72,32 56,34 Q30,36 12,25 Z" fill="url(#${gradId})"/>

@@ -1,5 +1,5 @@
 // ==========================================
-// UI, SHOP, MAP, FISHOPEDIA & BOOTSTRAP
+// UI, SHOP, SKILLS, MAP, FISHOPEDIA & BOOTSTRAP
 // ==========================================
 
 let currentShopTab = 'gear';
@@ -11,6 +11,7 @@ function updateHUD() {
   const rod = UPGRADE_TABLES.rod[state.rodLv - 1];
   const boat = BOATS[state.boatLv] || BOATS[0];
   const eff = getEffectiveGear();
+  const diff = getDiff();
 
   document.getElementById('hudMapName').textContent = map.shortName;
   document.getElementById('hudMoney').textContent = state.money.toLocaleString();
@@ -32,23 +33,24 @@ function updateHUD() {
   document.getElementById('hudBait').textContent = BAITS[state.selectedBait].name;
 
   const apexBtn = document.getElementById('btnApexMode');
-  if (state.level < 3) {
-    apexBtn.textContent = '🔒 ล่าจ้าวถิ่น (Lv.3)';
-    apexBtn.classList.remove('active');
+  apexBtn.className = 'apex-toggle-btn';
+  if (state.level < DIFFICULTIES[1].reqLv) {
+    apexBtn.textContent = `🔒 โหมดท้าทาย (Lv.${DIFFICULTIES[1].reqLv})`;
   } else {
-    apexBtn.textContent = state.apexMode ? '👑 ล่าจ้าวถิ่น: เปิด' : '👑 ล่าจ้าวถิ่น: ปิด';
-    apexBtn.classList.toggle('active', !!state.apexMode);
+    apexBtn.textContent = `${diff.label} ▾`;
+    if (diff.id > 0) apexBtn.classList.add(`diff-${diff.id}`);
   }
 
   const buffWrap = document.getElementById('activeBuffList');
   buffWrap.innerHTML = '';
   if (state.buffs.chum > 0) buffWrap.innerHTML += `<div class="active-buff-pill">🧪 หัวเชื้อ (${state.buffs.chum})</div>`;
   if (state.buffs.tonic > 0) buffWrap.innerHTML += `<div class="active-buff-pill">✨ น้ำยาทอง (${state.buffs.tonic})</div>`;
+  if (state.buffs.masterElixir > 0) buffWrap.innerHTML += `<div class="active-buff-pill">🔥 ยาเซียน (${state.buffs.masterElixir})</div>`;
   if (state.buffs.shockLeader > 0) buffWrap.innerHTML += `<div class="active-buff-pill">🛡️ กันขาด (${state.buffs.shockLeader})</div>`;
 
   document.getElementById('saveInfoLv').textContent = `Lv.${state.level}`;
   document.getElementById('saveInfoExp').textContent = `${state.exp}/${reqExp} EXP`;
-  document.getElementById('saveInfoApex').textContent = `${state.apexCaught || 0} ตัว`;
+  document.getElementById('saveInfoApex').textContent = `${state.apexCaught || 0} ตัว (ทมิฬ ${state.mythicCaught || 0})`;
 
   const sel = document.getElementById('baitSelect');
   sel.innerHTML = '';
@@ -200,14 +202,25 @@ function switchShopTab(tab, btn) {
 }
 
 function renderShopModal() {
+  // Ensure 5th shop tab ("🎓 ฝึกวิชา") exists in shopModal tabs dynamically
+  const shopTabs = document.querySelector('#shopModal .tabs');
+  if (shopTabs && !shopTabs.querySelector('[data-tab="skills"]')) {
+    const skillTabBtn = document.createElement('button');
+    skillTabBtn.className = 'tab-btn';
+    skillTabBtn.setAttribute('data-tab', 'skills');
+    skillTabBtn.textContent = '🎓 ฝึกวิชา';
+    skillTabBtn.onclick = function() { switchShopTab('skills', this); };
+    shopTabs.appendChild(skillTabBtn);
+  }
+
   const body = document.getElementById('shopContent');
   body.innerHTML = '';
 
   if (currentShopTab === 'gear') {
     const categories = [
-      { key: 'rod', lvKey: 'rodLv', plusKey: 'rodPlus', icon: '🎣', title: 'คันเบ็ด', plusDesc: 'ลดแรงตึงสาย +8% ต่อขั้น' },
-      { key: 'reel', lvKey: 'reelLv', plusKey: 'reelPlus', icon: '⚙️', title: 'รอกตกปลา', plusDesc: 'ม้วนสายเร็วขึ้น +8% ต่อขั้น' },
-      { key: 'line', lvKey: 'lineLv', plusKey: 'linePlus', icon: '🧵', title: 'สายเอ็น', plusDesc: 'เพิ่มความทนแรงดึง +9% ต่อขั้น' }
+      { key: 'rod', lvKey: 'rodLv', plusKey: 'rodPlus', icon: '🎣', title: 'คันเบ็ด', plusDesc: 'ลดแรงตึงสาย +7.5% ต่อขั้น' },
+      { key: 'reel', lvKey: 'reelLv', plusKey: 'reelPlus', icon: '⚙️', title: 'รอกตกปลา', plusDesc: 'ม้วนสายเร็วขึ้น +7.5% ต่อขั้น' },
+      { key: 'line', lvKey: 'lineLv', plusKey: 'linePlus', icon: '🧵', title: 'สายเอ็น', plusDesc: 'เพิ่มความทนแรงดึง +8.5% ต่อขั้น' }
     ];
 
     categories.forEach(cat => {
@@ -232,7 +245,7 @@ function renderShopModal() {
           </div>
         `;
       } else {
-        const maxPlus = 10;
+        const maxPlus = 20;
         const plusCost = getPlusCost(curPlus);
         const reqLv = getPlusReqLevel(curPlus);
         const canAfford = state.money >= plusCost && state.level >= reqLv;
@@ -240,16 +253,16 @@ function renderShopModal() {
         card.innerHTML = `
           <div class="card-info">
             <h3>${cat.icon} ${cat.title} (Lv.5 ${curPlus > 0 ? `<span style="color:var(--gold)">+${curPlus}</span>` : ''}) - ${curItem.name}</h3>
-            <p style="color:var(--green);">อัพเกรดพื้นฐานเต็มแล้ว! เปิดระบบ <strong>ตีบวกเกินขีดจำกัด (+1 ถึง +10)</strong></p>
+            <p style="color:var(--green);">ตีบวกเกินขีดจำกัดได้สูงสุด <strong>+20</strong> เพื่อพิชิตโหมดนรกใต้สมุทร!</p>
             ${curPlus < maxPlus
               ? `<p style="color:#fde047; margin-top:4px;">ตีบวก +${curPlus + 1}: ${cat.plusDesc} (ต้องการผู้เล่น <strong>Lv.${reqLv}</strong>)</p>`
-              : `<p style="color:var(--gold); margin-top:4px;">🏆 ตีบวกถึงระดับสูงสุด +10 แล้ว!</p>`
+              : `<p style="color:var(--gold); margin-top:4px;">🏆 ตีบวกถึงระดับสูงสุด +20 แล้ว!</p>`
             }
           </div>
           <div>
             ${curPlus < maxPlus
               ? `<button class="btn-action purple" ${!canAfford ? 'disabled' : ''} onclick="plusGear('${cat.plusKey}')">${state.level < reqLv ? `ต้อง Lv.${reqLv}` : `ตีบวก +${curPlus + 1} (${plusCost.toLocaleString()} ฿)`}</button>`
-              : `<button class="btn-action" disabled>MAX +10</button>`
+              : `<button class="btn-action" disabled>MAX +20</button>`
             }
           </div>
         `;
@@ -294,19 +307,31 @@ function renderShopModal() {
       body.appendChild(card);
     });
 
-    const boxCost = 900;
     const boxCard = document.createElement('div');
     boxCard.className = 'card plus-card';
     boxCard.innerHTML = `
       <div class="card-info">
         <h3>🎁 กล่องสุ่มเสบียงเซียน</h3>
-        <p>เปิดลุ้นรับไอเทมช่วยล่า เหยื่อพรีเมียม หรือโบนัส EXP / เงินรางวัลก้อนโต!</p>
+        <p>เปิดลุ้นรับไอเทมช่วยล่า เหยื่อพรีเมียม หรือโบนัส EXP / เงินรางวัล!</p>
       </div>
       <div>
-        <button class="btn-action purple" ${state.money < boxCost ? 'disabled' : ''} onclick="buyMysteryBox(${boxCost})">สุ่มเปิด ${boxCost.toLocaleString()} ฿</button>
+        <button class="btn-action purple" ${state.money < 900 ? 'disabled' : ''} onclick="buyMysteryBox(900, false)">สุ่มเปิด 900 ฿</button>
       </div>
     `;
     body.appendChild(boxCard);
+
+    const vipCard = document.createElement('div');
+    vipCard.className = 'card plus-card';
+    vipCard.innerHTML = `
+      <div class="card-info">
+        <h3>💎 หีบสมบัติเจ้าสมุทร VIP</h3>
+        <p>หีบระดับมหาเศรษฐี! ลุ้นรับสายกันขาดยกชุด ยาชูกำลังเซียน EXP ก้อนโต หรือแจ็คพอตเงินก้อนใหญ่!</p>
+      </div>
+      <div>
+        <button class="btn-action purple" ${state.money < 12000 ? 'disabled' : ''} onclick="buyMysteryBox(12000, true)">เปิดหีบ VIP 12,000 ฿</button>
+      </div>
+    `;
+    body.appendChild(vipCard);
   } else if (currentShopTab === 'boats') {
     BOATS.forEach(b => {
       const owned = state.boatLv >= b.lv;
@@ -331,6 +356,28 @@ function renderShopModal() {
       `;
       body.appendChild(card);
     });
+  } else if (currentShopTab === 'skills') {
+    SKILLS.forEach(sk => {
+      const curLv = state.skills?.[sk.id] || 0;
+      const isMax = curLv >= sk.maxLv;
+      const cost = getSkillCost(sk, curLv);
+      const card = document.createElement('div');
+      card.className = 'card plus-card';
+      card.innerHTML = `
+        <div class="card-info">
+          <h3>${sk.icon} ${sk.name} <span style="color:var(--gold);">(Lv.${curLv}/${sk.maxLv})</span></h3>
+          <p>${sk.desc}</p>
+          <p style="color:#86efac; margin-top:3px;">โบนัสติดตัวถาวร ใช้ได้กับทุกภูมิภาค</p>
+        </div>
+        <div>
+          ${isMax
+            ? `<button class="btn-action" disabled>MAX</button>`
+            : `<button class="btn-action purple" ${state.money < cost ? 'disabled' : ''} onclick="trainSkill('${sk.id}')">ฝึกวิชา ${cost.toLocaleString()} ฿</button>`
+          }
+        </div>
+      `;
+      body.appendChild(card);
+    });
   }
 }
 
@@ -348,12 +395,28 @@ function upgradeGear(catKey, lvKey) {
 
 function plusGear(plusKey) {
   const curPlus = state[plusKey] || 0;
-  if (curPlus >= 10) return;
+  if (curPlus >= 20) return;
   const cost = getPlusCost(curPlus);
   const reqLv = getPlusReqLevel(curPlus);
   if (state.level >= reqLv && state.money >= cost) {
     state.money -= cost;
     state[plusKey] = curPlus + 1;
+    saveGame();
+    updateHUD();
+    renderShopModal();
+    playSound('levelup');
+  }
+}
+
+function trainSkill(skillId) {
+  const sk = SKILLS.find(s => s.id === skillId);
+  if (!sk) return;
+  const curLv = state.skills?.[skillId] || 0;
+  if (curLv >= sk.maxLv) return;
+  const cost = getSkillCost(sk, curLv);
+  if (state.money >= cost) {
+    state.money -= cost;
+    state.skills[skillId] = curLv + 1;
     saveGame();
     updateHUD();
     renderShopModal();
@@ -399,32 +462,58 @@ function buyBoat(lv) {
   }
 }
 
-function buyMysteryBox(cost) {
+function buyMysteryBox(cost, isVip) {
   if (state.money < cost) return;
   state.money -= cost;
   const r = Math.random();
   let msg = '';
-  if (r < 0.28) {
-    state.buffs.chum += 5;
-    state.buffs.tonic += 5;
-    msg = '🎁 ได้รับ หัวเชื้ออ่อยจ้าวถิ่น (5) + น้ำยาเซียนเบ็ด (5)!';
-  } else if (r < 0.52) {
-    state.buffs.shockLeader += 2;
-    state.baits.livefish = (state.baits.livefish || 0) + 12;
-    msg = '🎁 ได้รับ สายลีดเดอร์กันขาด (2) + ลูกปลาเหยื่อ (12)!';
-  } else if (r < 0.78) {
-    const expBonus = 150 + state.level * 40;
-    state.exp += expBonus;
-    while (state.exp >= expToNext(state.level)) {
-      state.exp -= expToNext(state.level);
-      state.level++;
+
+  if (!isVip) {
+    if (r < 0.28) {
+      state.buffs.chum += 5;
+      state.buffs.tonic += 5;
+      msg = '🎁 ได้รับ หัวเชื้ออ่อยจ้าวถิ่น (5) + น้ำยาเซียนเบ็ด (5)!';
+    } else if (r < 0.52) {
+      state.buffs.shockLeader += 2;
+      state.baits.livefish = (state.baits.livefish || 0) + 12;
+      msg = '🎁 ได้รับ สายลีดเดอร์กันขาด (2) + ลูกปลาเหยื่อ (12)!';
+    } else if (r < 0.78) {
+      const expBonus = 150 + state.level * 40;
+      state.exp += expBonus;
+      while (state.exp >= expToNext(state.level)) {
+        state.exp -= expToNext(state.level);
+        state.level++;
+      }
+      msg = `🎁 ได้รับตำราเซียนเบ็ด (+${expBonus} EXP)!`;
+    } else {
+      const jackpot = 1800 + Math.floor(Math.random() * 1400);
+      state.money += jackpot;
+      msg = `🎁 แจ็คพอตหีบทองคำ! ได้รับเงิน +${jackpot.toLocaleString()} ฿!`;
     }
-    msg = `🎁 ได้รับตำราเซียนเบ็ด (+${expBonus} EXP)!`;
   } else {
-    const jackpot = 1800 + Math.floor(Math.random() * 1400);
-    state.money += jackpot;
-    msg = `🎁 แจ็คพอตหีบทองคำ! ได้รับเงิน +${jackpot.toLocaleString()} ฿!`;
+    if (r < 0.30) {
+      state.buffs.masterElixir += 15;
+      state.buffs.tonic += 15;
+      msg = '💎 ได้รับ ยาชูกำลังเซียน (15) + น้ำยาทองคำ (15)!';
+    } else if (r < 0.58) {
+      state.buffs.shockLeader += 12;
+      state.buffs.chum += 15;
+      msg = '💎 ได้รับ สายลีดเดอร์กันขาด (12) + หัวเชื้อ (15)!';
+    } else if (r < 0.82) {
+      const expBonus = 1200 + state.level * 220;
+      state.exp += expBonus;
+      while (state.exp >= expToNext(state.level)) {
+        state.exp -= expToNext(state.level);
+        state.level++;
+      }
+      msg = `💎 คัมภีร์เซียนเจ้าสมุทร (+${expBonus.toLocaleString()} EXP)!`;
+    } else {
+      const jackpot = 22000 + Math.floor(Math.random() * 18000);
+      state.money += jackpot;
+      msg = `💎 แจ็คพอตคลังสมุทร! ได้รับเงิน +${jackpot.toLocaleString()} ฿!`;
+    }
   }
+
   saveGame();
   updateHUD();
   renderShopModal();

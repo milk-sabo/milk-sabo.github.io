@@ -15,9 +15,11 @@ const DEFAULT_STATE = {
   reelPlus: 0,
   linePlus: 0,
   boatLv: 0,
-  apexMode: false,
+  difficulty: 0,
   apexCaught: 0,
-  buffs: { chum: 0, tonic: 0, shockLeader: 0 },
+  mythicCaught: 0,
+  buffs: { chum: 0, tonic: 0, shockLeader: 0, masterElixir: 0 },
+  skills: { focus: 0, hawk: 0, arm: 0, endurance: 0 },
   currentMap: 'central',
   unlockedMaps: ['central'],
   selectedBait: 'bread',
@@ -33,11 +35,15 @@ function expToNext(lv) {
 }
 
 function getPlusCost(plusLv) {
-  return Math.round(3200 * Math.pow(1.55, plusLv));
+  return Math.round(3200 * Math.pow(1.52, plusLv));
 }
 
 function getPlusReqLevel(plusLv) {
-  return 4 + plusLv * 2;
+  return 4 + Math.floor(plusLv * 1.5);
+}
+
+function getSkillCost(skill, curLv) {
+  return Math.round(skill.baseCost * Math.pow(skill.mult, curLv));
 }
 
 function loadSave() {
@@ -51,8 +57,16 @@ function loadSave() {
         ...parsed,
         baits: { ...base.baits, ...(parsed.baits || {}) },
         buffs: { ...base.buffs, ...(parsed.buffs || {}) },
+        skills: { ...base.skills, ...(parsed.skills || {}) },
         collection: { ...(parsed.collection || {}) }
       };
+      // Migrate old apexMode boolean
+      if (parsed.apexMode === true && typeof parsed.difficulty !== 'number') {
+        state.difficulty = 1;
+      }
+      if (typeof state.difficulty !== 'number' || state.difficulty < 0 || state.difficulty >= DIFFICULTIES.length) {
+        state.difficulty = 0;
+      }
       const validIds = MAPS.map(m => m.id);
       if (!validIds.includes(state.currentMap)) state.currentMap = 'central';
       state.unlockedMaps = (state.unlockedMaps || []).filter(id => validIds.includes(id));
