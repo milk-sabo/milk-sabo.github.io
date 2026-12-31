@@ -136,6 +136,9 @@ function resetToIdle(msg) {
   activeFish = null;
   isApexFight = false;
   jumpState = 'NONE';
+  const stageEl = document.getElementById('stageContainer');
+  if (stageEl) stageEl.classList.remove('fighting');
+
   if (typeof playBgm === 'function') playBgm('normal');
 
   document.getElementById('fightHud').classList.remove('active');
@@ -171,6 +174,9 @@ function startBiteAndFight() {
   isApexFight = Math.random() < Math.min(0.88, apexChance);
   activeFish = chosen;
   gamePhase = 'FIGHTING';
+  const stageEl = document.getElementById('stageContainer');
+  if (stageEl) stageEl.classList.add('fighting');
+
 
   const effStrength = chosen.strength * (isApexFight ? 1.45 : 1.0) * (state.apexMode ? 1.12 : 1.0);
   const rawDist = 16 + Math.min(22, effStrength * 0.16);
@@ -713,10 +719,13 @@ function renderScene() {
       ctx.ellipse(sx, bobY + 4, 24, 9, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else if (gamePhase === 'FIGHTING' && activeFish) {
+    } else if (gamePhase === 'FIGHTING' && activeFish) {
     const distRatio = Math.max(0.05, fishDistance / maxFishDistance);
     const fx = rodTipX - (rodTipX - w * 0.22) * distRatio;
-    let fy = waterY + (h - waterY) * Math.min(0.88, Math.max(0.18, lureDepthRatio)) + (isFishThrashing ? Math.sin(waveTime * 28) * 10 : Math.sin(waveTime * 4) * 4);
+    const safeBottomY = Math.max(waterY + 45, h - 148);
+    const swimSpan = Math.max(25, safeBottomY - (waterY + 22));
+    let fy = (waterY + 22) + swimSpan * Math.min(0.95, Math.max(0.1, lureDepthRatio))
+           + (isFishThrashing ? Math.sin(waveTime * 28) * 9 : Math.sin(waveTime * 4) * 4);
     let fishAngle = isFishThrashing ? -0.22 : 0.08;
 
     if (jumpState === 'WARNING') {
@@ -737,8 +746,9 @@ function renderScene() {
       ctx.restore();
     } else if (jumpState === 'JUMPING') {
       const p = 1 - Math.max(0, jumpTimer) / jumpDuration;
-      const arcHeight = Math.sin(p * Math.PI) * 115;
-      fy = waterY + 12 - arcHeight;
+      const maxJumpH = Math.min(115, Math.max(58, waterY - 52));
+      const arcHeight = Math.sin(p * Math.PI) * maxJumpH;
+      fy = waterY + 10 - arcHeight;
       fishAngle = Math.cos(p * Math.PI) * -0.65;
 
       ctx.save();
