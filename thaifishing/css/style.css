@@ -155,11 +155,23 @@ canvas#gameCanvas {
     display: block;
 }
 
+/* Stage Top Bar (Flex container: zero overlap!) */
+.stage-top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 15;
+}
+
 /* Overlay Gear Info */
 .gear-mini {
-    position: absolute;
-    top: 10px;
-    left: 10px;
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
     border-radius: 12px;
@@ -169,7 +181,7 @@ canvas#gameCanvas {
     backdrop-filter: blur(6px);
     pointer-events: none;
     line-height: 1.45;
-    z-index: 10;
+    flex-shrink: 0;
 }
 
 .gear-mini span.val {
@@ -178,14 +190,19 @@ canvas#gameCanvas {
 }
 
 .buff-badges {
-    position: absolute;
-    top: 10px;
-    right: 10px;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 5px;
-    z-index: 11;
+    pointer-events: auto;
+    flex-shrink: 0;
+}
+
+.active-buff-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
 }
 
 .apex-toggle-btn {
@@ -199,6 +216,7 @@ canvas#gameCanvas {
     cursor: pointer;
     backdrop-filter: blur(6px);
     transition: 0.15s;
+    white-space: nowrap;
 }
 
 .apex-toggle-btn.active {
@@ -216,29 +234,26 @@ canvas#gameCanvas {
     border-radius: 999px;
     font-size: 0.7rem;
     pointer-events: none;
+    white-space: nowrap;
 }
 
 /* Alert Toast */
 .status-banner {
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
     background: rgba(15, 23, 42, 0.92);
     border: 1px solid var(--accent);
     padding: 7px 16px;
     border-radius: 999px;
     font-size: 0.84rem;
     font-weight: 500;
-    z-index: 15;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    max-width: 92%;
+    max-width: min(94%, 460px);
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
     transition: all 0.25s;
+    align-self: flex-start;
 }
 
 .status-banner.bite {
@@ -261,25 +276,25 @@ canvas#gameCanvas {
 }
 
 @keyframes pulse {
-    from { transform: translateX(-50%) scale(1); }
-    to { transform: translateX(-50%) scale(1.05); }
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
 }
 
-/* Fight Bars */
+/* Fight Bars (Docked cleanly at bottom of stage so sky & water surface stay 100% visible) */
 .fight-hud {
     position: absolute;
-    top: 56px;
+    bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
-    width: min(92%, 440px);
-    background: var(--panel-bg);
+    width: min(94%, 440px);
+    background: rgba(10, 22, 38, 0.88);
     border: 1px solid var(--panel-border);
     border-radius: 14px;
-    padding: 10px 14px;
+    padding: 9px 13px;
     backdrop-filter: blur(8px);
     display: none;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     z-index: 15;
 }
 
@@ -296,13 +311,13 @@ canvas#gameCanvas {
 .bar-label {
     display: flex;
     justify-content: space-between;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 500;
 }
 
 .progress-track {
     width: 100%;
-    height: 12px;
+    height: 11px;
     background: rgba(255, 255, 255, 0.1);
     border-radius: 999px;
     overflow: hidden;
@@ -350,7 +365,7 @@ canvas#gameCanvas {
 }
 
 .mood-jump-active {
-    background: rgba(220, 38, 38, 0.85);
+    background: rgba(220, 38, 38, 0.88);
     border: 2px solid #fef08a;
     color: #ffffff;
     animation: shake 0.14s infinite;
@@ -911,28 +926,87 @@ svg.thailand-map {
 }
 
 @media (max-width: 640px) {
+    .top-hud {
+        flex-wrap: wrap;
+        padding: 6px 10px;
+        padding-top: max(6px, env(safe-area-inset-top));
+        gap: 5px;
+    }
+
+    .brand-info {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+    }
+
+    .nav-buttons {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .btn-nav {
+        flex: 1;
+        justify-content: center;
+        padding: 5px 6px;
+        font-size: 0.82rem;
+    }
+
     .btn-nav span.label { display: none; }
-    .btn-nav { padding: 6px 8px; font-size: 0.85rem; }
-    .location-pill { max-width: 96px; font-size: 0.74rem; padding: 4px 8px; }
-    .money-pill { font-size: 0.76rem; padding: 4px 8px; }
-    .level-pill { font-size: 0.7rem; padding: 2px 7px; min-width: 56px; }
+    .location-pill { max-width: 112px; font-size: 0.74rem; padding: 3px 8px; }
+    .money-pill { font-size: 0.76rem; padding: 3px 8px; }
+    .level-pill { font-size: 0.7rem; padding: 2px 8px; min-width: 64px; }
+
+    .stage-top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        padding: 6px 8px;
+    }
 
     .gear-mini {
-        top: 6px;
-        left: 8px;
-        right: 8px;
-        padding: 5px 10px;
-        font-size: 0.67rem;
+        padding: 5px 9px;
+        font-size: 0.66rem;
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
-        gap: 4px 8px;
+        gap: 3px 8px;
     }
 
     .gear-mini br { display: none; }
-    .buff-badges { top: 52px; right: 8px; }
-    .status-banner { top: 50px; font-size: 0.78rem; padding: 6px 12px; }
-    .fight-hud { top: 90px; padding: 8px 12px; }
+
+    .status-banner {
+        align-self: center;
+        width: 100%;
+        max-width: 100%;
+        font-size: 0.76rem;
+        padding: 5px 10px;
+    }
+
+    .buff-badges {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .active-buff-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    /* ตอนสู้ปลาบนมือถือ ซ่อนข้อมูลอุปกรณ์กับบัฟชั่วคราว ให้พื้นที่กลางจอโล่งที่สุด */
+    .stage-container.fighting .gear-mini,
+    .stage-container.fighting .buff-badges {
+        display: none;
+    }
+
+    .fight-hud {
+        bottom: 6px;
+        padding: 7px 10px;
+        gap: 5px;
+    }
 
     .thailand-map-layout { flex-direction: column; gap: 10px; }
     .map-svg-wrap { width: 100%; padding: 6px; }
