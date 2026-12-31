@@ -41,25 +41,28 @@
     </header>
 
     <!-- Main Stage -->
-    <main class="stage-container">
+    <!-- Main Stage -->
+    <main class="stage-container" id="stageContainer">
         <canvas id="gameCanvas"></canvas>
 
-        <div class="gear-mini">
-            <div>🎣 <span class="val" id="hudRod">Lv.1</span></div><br>
-            <div>⚙️ รอก: <span class="val" id="hudReel">Lv.1</span></div><br>
-            <div>🧵 สาย: <span class="val" id="hudLine">Lv.1 (6 กก.)</span></div><br>
-            <div>🚤 เรือ: <span class="val" id="hudBoat">แพไม้ไผ่</span></div><br>
-            <div>🪱 เหยื่อ: <span class="val" id="hudBait">ขนมปัง</span></div>
+        <div class="stage-top-bar">
+            <div class="gear-mini">
+                <div>🎣 <span class="val" id="hudRod">Lv.1</span></div><br>
+                <div>⚙️ รอก: <span class="val" id="hudReel">Lv.1</span></div><br>
+                <div>🧵 สาย: <span class="val" id="hudLine">Lv.1 (6 กก.)</span></div><br>
+                <div>🚤 เรือ: <span class="val" id="hudBoat">แพไม้ไผ่</span></div><br>
+                <div>🪱 เหยื่อ: <span class="val" id="hudBait">ขนมปัง</span></div>
+            </div>
+
+            <div class="status-banner" id="statusBanner">เลือกเหยื่อและความลึก แล้วกด "เหวี่ยงเบ็ด"</div>
+
+            <div class="buff-badges" id="buffBadges">
+                <button class="apex-toggle-btn" id="btnApexMode" onclick="toggleApexMode()">👑 ล่าจ้าวถิ่น: ปิด</button>
+                <div id="activeBuffList" class="active-buff-list"></div>
+            </div>
         </div>
 
-        <div class="buff-badges" id="buffBadges">
-            <button class="apex-toggle-btn" id="btnApexMode" onclick="toggleApexMode()">👑 ล่าจ้าวถิ่น: ปิด</button>
-            <div id="activeBuffList" style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;"></div>
-        </div>
-
-        <div class="status-banner" id="statusBanner">เลือกเหยื่อและความลึก แล้วกด "เหวี่ยงเบ็ด"</div>
-
-        <!-- Fighting HUD -->
+        <!-- Fighting HUD (ย้ายมาอยู่ด้านล่างของฉาก จะได้ไม่บังปลากระโดด!) -->
         <div class="fight-hud" id="fightHud">
             <div class="fish-mood mood-calm" id="fishMood">🌊 เริ่มหมดแรง - กดค้างเพื่อม้วนสาย!</div>
             <div class="bar-row">
