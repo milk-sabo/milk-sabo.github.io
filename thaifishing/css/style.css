@@ -371,6 +371,13 @@ canvas#gameCanvas {
     animation: shake 0.14s infinite;
 }
 
+.mood-exhausted {
+    background: rgba(14, 165, 233, 0.28);
+    border: 1.5px solid #38bdf8;
+    color: #e0f2fe;
+    animation: jumpWarnPulse 0.4s infinite alternate;
+}
+
 @keyframes jumpWarnPulse {
     from { transform: scale(1); }
     to { transform: scale(1.03); }
