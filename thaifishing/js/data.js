@@ -1,7 +1,7 @@
 // ==========================================
 // GAME DATA & CONFIGURATION (90 SPECIES)
 // ==========================================
-
+const GAME_VERSION = 'v3'; // เปลี่ยนเลขเวอร์ชันตรงนี้เวลาอัปเดตเกม
 const BAITS = {
   bread:     { id: 'bread',     name: 'ขนมปัง',             price: 0,   qtyPerBuy: 0,  reusable: true,  desc: 'เหยื่อพื้นฐาน ใช้ได้ไม่จำกัด เหมาะกับปลากินพืชและปลาทั่วไป' },
   worm:      { id: 'worm',      name: 'ไส้เดือน',             price: 25,  qtyPerBuy: 10, reusable: false, desc: 'เหยื่อสดธรรมชาติ ใช้ตกปลาคลอง ปลาช่อน ปลานิล ปลาดุก กุ้งก้ามกราม' },
@@ -204,8 +204,8 @@ const SKILLS = [
 ];
 
 const DIFFICULTIES = [
-  { id: 0, label: '🌊 โหมด: ปกติ',        reqLv: 1,  strMult: 1.00, rewardMult: 1.0, jumpPenalty: 0,    jumpRate: 1.0, apexAdd: 0,    mythicAdd: 0 },
-  { id: 1, label: '👑 โหมด: จ้าวถิ่น',     reqLv: 3,  strMult: 1.45, rewardMult: 1.8, jumpPenalty: 0.05, jumpRate: 0.8, apexAdd: 0.45, mythicAdd: 0.04 },
-  { id: 2, label: '💀 โหมด: อสูรตำนาน',   reqLv: 7,  strMult: 1.95, rewardMult: 3.0, jumpPenalty: 0.20, jumpRate: 0.65,apexAdd: 0.70, mythicAdd: 0.12 },
-  { id: 3, label: '🔥 โหมด: นรกใต้สมุทร', reqLv: 12, strMult: 2.60, rewardMult: 5.0, jumpPenalty: 0.30, jumpRate: 0.5, apexAdd: 0.90, mythicAdd: 0.25 }
+  { id: 0, label: '🌊 โหมด: ปกติ',        reqLv: 1,  strMult: 1.00, rewardMult: 1.0, jumpPenalty: 0,    jumpRate: 1.00, fatigueMult: 1.00, apexAdd: 0,    mythicAdd: 0 },
+  { id: 1, label: '💀 โหมด: อสูรตำนาน',   reqLv: 3,  strMult: 1.55, rewardMult: 2.0, jumpPenalty: 0.12, jumpRate: 0.78, fatigueMult: 0.85, apexAdd: 0.45, mythicAdd: 0.06 },
+  { id: 2, label: '👑 โหมด: จ้าวถิ่น',     reqLv: 7,  strMult: 2.15, rewardMult: 3.5, jumpPenalty: 0.22, jumpRate: 0.65, fatigueMult: 0.70, apexAdd: 0.75, mythicAdd: 0.15 },
+  { id: 3, label: '🔥 โหมด: นรกใต้สมุทร', reqLv: 12, strMult: 3.15, rewardMult: 6.0, jumpPenalty: 0.35, jumpRate: 0.50, fatigueMult: 0.55, apexAdd: 0.92, mythicAdd: 0.28 }
 ];

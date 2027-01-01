@@ -51,6 +51,10 @@ function updateHUD() {
   document.getElementById('saveInfoLv').textContent = `Lv.${state.level}`;
   document.getElementById('saveInfoExp').textContent = `${state.exp}/${reqExp} EXP`;
   document.getElementById('saveInfoApex').textContent = `${state.apexCaught || 0} ตัว (ทมิฬ ${state.mythicCaught || 0})`;
+    const verEl = document.getElementById('saveInfoVersion');
+  if (verEl && typeof GAME_VERSION !== 'undefined') {
+    verEl.textContent = GAME_VERSION;
+  }
 
   const sel = document.getElementById('baitSelect');
   sel.innerHTML = '';
