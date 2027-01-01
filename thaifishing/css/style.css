@@ -1027,17 +1027,17 @@ svg.thailand-map {
 
 
 .apex-toggle-btn.diff-1 {
-    background: linear-gradient(135deg, #991b1b, #b45309);
-    border-color: #fde047;
-    color: #fef08a;
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
-}
-
-.apex-toggle-btn.diff-2 {
     background: linear-gradient(135deg, #581c87, #be123c);
     border-color: #f472b6;
     color: #fdf2f8;
     box-shadow: 0 0 12px rgba(236, 72, 153, 0.5);
+}
+
+.apex-toggle-btn.diff-2 {
+    background: linear-gradient(135deg, #991b1b, #b45309);
+    border-color: #fde047;
+    color: #fef08a;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
 }
 
 .apex-toggle-btn.diff-3 {
