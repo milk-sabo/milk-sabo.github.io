@@ -226,6 +226,11 @@
                     🗑️ รีเซ็ตข้อมูลเกมทั้งหมด
                 </button>
                 <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="importSaveFile(event)">
+		        <div style="background:rgba(255,255,255,0.05); padding:10px 12px; border-radius:12px; font-size:0.8rem; line-height:1.6;">
+                    <div>⭐ เลเวลผู้เล่น: <strong id="saveInfoLv" style="color:#86efac;">Lv.1</strong> (<span id="saveInfoExp">0/100 EXP</span>)</div>
+                    <div>👑 ล่าจ้าวถิ่นสำเร็จ: <strong id="saveInfoApex" style="color:var(--gold);">0 ตัว</strong></div>
+                    <div>🎮 เวอร์ชันตัวเกม: <strong id="saveInfoVersion" style="color:var(--accent);">-</strong></div>
+                </div>
             </div>
         </div>
     </div>
